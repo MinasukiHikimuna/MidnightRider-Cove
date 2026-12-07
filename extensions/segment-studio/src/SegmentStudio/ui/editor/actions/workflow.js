@@ -1,4 +1,4 @@
-import { completeOperation, confirmEmptyRecyclingBin, dependencyDeletionAllowed, operationDiscardsMissingImage, operationIdFor, rememberMissingImageDiscard, requestDownload, requestJson } from "../../shared/api.js";
+import { completeOperation, createOperationId, confirmEmptyRecyclingBin, dependencyDeletionAllowed, operationDiscardsMissingImage, operationIdFor, rememberMissingImageDiscard, requestDownload, requestJson } from "../../shared/api.js";
 import { findSegmentByStableIdentity, heldTagReady, queueCreatedSegmentTagChoice, shouldRestoreTransitionSelection } from "../model/shortcuts.js";
 import { createPendingChangeId, heldTagChangeFor } from "../model/pending-changes.js";
 import { resolveSegmentTarget, segmentIdentity } from "../model/save-queue.js";
@@ -624,7 +624,7 @@ function createWorkflowActions(context) {
         closeTagEditing();
         try {
           const historyReceiptId = !compatibilityMode
-            ? crypto.randomUUID()
+            ? createOperationId()
             : null;
           await requestJson(`/videos/${video.id}/segments/tag`, {
             method: "PUT",
@@ -892,7 +892,7 @@ function createWorkflowActions(context) {
       const operationKey = `bulk-move:${video.id}:${signature}`;
       const operationId = operationIdFor(operationKey);
       const historyReceiptId = !compatibilityMode
-        ? crypto.randomUUID()
+        ? createOperationId()
         : null;
       try {
         const submit = (discardMissingImage = false) => requestJson(`/videos/${video.id}/segments/move-to-bin`, {

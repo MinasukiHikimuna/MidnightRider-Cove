@@ -1,5 +1,5 @@
 import { EMPTY_EDITOR_HISTORY } from "../../shared/constants.js";
-import { completeOperation, operationIdFor, requestJson } from "../../shared/api.js";
+import { completeOperation, createOperationId, operationIdFor, requestJson } from "../../shared/api.js";
 import { segmentHistoryState, segmentsHistoryState } from "../model/history.js";
 import { duplicateIdentityFromResponse, duplicateOperationKey, findPublishedSelectionIdentity, findSegmentByStableIdentity, resolveSegmentCreationAction } from "../model/shortcuts.js";
 import { groupSegmentsIntoSwimlanes, segmentGroupKeyForSegment } from "../model/swimlanes.js";
@@ -127,7 +127,7 @@ function createPrimarySegmentActions(context) {
       const previousSelectionIds = selectedSegments.map((item) => item.id);
       const previousActiveId = selectedSegment?.id ?? selectedSegmentIdRef.current;
       const historyReceiptId =
-        recordHistory && !compatibilityMode ? crypto.randomUUID() : null;
+        recordHistory && !compatibilityMode ? createOperationId() : null;
       setSaveMessage(recordHistory ? "Saving directly to Cove…" : "Restoring history…");
       // Show the edit on top of the server projection until the save is confirmed or fails.
       const pendingChangeId = existingPendingChangeId ?? (optimisticValues ? createPendingChangeId() : null);
@@ -337,7 +337,7 @@ function createPrimarySegmentActions(context) {
       const { tagId } = creation;
       const operationKey = `create-draft:${video.id}:${tagId}:${startSec}`;
       const historyReceiptId = !compatibilityMode
-        ? crypto.randomUUID()
+        ? createOperationId()
         : null;
       const previousSelectionId = selectedSegmentIdRef.current;
       const optimisticSegment = {
@@ -545,7 +545,7 @@ function createPrimarySegmentActions(context) {
           ? segmentsHistoryState([source], false)
           : null;
         const historyReceiptId = !compatibilityMode
-          ? crypto.randomUUID()
+          ? createOperationId()
           : null;
         try {
           let splitIdentity;
@@ -625,7 +625,7 @@ function createPrimarySegmentActions(context) {
         ? currentTime
         : (displayedSelectedSegment?.id === selectedSegment.id ? displayedSelectedSegment : selectedSegment).startSec;
       const historyReceiptId = !compatibilityMode
-        ? crypto.randomUUID()
+        ? createOperationId()
         : null;
       const source = selectedSegment;
       const previousSelectionId = selectedSegmentIdRef.current;

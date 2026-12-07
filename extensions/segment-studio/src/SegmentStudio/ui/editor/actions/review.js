@@ -1,6 +1,6 @@
 import { applySegmentMergeDelta, selectedSwimlaneMerge } from "../model/swimlanes.js";
 import { readMergeConfirmationPreference, writeMergeConfirmationPreference } from "../model/selection.js";
-import { completeOperation, formatTime, operationIdFor, requestJson } from "../../shared/api.js";
+import { completeOperation, createOperationId, formatTime, operationIdFor, requestJson } from "../../shared/api.js";
 import { EMPTY_EDITOR_HISTORY } from "../../shared/constants.js";
 import { createQueuedReviewRequest, findSegmentByStableIdentity, resolveQueuedReviewRequest, shouldRestoreTransitionSelection, toggledSelectionReviewState } from "../model/shortcuts.js";
 import { segmentsHistoryState } from "../model/history.js";
@@ -44,7 +44,7 @@ function createReviewActions(context) {
         ? segmentsHistoryState(merge.segments, false)
         : null;
       const historyReceiptId = !compatibilityMode
-        ? crypto.randomUUID()
+        ? createOperationId()
         : null;
       const originalSelectionIds = merge.segments.map((segment) => segment.id);
       // Show the merged span on top of the server projection until the merge is confirmed or fails.
@@ -236,7 +236,7 @@ function createReviewActions(context) {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            operationId: crypto.randomUUID(),
+            operationId: createOperationId(),
             expectedHistoryRevision: historyRef.current.revision,
             reviewState,
             segments: reviewSegments.map((segment) => segment.published
