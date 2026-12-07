@@ -1,5 +1,5 @@
 import { findSegmentByStableIdentity, shotBoundaryFingerprint } from "../model/shortcuts.js";
-import { completeOperation, operationIdFor, requestJson } from "../../shared/api.js";
+import { completeOperation, createOperationId, operationIdFor, requestJson } from "../../shared/api.js";
 import { historyActionsForTarget } from "../model/history.js";
 import { calculateEditorPanelMaximum, calculateTimelineRatioBounds, calculateTimelineRatioFromPointer, clampEditorPanelWidth, clampTimelineRatioForHeight } from "../model/timeline.js";
 import { DEFAULT_EDITOR_LAYOUT } from "../../shared/constants.js";
@@ -312,7 +312,7 @@ function createHistoryAndLayoutActions(context) {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              operationId: crypto.randomUUID(),
+              operationId: createOperationId(),
               expectedRevision: historyRef.current.revision,
               targetSequence,
             }),
