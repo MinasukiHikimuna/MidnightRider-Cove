@@ -4,6 +4,7 @@ using Cove.Plugins;
 using Cove.Core.Auth;
 using Cove.Core.Entities;
 using Cove.Core.Interfaces;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
@@ -174,6 +175,16 @@ public sealed class ExtensionTests
             .Order()
             .ToArray();
         Assert.Empty(missingPolicies);
+
+        // ASP.NET's own authorization metadata only knows Cove's JWT bearer scheme. With Cove
+        // authentication disabled, or for API-token and extension sign-in principals, it challenges
+        // before Cove resolves the principal, so Segment Studio must rely on Cove's policies alone.
+        var aspNetAuthorization = endpoints
+            .Where(endpoint => endpoint.Metadata.GetMetadata<IAuthorizeData>() is not null)
+            .Select(EndpointKey)
+            .Order()
+            .ToArray();
+        Assert.Empty(aspNetAuthorization);
 
         var expected = new Dictionary<string, EndpointPolicy>
         {

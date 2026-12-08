@@ -212,7 +212,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                 async (int videoId, DbContext db, [FromServices] IJobService jobs, CancellationToken ct) =>
                     Results.Ok(await SegmentStudioAnalysisRuns.ListAsync(
                         db, videoId, jobId => jobs.GetJob(jobId)?.Status, DateTime.UtcNow, ct)))
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsRead)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId", Permissions.VideosRead)
             .RequireSegmentStudioCapability(
@@ -230,7 +229,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     return Results.Ok(await SegmentStudioHistoryService.GetAsync(
                         db, userId, videoId, profile.EffectiveMode, ct));
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsRead)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId", Permissions.VideosRead)
             .RequireSegmentStudioCapability(
@@ -254,7 +252,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         _ => Results.BadRequest(new { error = result.Error, current = result.Value }),
                     };
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.SegmentsWrite, Permissions.VideosRead)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId", Permissions.SegmentsWrite)
             .RequireSegmentStudioCapability(
@@ -314,7 +311,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         _ => Results.NotFound(new { error = result.Error }),
                     };
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsWrite,
@@ -344,7 +340,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         _ => Results.BadRequest(new { error = result.Error, current = result.Value }),
                     };
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.SegmentsWrite, Permissions.VideosRead)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId", Permissions.SegmentsWrite)
             .RequireSegmentStudioCapability(
@@ -354,7 +349,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                 "/api/plugins/segment-studio/videos/{videoId:int}/incorrect-examples",
                 async (int videoId, DbContext db, CancellationToken ct) =>
                     Results.Ok(await IncorrectExampleService.ListAsync(db, videoId, ct)))
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsRead)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId", Permissions.VideosRead)
             .RequireSegmentStudioCapability(
@@ -399,7 +393,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         _ => Results.NotFound(new { error = result.Error }),
                     };
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.SegmentsWrite, Permissions.SegmentsDelete)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId", Permissions.SegmentsWrite)
             .RequireSegmentStudioCapability(
@@ -445,7 +438,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         _ => Results.NotFound(new { error = result.Error }),
                     };
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.SegmentsWrite, Permissions.SegmentsDelete)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId", Permissions.SegmentsWrite)
             .RequireSegmentStudioCapability(
@@ -491,7 +483,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         _ => Results.NotFound(new { error = result.Error }),
                     };
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsWrite,
@@ -570,7 +561,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -612,7 +602,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.Conflict(new { error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsRead)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.FeedbackManage);
@@ -653,7 +642,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         ? Results.NotFound()
                         : Results.Ok(result);
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.FeedbackManage);
@@ -664,14 +652,12 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                 {
                     requiresLegacyUi = await SegmentStudioCompatibilityService.RequiresLegacyUiAsync(db, ct),
                 }))
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsRead);
 
         endpoints.MapGet(
                 "/api/plugins/segment-studio/maintenance/rollout",
                 async (DbContext db, CancellationToken ct) =>
                     Results.Ok(await SegmentStudioRolloutService.GetAsync(db, ct)))
-            .RequireAuthorization()
             .RequireCovePermission(LineageMaintenancePermission);
 
         endpoints.MapPut(
@@ -681,7 +667,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     await SegmentStudioRolloutService.SetPausedAsync(db, request.Paused, ct);
                     return Results.Ok(await SegmentStudioRolloutService.GetAsync(db, ct));
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 LineageMaintenancePermission,
@@ -691,7 +676,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                 "/api/plugins/segment-studio/maintenance/telemetry",
                 async (DbContext db, CancellationToken ct) =>
                     Results.Ok(await SegmentStudioRolloutService.GetTelemetryAsync(db, ct)))
-            .RequireAuthorization()
             .RequireCovePermission(LineageMaintenancePermission);
 
         endpoints.MapGet(
@@ -704,7 +688,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         await SegmentStudioFeatureProfileService.GetAsync(
                             db, userId, ct));
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsRead);
 
         endpoints.MapGet(
@@ -742,7 +725,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsRead);
 
         endpoints.MapPut(
@@ -877,7 +859,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.BadRequest(new { error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsRead);
 
         endpoints.MapGet(
@@ -897,7 +878,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                             source.Description,
                             source.MetadataJson))
                         .ToListAsync(ct)))
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsRead,
@@ -935,7 +915,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.BadRequest(new { error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsWrite,
@@ -962,7 +941,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.Forbid();
                     return Results.Ok(await provenance.GetForItemAsync(db, itemId, ct));
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsRead,
@@ -1003,7 +981,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                             segmentId,
                             ct));
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsRead,
@@ -1099,7 +1076,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.BadRequest(new { error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsWrite,
@@ -1134,7 +1110,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         IntegrityState = validation.Issues.Count == 0 ? "consistent" : "inconsistent",
                     });
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsRead,
@@ -1146,7 +1121,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                 "/api/plugins/segment-studio/derivation-rules",
                 async (DbContext db, CancellationToken ct) =>
                     Results.Ok(await DerivationRuleManagementService.LoadAsync(db, ct)))
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsRead,
@@ -1192,7 +1166,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.BadRequest(new { error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsWrite,
@@ -1215,7 +1188,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.Conflict(new { code = exception.Code, error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsWrite,
@@ -1248,7 +1220,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.Conflict(new { code = exception.Code, error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsRead,
@@ -1290,7 +1261,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.BadRequest(new { error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsDelete,
@@ -1324,7 +1294,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.Conflict(new { code = exception.Code, error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsRead,
@@ -1367,7 +1336,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.BadRequest(new { error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsWrite,
@@ -1399,7 +1367,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.Conflict(new { code = exception.Code, error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsRead,
@@ -1443,7 +1410,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.BadRequest(new { error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsWrite,
@@ -1494,7 +1460,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.BadRequest(new { error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsWrite,
@@ -1537,7 +1502,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.BadRequest(new { error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsWrite,
@@ -1612,7 +1576,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.BadRequest(new { error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsWrite,
@@ -1642,7 +1605,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.Conflict(new { code = exception.Code, error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsDelete,
@@ -1679,7 +1641,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.BadRequest(new { error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsDelete,
@@ -1706,7 +1667,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.Conflict(new { code = exception.Code, error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 ProvenanceManagePermission,
@@ -1724,7 +1684,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         $"/api/plugins/segment-studio/maintenance/lineage/scans/{run.Id}",
                         run);
                 })
-            .RequireAuthorization()
             .RequireCovePermission(LineageMaintenancePermission);
 
         endpoints.MapGet(
@@ -1735,7 +1694,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         .SingleOrDefaultAsync(candidate => candidate.Id == scanId, ct);
                     return run is null ? Results.NotFound() : Results.Ok(run);
                 })
-            .RequireAuthorization()
             .RequireCovePermission(LineageMaintenancePermission);
 
         endpoints.MapGet(
@@ -1752,7 +1710,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     return Results.Ok(await integrity.ListIssuesAsync(
                         db, page, perPage, ct));
                 })
-            .RequireAuthorization()
             .RequireCovePermission(LineageMaintenancePermission);
 
         endpoints.MapPost(
@@ -1777,7 +1734,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.Conflict(new { code = exception.Code, error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 LineageMaintenancePermission,
@@ -1812,7 +1768,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.Conflict(new { code = exception.Code, error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 LineageMaintenancePermission,
@@ -1829,7 +1784,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.Json(new { error = access.Reason ?? "You cannot view Segment groups." }, statusCode: StatusCodes.Status403Forbidden);
                     return Results.Ok(await SegmentGroupService.ListAsync(db, ct));
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.TagsRead, Permissions.TagGroupsRead)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.SegmentGroupsManage);
@@ -1860,7 +1814,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.Conflict(new { error = "Segment groups changed concurrently. Reload and try again." });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.TagGroupsWrite)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.SegmentGroupsManage);
@@ -1894,7 +1847,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         _ => Results.NotFound(new { error = result.Error }),
                     };
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.TagsWrite)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.SegmentGroupsManage);
@@ -1929,7 +1881,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         _ => Results.NotFound(new { error = result.Error }),
                     };
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.TagsWrite, Permissions.TagGroupsWrite)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.SegmentGroupsManage);
@@ -1956,7 +1907,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         ? Results.NoContent()
                         : Results.BadRequest(new { error = result.Error });
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.TagGroupsWrite)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.SegmentGroupsManage);
@@ -1981,7 +1931,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.Conflict(new { error = "Segment groups changed concurrently. Reload and try again." });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.TagGroupsDelete)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.SegmentGroupsManage);
@@ -2007,7 +1956,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.Ok(new { items = counts.Select(item => new { item.VideoId, item.SegmentCount }) });
                     return Results.Ok(new { items = counts });
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsRead)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.NavigationVideos);
@@ -2029,7 +1977,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         db, videoId, [itemId], includeProvenance: true, includeLineage: true, ct);
                     return Results.Ok(metadata[itemId]);
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.SegmentsRead, ProvenanceReadPermission)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId", Permissions.VideosRead)
             .RequireSegmentStudioCapability(
@@ -2301,7 +2248,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                             : null,
                         fullWorkflow ? rows.Count(row => !anchors.ContainsKey(row.Id)) : 0));
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsRead)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId", Permissions.VideosRead)
             .RequireSegmentStudioCapability(
@@ -2351,7 +2297,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.Conflict(new { error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId", Permissions.VideosWrite)
             .RequireSegmentStudioCapability(
@@ -2361,7 +2306,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                 "/api/plugins/segment-studio/videos/{videoId:int}/shot-boundaries",
                 async (int videoId, DbContext db, HttpContext httpContext, CancellationToken ct) =>
                     Results.Ok(await ShotBoundaryStore.ListAsync(db, httpContext.RequestServices, videoId, ct)))
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsRead)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId", Permissions.VideosRead)
             .RequireSegmentStudioCapability(
@@ -2373,7 +2317,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     MutateShotBoundariesAsync(db, ct, () => ShotBoundaryStore.SplitAsync(
                         db, httpContext.RequestServices, videoId, request,
                         token => LegacyShotBoundaryDurationAsync(db, videoId, token), ct)))
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -2384,7 +2327,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                 (int videoId, MergeShotBoundaryRequest request, DbContext db, HttpContext httpContext, CancellationToken ct) =>
                     MutateShotBoundariesAsync(db, ct, () => ShotBoundaryStore.MergeAsync(
                         db, httpContext.RequestServices, videoId, request, ct)))
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -2396,7 +2338,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     MutateShotBoundariesAsync(db, ct, () => ShotBoundaryStore.RestoreAsync(
                         db, httpContext.RequestServices, videoId, request,
                         token => LegacyShotBoundaryDurationAsync(db, videoId, token), ct)))
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -2409,7 +2350,7 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     var access = await SegmentStudioAuthorization.AuthorizeBrowseReadAsync(principalAccessor.Current, authorization, ct);
                     return !access.Allowed ? Results.Json(new { error = access.Reason }, statusCode: 403)
                         : Results.Ok(await SegmentStudioBrowseService.ActivitiesAsync(db, request.Query["q"].FirstOrDefault(), ct));
-                }).RequireAuthorization().RequireCovePermission(PermissionMode.All, Permissions.SegmentsRead, Permissions.TagsRead)
+                }).RequireCovePermission(PermissionMode.All, Permissions.SegmentsRead, Permissions.TagsRead)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.NavigationSegmentInventory);
 
@@ -2420,7 +2361,7 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     var access = await SegmentStudioAuthorization.AuthorizePerformerSlotMetadataReadAsync(principalAccessor.Current, authorization, ct);
                     if (!access.Allowed) return Results.Json(new { error = access.Reason }, statusCode: 403);
                     return Results.Ok(await SegmentStudioBrowseService.RolesAsync(db, ct));
-                }).RequireAuthorization().RequireCovePermission(PermissionMode.All, Permissions.SegmentsRead, Permissions.TagsRead, Permissions.PerformersRead)
+                }).RequireCovePermission(PermissionMode.All, Permissions.SegmentsRead, Permissions.TagsRead, Permissions.PerformersRead)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.NavigationSegmentInventory);
 
@@ -2434,7 +2375,7 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     var (result, error) = await SegmentStudioBrowseService.SearchAsync(db, request, performer.Allowed, ct,
                         async (filter, findFilter, token) => (await performers.FindAsync(filter, findFilter, token)).Items.Select(item => item.Id).ToHashSet());
                     return result is null ? Results.BadRequest(new { error }) : Results.Ok(result);
-                }).RequireAuthorization().RequireCovePermission(PermissionMode.All, Permissions.SegmentsRead, Permissions.TagsRead)
+                }).RequireCovePermission(PermissionMode.All, Permissions.SegmentsRead, Permissions.TagsRead)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.NavigationSegmentInventory);
 
@@ -2452,7 +2393,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         db, request, principalAccessor.Current, authorization, ct);
                     return result is null ? Results.BadRequest(new { error }) : Results.Ok(result);
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.SegmentsRead, Permissions.TagsRead)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.SegmentReview);
@@ -2505,7 +2445,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     return ToDraftHttpResult(await WithDraftEditorDeltaAsync(
                         db, videoId, result, true, principalAccessor.Current, authorization, ct));
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -2544,7 +2483,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     return ToDraftHttpResult(await WithDraftEditorDeltaAsync(
                         db, videoId, result, result.ProjectionChanged, principalAccessor.Current, authorization, ct));
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -2574,7 +2512,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     return ToDraftHttpResult(await WithDraftEditorDeltaAsync(
                         db, videoId, result, true, principalAccessor.Current, authorization, ct));
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -2606,7 +2543,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     return ToDraftHttpResult(await WithDraftEditorDeltaAsync(
                         db, videoId, result, true, principalAccessor.Current, authorization, ct));
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -2638,7 +2574,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     return ToDraftHttpResult(await WithDraftEditorDeltaAsync(
                         db, videoId, result, true, principalAccessor.Current, authorization, ct));
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -2663,7 +2598,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     if (result.Status == SegmentDraftMutationStatus.Updated) PublishSegmentInvalidation(spanCacheInvalidator, videoId);
                     return ToDraftHttpResult(result);
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.SegmentsWrite, Permissions.SegmentsDelete)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId", Permissions.SegmentsWrite)
             .RequireSegmentStudioCapability(
@@ -2726,7 +2660,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.Conflict(new { error = "This merge response was already applied. Reload before retrying it." });
                     return ToDraftHttpResult(outcome.Mutation);
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.SegmentsWrite, Permissions.SegmentsDelete)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId", Permissions.SegmentsWrite)
             .RequireSegmentStudioCapability(
@@ -2742,7 +2675,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.Json(new { error = access.Reason }, statusCode: StatusCodes.Status403Forbidden);
                     return Results.Ok(await PerformerSlotMutationService.ListDefinitionSummariesAsync(db, ct));
                 })
-            .RequireAuthorization()
             .RequireCovePermission(
                 PermissionMode.All,
                 Permissions.SegmentsRead,
@@ -2763,7 +2695,7 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     var result = await PerformerSlotMutationService.LoadDefinitionsAsync(db, tagId, ct);
                     if (result is not null) return Results.Ok(result);
                     return Results.Ok(new SlotDefinitionSetView(tagId, "", false, []));
-                }).RequireAuthorization().RequireCovePermission(PermissionMode.All, Permissions.SegmentsRead, Permissions.TagsRead, Permissions.PerformersRead, Permissions.VideosRead)
+                }).RequireCovePermission(PermissionMode.All, Permissions.SegmentsRead, Permissions.TagsRead, Permissions.PerformersRead, Permissions.VideosRead)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.PerformerSlotsManage);
 
@@ -2783,7 +2715,7 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     }
                     var result = await PerformerSlotMutationService.UpdateDefinitionsAsync(db, tagId, request, ct);
                     return result.Status switch { SlotMutationStatus.Updated => Results.Ok(result.Value), SlotMutationStatus.Conflict => Results.Conflict(new { error = result.Error, current = result.Value }), SlotMutationStatus.NotFound => Results.NotFound(new { error = result.Error }), _ => Results.BadRequest(new { error = result.Error }) };
-                }).RequireAuthorization().RequireCovePermission(PermissionMode.All, Permissions.SegmentsWrite, Permissions.TagsRead, Permissions.PerformersRead)
+                }).RequireCovePermission(PermissionMode.All, Permissions.SegmentsWrite, Permissions.TagsRead, Permissions.PerformersRead)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.PerformerSlotsManage);
 
@@ -2797,7 +2729,7 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     if (result.Status == SlotMutationStatus.Updated)
                         spanCacheInvalidator.InvalidateVideo(videoId);
                     return result.Status switch { SlotMutationStatus.Updated => Results.Ok(result.Value), SlotMutationStatus.Conflict => Results.Conflict(new { error = result.Error, current = result.Value }), SlotMutationStatus.NotFound => Results.NotFound(new { error = result.Error }), _ => Results.BadRequest(new { error = result.Error }) };
-                }).RequireAuthorization().RequireCovePermission(PermissionMode.All, Permissions.SegmentsWrite, Permissions.TagsRead, Permissions.PerformersRead)
+                }).RequireCovePermission(PermissionMode.All, Permissions.SegmentsWrite, Permissions.TagsRead, Permissions.PerformersRead)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId", Permissions.SegmentsWrite)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.PerformerSlotsManage);
@@ -2826,7 +2758,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         _ => Results.BadRequest(new { error = result.Error }),
                     };
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.SegmentsWrite, Permissions.TagsRead, Permissions.PerformersRead)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId", Permissions.SegmentsWrite)
             .RequireSegmentStudioCapability(
@@ -2861,7 +2792,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         PublishSegmentInvalidation(spanCacheInvalidator, videoId);
                     return Results.Ok(result);
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.SegmentsWrite, Permissions.TagsRead, Permissions.PerformersRead)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId", Permissions.SegmentsWrite)
             .RequireSegmentStudioCapability(
@@ -2952,7 +2882,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         _ => Results.NotFound(new { error = result.Error }),
                     };
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -3033,7 +2962,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.BadRequest(new { error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -3146,7 +3074,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                             db, videoId, [segmentId], slotAccess.Allowed, ct),
                     });
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -3208,7 +3135,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         _ => Results.NotFound(new { error = result.Error }),
                     };
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.SegmentsWrite, Permissions.SegmentsDelete)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId", Permissions.SegmentsWrite)
             .RequireSegmentStudioCapability(
@@ -3331,7 +3257,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         _ => Results.NotFound(new { error = outcome.Mutation.Error }),
                     };
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.SegmentsWrite, Permissions.SegmentsDelete)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId", Permissions.SegmentsWrite)
             .RequireSegmentStudioCapability(
@@ -3396,7 +3321,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         _ => Results.NotFound(new { error = result.Error }),
                     };
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -3476,7 +3400,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         _ => Results.NotFound(new { error = result.Error }),
                     };
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -3504,7 +3427,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.Conflict(new { code = exception.Code, error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsDelete)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -3539,7 +3461,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.BadRequest(new { error = exception.Message });
                     }
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsDelete)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -3562,7 +3483,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     return Results.Ok(await BasicNativeRecycleBinService.GetAsync(
                         db, videoId, principalAccessor.Current, authorization, ct));
                 })
-            .RequireAuthorization()
             .RequireCovePermission(PermissionMode.All, Permissions.SegmentsRead, Permissions.TagsRead)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.RecyclingBinView);
@@ -3602,7 +3522,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         _ => Results.NotFound(new { error = result.Error }),
                     };
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsDelete)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.RecyclingBinEmpty);
@@ -3643,7 +3562,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         _ => Results.NotFound(new { error = result.Error }),
                     };
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -3694,7 +3612,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         _ => Results.NotFound(new { error = result.Error }),
                     };
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -3777,7 +3694,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         _ => Results.NotFound(new { error = result.Error }),
                     };
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsDelete)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -3850,7 +3766,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         PublishSegmentInvalidation(spanCacheInvalidator, videoId);
                     return ToTransitionHttpResult(result);
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsDelete)
             .RequireCoveEntityAccess(EntityKinds.Video, "videoId")
             .RequireSegmentStudioCapability(
@@ -3885,7 +3800,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         PublishSegmentInvalidation(spanCacheInvalidator, videoId);
                     return ToTransitionHttpResult(result);
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsWrite)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.RecyclingBinRestore);
@@ -3917,7 +3831,6 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                     }
                     return ToTransitionHttpResult(result);
                 })
-            .RequireAuthorization()
             .RequireCovePermission(Permissions.SegmentsDelete)
             .RequireSegmentStudioCapability(
                 SegmentStudioCapabilities.RecyclingBinEmpty);
