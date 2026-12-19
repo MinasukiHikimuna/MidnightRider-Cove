@@ -3,11 +3,14 @@ import { extensionFetch } from "./runtime.js";
 import { OPERATION_STORAGE_KEY } from "./constants.js";
 
 const API_ROOT = "/api/plugins/segment-studio";
+const GUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function operationIdFor(key) {
   try {
     const operations = JSON.parse(window.localStorage.getItem(OPERATION_STORAGE_KEY) || "{}");
-    if (typeof operations[key] === "string" && operations[key]) return operations[key];
+    // Earlier versions stored a timestamp ID on plain-HTTP pages, which the server cannot
+    // read as a Guid, so such an ID is replaced rather than retried.
+    if (typeof operations[key] === "string" && GUID_PATTERN.test(operations[key])) return operations[key];
     const operationId = createOperationId();
     operations[key] = operationId;
     window.localStorage.setItem(OPERATION_STORAGE_KEY, JSON.stringify(operations));
@@ -160,7 +163,20 @@ function formatTime(seconds) {
 }
 
 function createOperationId() {
-  return globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  return createUuid();
+}
+
+// Browsers define crypto.randomUUID only on secure pages (HTTPS or localhost), so Cove opened over
+// plain HTTP on a LAN address lacks it. getRandomValues exists on every page and builds the same
+// version 4 UUID, which the server's Guid fields require.
+function createUuid() {
+  const crypto = globalThis.crypto;
+  if (typeof crypto?.randomUUID === "function") return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
 function dependencyDeletionAllowed(preview, setMessage) {
@@ -242,4 +258,4 @@ async function confirmEmptyRecyclingBin(snapshot, onConfirmed) {
   };
 }
 
-export { API_ROOT, operationIdFor, completeOperation, operationDiscardsMissingImage, rememberMissingImageDiscard, waitForRequestRetry, requestJson, requestCoveJson, requestBlob, requestDownload, formatTime, createOperationId, dependencyDeletionAllowed, confirmDependencyDeletion, confirmEmptyRecyclingBin };
+export { API_ROOT, operationIdFor, completeOperation, operationDiscardsMissingImage, rememberMissingImageDiscard, waitForRequestRetry, requestJson, requestCoveJson, requestBlob, requestDownload, formatTime, createOperationId, createUuid, dependencyDeletionAllowed, confirmDependencyDeletion, confirmEmptyRecyclingBin };

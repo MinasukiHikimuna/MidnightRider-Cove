@@ -1,4 +1,4 @@
-import { completeOperation, confirmEmptyRecyclingBin, dependencyDeletionAllowed, operationDiscardsMissingImage, operationIdFor, rememberMissingImageDiscard, requestDownload, requestJson } from "../../shared/api.js";
+import { completeOperation, confirmEmptyRecyclingBin, createUuid, dependencyDeletionAllowed, operationDiscardsMissingImage, operationIdFor, rememberMissingImageDiscard, requestDownload, requestJson } from "../../shared/api.js";
 import { findSegmentByStableIdentity, heldTagReady, queueCreatedSegmentTagChoice, shouldRestoreTransitionSelection } from "../model/shortcuts.js";
 import { createPendingChangeId, heldTagChangeFor } from "../model/pending-changes.js";
 import { resolveSegmentTarget, segmentIdentity } from "../model/save-queue.js";
@@ -624,7 +624,7 @@ function createWorkflowActions(context) {
         closeTagEditing();
         try {
           const historyReceiptId = !compatibilityMode
-            ? crypto.randomUUID()
+            ? createUuid()
             : null;
           await requestJson(`/videos/${video.id}/segments/tag`, {
             method: "PUT",
@@ -889,12 +889,13 @@ function createWorkflowActions(context) {
       const releaseSaveLock = acquireSaveLock("bin", selectedSegment.id);
       if (!releaseSaveLock) return;
       setSaveMessage(`Moving ${candidates.length} segment${candidates.length === 1 ? "" : "s"} to recycling bin…`);
-      const operationKey = `bulk-move:${video.id}:${signature}`;
-      const operationId = operationIdFor(operationKey);
-      const historyReceiptId = !compatibilityMode
-        ? crypto.randomUUID()
-        : null;
       try {
+        // Inside the try, so a failure here still reports an error and releases the save lock.
+        const operationKey = `bulk-move:${video.id}:${signature}`;
+        const operationId = operationIdFor(operationKey);
+        const historyReceiptId = !compatibilityMode
+          ? createUuid()
+          : null;
         const submit = (discardMissingImage = false) => requestJson(`/videos/${video.id}/segments/move-to-bin`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },

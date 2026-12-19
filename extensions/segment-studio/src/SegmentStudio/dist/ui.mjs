@@ -1,67 +1,67 @@
-import Ao from "@cove/runtime/react";
-import { createPortal as ll } from "@cove/runtime/react-dom";
-import { extensionFetch as Do } from "@cove/runtime/api";
-import * as ur from "@cove/runtime/components";
-import { formatDuration as dl, EntityReferenceSelector as mr, useExtensionKeyboardBindings as cl, VideoPlayer as ia, useRegisterExtensionKeyboardActions as aa, getDefaultFilter as sa, useListUrlState as la, ListPage as da, VIDEO_CRITERIA as ul, VIDEO_SORT_OPTIONS as ml } from "@cove/runtime/components";
-import { StepBack as gl, StepForward as pl, Loader2 as fl } from "@cove/runtime/lucide-react";
-const Oo = "com.midnightrider.segment-studio", yl = "segment-studio-editor", ca = "segment-studio.layout.v1", Sn = "segment-studio.operations.v1", ua = "segment-studio.collapsed-segment-groups.v1", ma = "segment-studio.playback-shortcuts.v1", ga = "segment-studio.timing-clipboard.v1", pa = "segment-studio.hide-derived-segments.v1", fa = "segment-studio.merge-confirmation.v1", At = ["unreviewed", "approved", "rejected"], bl = ["MALE", "FEMALE", "TRANSGENDER_MALE", "TRANSGENDER_FEMALE"], wi = "(min-width: 1024px) and (min-height: 640px)", Ni = "(min-width: 1024px) and (min-height: 900px)", gr = 1e-3, Ii = 15, hl = 30, ya = 12, Ot = {
+import Do from "@cove/runtime/react";
+import { createPortal as dl } from "@cove/runtime/react-dom";
+import { extensionFetch as Oo } from "@cove/runtime/api";
+import * as mr from "@cove/runtime/components";
+import { formatDuration as cl, EntityReferenceSelector as gr, useExtensionKeyboardBindings as ul, VideoPlayer as aa, useRegisterExtensionKeyboardActions as sa, getDefaultFilter as la, useListUrlState as da, ListPage as ca, VIDEO_CRITERIA as ml, VIDEO_SORT_OPTIONS as gl } from "@cove/runtime/components";
+import { StepBack as fl, StepForward as pl, Loader2 as yl } from "@cove/runtime/lucide-react";
+const Po = "com.midnightrider.segment-studio", bl = "segment-studio-editor", ua = "segment-studio.layout.v1", xn = "segment-studio.operations.v1", ma = "segment-studio.collapsed-segment-groups.v1", ga = "segment-studio.playback-shortcuts.v1", fa = "segment-studio.timing-clipboard.v1", pa = "segment-studio.hide-derived-segments.v1", ya = "segment-studio.merge-confirmation.v1", At = ["unreviewed", "approved", "rejected"], hl = ["MALE", "FEMALE", "TRANSGENDER_MALE", "TRANSGENDER_FEMALE"], Ni = "(min-width: 1024px) and (min-height: 640px)", Ii = "(min-width: 1024px) and (min-height: 900px)", fr = 1e-3, Ci = 15, vl = 30, ba = 12, Ot = {
   timelineRatio: 0.45,
   markerRailOpen: !0,
   detailWidth: 352,
   markerRailWidth: 352,
   swimlaneTitleWidth: 256
-}, Po = {
+}, Lo = {
   smallSeekTime: 5,
   mediumSeekTime: 10,
   longSeekTime: 30,
   smallFrameStep: 1,
   mediumFrameStep: 10,
   longFrameStep: 30
-}, Xt = {
+}, Zt = {
   revision: 0,
   cursorSequence: 0,
   baselineSequence: 0,
   actions: []
 };
-function Ci(e, t, n) {
+function $i(e, t, n) {
   if (!Number.isFinite(e) || t != null && !Number.isFinite(t))
     return { error: "Enter finite start and end times." };
   const o = Number.isFinite(n) && n > 0;
   return e < 0 || o && e > n || t != null && (t < 0 || o && t > n) ? { error: "Timing must stay within the video." } : t != null && t < e ? { error: "End time cannot be before start time." } : { startSec: e, endSec: t };
 }
-function ba(e, t = null) {
+function ha(e, t = null) {
   const n = e.flatMap((o) => o.markers.map((i) => i.segment));
-  return n.find((o) => o.id === t) ?? zr(e, null, 1, !0) ?? n[0] ?? null;
+  return n.find((o) => o.id === t) ?? Hr(e, null, 1, !0) ?? n[0] ?? null;
 }
-function zr(e, t, n, o = !1) {
+function Hr(e, t, n, o = !1) {
   var u;
-  const i = e.findIndex((m) => m.markers.some((f) => f.segment.id === t));
+  const i = e.findIndex((m) => m.markers.some((p) => p.segment.id === t));
   if (i < 0) {
     if (!o) return null;
-    const m = e.flatMap((f) => f.markers.map((h) => h.segment)).filter((f) => f.reviewState === "unreviewed");
+    const m = e.flatMap((p) => p.markers.map((h) => h.segment)).filter((p) => p.reviewState === "unreviewed");
     return n < 0 ? m.at(-1) ?? null : m[0] ?? null;
   }
   const a = e[i], s = a.markers.findIndex((m) => m.segment.id === t);
   if (!o)
-    return ((u = (n < 0 ? a.markers.slice(0, s).reverse() : a.markers.slice(s + 1)).find((f) => f.segment.reviewState === "unreviewed")) == null ? void 0 : u.segment) ?? null;
-  const l = e.flatMap((m) => m.markers.map((f) => f.segment)), d = l.findIndex((m) => m.id === t);
+    return ((u = (n < 0 ? a.markers.slice(0, s).reverse() : a.markers.slice(s + 1)).find((p) => p.segment.reviewState === "unreviewed")) == null ? void 0 : u.segment) ?? null;
+  const l = e.flatMap((m) => m.markers.map((p) => p.segment)), d = l.findIndex((m) => m.id === t);
   return (n < 0 ? l.slice(0, d).reverse() : l.slice(d + 1)).find((m) => m.reviewState === "unreviewed") ?? null;
 }
-function vl(e, t, n, o = null) {
+function Sl(e, t, n, o = null) {
   var d, c;
   const i = Number(t);
   if (!Number.isFinite(i)) return null;
-  const a = e.flatMap((u, m) => u.markers.filter(({ segment: f }) => {
-    const h = Number(f.startSec), g = f.endSec == null ? h + hl : Number(f.endSec);
-    return Number.isFinite(h) && Number.isFinite(g) && g >= h && h <= i + Ii + gr && g >= i - Ii - gr;
-  }).map(({ segment: f }) => ({ segment: f, laneIndex: m }))).sort((u, m) => u.laneIndex - m.laneIndex || Math.abs(u.segment.startSec - i) - Math.abs(m.segment.startSec - i) || u.segment.id - m.segment.id);
+  const a = e.flatMap((u, m) => u.markers.filter(({ segment: p }) => {
+    const h = Number(p.startSec), g = p.endSec == null ? h + vl : Number(p.endSec);
+    return Number.isFinite(h) && Number.isFinite(g) && g >= h && h <= i + Ci + fr && g >= i - Ci - fr;
+  }).map(({ segment: p }) => ({ segment: p, laneIndex: m }))).sort((u, m) => u.laneIndex - m.laneIndex || Math.abs(u.segment.startSec - i) - Math.abs(m.segment.startSec - i) || u.segment.id - m.segment.id);
   if (a.length === 0) return null;
   const s = e.findIndex((u) => u.markers.some((m) => m.segment.id === o));
   if (s < 0) return n < 0 ? a.at(-1).segment : a[0].segment;
   const l = a.filter((u) => u.laneIndex !== s);
   return l.length === 0 ? n < 0 ? a.at(-1).segment : a[0].segment : n < 0 ? ((d = l.findLast((u) => u.laneIndex < s)) == null ? void 0 : d.segment) ?? l.at(-1).segment : ((c = l.find((u) => u.laneIndex > s)) == null ? void 0 : c.segment) ?? l[0].segment;
 }
-function Sl(e, t, n) {
+function xl(e, t, n) {
   var a;
   const o = Number(n);
   if (!Number.isFinite(o) || t == null) return null;
@@ -74,53 +74,53 @@ function Sl(e, t, n) {
     return { segment: s, distance: u, startDistance: Math.abs(l - o) };
   }).filter((s) => Number.isFinite(s.distance)).sort((s, l) => s.distance - l.distance || s.startDistance - l.startDistance || String(s.segment.id).localeCompare(String(l.segment.id)))[0]) == null ? void 0 : a.segment) ?? null : null;
 }
-function Hr(e) {
+function qr(e) {
   return Math.min(8, Math.max(1, Math.round(Number(e) * 4) / 4));
 }
-function wm(e, t = 6) {
+function Im(e, t = 6) {
   if (!Number.isFinite(e) || e <= 0) return [0];
   const n = Math.max(2, Math.floor(t));
   return Array.from({ length: n }, (o, i) => e * i / (n - 1));
 }
-function xl(e) {
+function kl(e) {
   return !Number.isFinite(e) || e <= 0 ? [0] : Array.from({ length: Math.floor(e / 60) + 1 }, (t, n) => n * 60);
 }
-function Nm(e, t = 1, n = 48) {
+function Cm(e, t = 1, n = 48) {
   return !Number.isFinite(e) || e <= 0 ? Math.max(1, n) : Math.ceil(e / 60) * Math.max(1, n) * Math.max(1, t);
 }
-function kl(e, t, n = 1, o = 48) {
+function wl(e, t, n = 1, o = 48) {
   const i = Math.max(1, Math.ceil((Number(e) || 0) / 60)), a = Math.max(1, Number(t) || 0) * Math.max(1, Number(n) || 1);
   return Math.max(1, Math.ceil(i * Math.max(1, o) / a));
 }
-function wl(e, t, n = null) {
+function Nl(e, t, n = null) {
   return e <= 0 || e >= t - 1 && (n == null || n >= 100) ? "translate-x-0" : "-translate-x-1/2";
 }
-function Nl(e, t, n) {
+function Il(e, t, n) {
   return t <= 1 ? { left: "0%" } : e >= t - 1 && n >= 100 ? { right: "0" } : { left: `${n}%` };
 }
-function Il(e, t, n, o, i = 160, a = 0) {
+function Cl(e, t, n, o, i = 160, a = 0) {
   if (!(t > 0) || !(n > o)) return 0;
   const s = Math.max(0, n - i - Math.max(0, Number(a) || 0)), l = i + Math.min(1, Math.max(0, e / t)) * s;
   return Math.min(n - o, Math.max(0, l - o / 2));
 }
-function vo(e, t) {
+function So(e, t) {
   const n = Number(e);
   return t > 0 && Number.isFinite(n) ? Math.min(1, Math.max(0, n / t)) * 100 : 0;
 }
-function Cl(e, t, n = 10) {
-  const o = vo(e, t), i = o / 100;
+function $l(e, t, n = 10) {
+  const o = So(e, t), i = o / 100;
   return {
     percent: o,
     labelOffsetRem: Math.max(0, Number(n) || 0) * (1 - i)
   };
 }
-function $i(e, t = !1) {
+function Ti(e, t = !1) {
   return {
     left: t ? `calc(${e.labelOffsetRem}rem + ${e.percent}%)` : `${e.percent}%`,
     transform: "translateX(-50%)"
   };
 }
-function $l(e, t = ya) {
+function Tl(e, t = ba) {
   return {
     width: `${e * 100}%`,
     minWidth: "100%",
@@ -128,114 +128,114 @@ function $l(e, t = ya) {
     paddingRight: `${Math.max(0, Number(t) || 0)}px`
   };
 }
-function ha(e) {
+function va(e) {
   const t = Number(e);
   return Number.isFinite(t) ? Math.min(0.7, Math.max(0.25, t)) : Ot.timelineRatio;
 }
-function So(e, t) {
+function xo(e, t) {
   const n = Number(e) - Number(t);
   return Math.min(560, Math.max(240, Number.isFinite(n) ? n : 560));
 }
-function bn(e, t = 560) {
-  return typeof e != "number" || !Number.isFinite(e) ? Ot.detailWidth : Math.min(So(t, 0), Math.max(240, e));
+function hn(e, t = 560) {
+  return typeof e != "number" || !Number.isFinite(e) ? Ot.detailWidth : Math.min(xo(t, 0), Math.max(240, e));
 }
-function Gr(e, t = 400) {
+function Br(e, t = 400) {
   return typeof e != "number" || !Number.isFinite(e) ? Ot.swimlaneTitleWidth : Math.min(Math.max(160, t), Math.max(160, e));
 }
-function Tl(e) {
+function Rl(e) {
   return e > 0 ? Math.min(400, Math.max(160, e - 320)) : 400;
 }
-function Lo(e) {
+function jo(e) {
   const t = Math.max(1, Number(e) - 12);
   if (t < 480) return { minimum: Ot.timelineRatio, maximum: Ot.timelineRatio };
   const n = Math.max(0.25, 224 / t), o = Math.min(0.7, 1 - 256 / t);
   return { minimum: n, maximum: Math.max(n, o) };
 }
-function jo(e, t) {
-  const n = ha(e);
+function Fo(e, t) {
+  const n = va(e);
   if (!(t > 0)) return n;
-  const o = Lo(t);
+  const o = jo(t);
   return Math.min(o.maximum, Math.max(o.minimum, n));
 }
-function Rl(e) {
+function El(e) {
   if (!e) return { ...Ot };
   try {
     const t = JSON.parse(e), n = t == null ? void 0 : t.timelineRatio;
     return {
-      timelineRatio: typeof n == "number" && Number.isFinite(n) ? ha(n) : Ot.timelineRatio,
+      timelineRatio: typeof n == "number" && Number.isFinite(n) ? va(n) : Ot.timelineRatio,
       markerRailOpen: typeof (t == null ? void 0 : t.markerRailOpen) == "boolean" ? t.markerRailOpen : !0,
-      detailWidth: bn(t == null ? void 0 : t.detailWidth),
-      markerRailWidth: bn(t == null ? void 0 : t.markerRailWidth),
-      swimlaneTitleWidth: Gr(t == null ? void 0 : t.swimlaneTitleWidth)
+      detailWidth: hn(t == null ? void 0 : t.detailWidth),
+      markerRailWidth: hn(t == null ? void 0 : t.markerRailWidth),
+      swimlaneTitleWidth: Br(t == null ? void 0 : t.swimlaneTitleWidth)
     };
   } catch {
     return { ...Ot };
   }
 }
-function El(e, t, n) {
-  return n > 0 ? jo((t + n - e) / n, n) : Ot.timelineRatio;
+function Ml(e, t, n) {
+  return n > 0 ? Fo((t + n - e) / n, n) : Ot.timelineRatio;
 }
-function Im(e, t, n, o, i = 2) {
+function $m(e, t, n, o, i = 2) {
   const a = Math.max(0, Number(i) || 0);
   return e < n + a ? e - n - a : t > o - a ? t - o + a : 0;
 }
-function Ml(e, t, n, o = null) {
+function Al(e, t, n, o = null) {
   var d;
   const i = [...e].sort((c, u) => c.startSec - u.startSec || c.id - u.id), a = i.findIndex((c) => c.id === o), s = Number((d = i[a]) == null ? void 0 : d.startSec), l = Number(t);
-  return a >= 0 && Number.isFinite(s) && Number.isFinite(l) && Math.abs(s - l) <= gr ? i[a + (n < 0 ? -1 : 1)] ?? null : n < 0 ? i.findLast((c) => c.startSec < l) ?? null : i.find((c) => c.startSec > l) ?? null;
+  return a >= 0 && Number.isFinite(s) && Number.isFinite(l) && Math.abs(s - l) <= fr ? i[a + (n < 0 ? -1 : 1)] ?? null : n < 0 ? i.findLast((c) => c.startSec < l) ?? null : i.find((c) => c.startSec > l) ?? null;
 }
-function Dr(e, t, n, o) {
+function Or(e, t, n, o) {
   return e === t && n === o;
 }
-function Al({ beginRequest: e, fetchDetail: t, isCurrent: n, isSameVideo: o }) {
+function Dl({ beginRequest: e, fetchDetail: t, isCurrent: n, isSameVideo: o }) {
   let i = null, a = null;
   return function({ onLoaded: l, onError: d, prepare: c = null }) {
     const u = e(), m = (async () => {
       try {
-        const f = await t(u);
+        const p = await t(u);
         if (n(u)) {
-          const h = c ? c(f, u) : f;
+          const h = c ? c(p, u) : p;
           return l(h), h;
         }
-      } catch (f) {
+      } catch (p) {
         if (n(u))
-          return d(f), null;
+          return d(p), null;
       }
       return o(u) && i !== m && a.videoId === u.videoId ? i : null;
     })();
     return i = m, a = u, m;
   };
 }
-const Ln = "__segment-studio-cleared-selection__";
-function Dl(e) {
+const jn = "__segment-studio-cleared-selection__";
+function Ol(e) {
   return e === "true";
 }
-function Ol(e) {
+function Pl(e) {
   return e !== "false";
 }
-function va() {
+function Sa() {
   try {
-    return Ol(window.localStorage.getItem(fa));
+    return Pl(window.localStorage.getItem(ya));
   } catch {
     return !0;
   }
 }
-function Sa(e) {
+function xa(e) {
   try {
-    window.localStorage.setItem(fa, String(!!e));
+    window.localStorage.setItem(ya, String(!!e));
   } catch {
   }
 }
-function Qr(e) {
+function Xr(e) {
   return !e.published && e.reviewState === "approved" && !e.isDerived;
 }
-function Pl(e, t) {
+function Ll(e, t) {
   return t ? e.filter((n) => !n.isDerived) : e;
 }
 function Gt(e = {}) {
   const t = At.filter((u) => Array.isArray(e.reviewStates) ? e.reviewStates.includes(u) : !0), n = Number(e.performerId), o = Number(e.tagId), i = Number(e.segmentGroupId), a = e.segmentGroupId === "ungrouped" ? "ungrouped" : i > 0 ? i : null, s = String(e.sourceKey || "").trim() || null, l = (u, m) => {
-    const f = Number(u);
-    return Number.isFinite(f) ? Math.min(1, Math.max(0, f)) : m;
+    const p = Number(u);
+    return Number.isFinite(p) ? Math.min(1, Math.max(0, p)) : m;
   }, d = l(e.confidenceMin, 0), c = l(e.confidenceMax, 1);
   return {
     reviewStates: t,
@@ -248,16 +248,16 @@ function Gt(e = {}) {
     includeUnscored: e.includeUnscored !== !1
   };
 }
-function go(e, t, n, o = !1, i = []) {
+function fo(e, t, n, o = !1, i = []) {
   var c, u;
   const a = Gt(n), s = a.performerId == null ? null : new Set((t || []).filter((m) => Number(m.performerId) === a.performerId).map((m) => m.segmentId)), l = new Set((i || []).flatMap((m) => m.tags || []).map((m) => Number(m.tagId))), d = a.segmentGroupId == null || a.segmentGroupId === "ungrouped" ? null : new Set(((u = (c = (i || []).find((m) => Number(m.id) === a.segmentGroupId)) == null ? void 0 : c.tags) == null ? void 0 : u.map((m) => Number(m.tagId))) || []);
-  return Pl(e || [], o).filter((m) => {
+  return Ll(e || [], o).filter((m) => {
     if (m.reviewState != null && !a.reviewStates.includes(m.reviewState) || s && !s.has(m.id) || a.tagId != null && Number(m.tagId) !== a.tagId || d && !d.has(Number(m.tagId)) || a.segmentGroupId === "ungrouped" && l.has(Number(m.tagId)) || a.sourceKey != null && m.sourceKey !== a.sourceKey) return !1;
-    const f = Number(m.confidence);
-    return m.confidence == null || !Number.isFinite(f) ? a.includeUnscored : f >= a.confidenceMin && f <= a.confidenceMax;
+    const p = Number(m.confidence);
+    return m.confidence == null || !Number.isFinite(p) ? a.includeUnscored : p >= a.confidenceMin && p <= a.confidenceMax;
   });
 }
-function xa(e, t, n, o = !1, i = []) {
+function ka(e, t, n, o = !1, i = []) {
   var l;
   const a = Gt(n);
   if (!e) return { filters: a, hideDerivedSegments: o };
@@ -280,15 +280,15 @@ function xa(e, t, n, o = !1, i = []) {
     hideDerivedSegments: o && !e.isDerived
   };
 }
-function Ll(e, t = !1) {
+function jl(e, t = !1) {
   const n = Gt(e);
   return +(n.reviewStates.length !== At.length) + +(n.performerId != null) + +(n.tagId != null) + +(n.segmentGroupId != null) + +(n.sourceKey != null) + +(n.confidenceMin > 0 || n.confidenceMax < 1) + +!n.includeUnscored + Number(t);
 }
-function jl(e, t, n) {
+function Fl(e, t, n) {
   const o = Number(e), i = Number(t), a = Number(n);
   return !Number.isFinite(o) || !Number.isFinite(i) || !(a > 0) ? 0 : Math.round(Math.min(1, Math.max(0, (o - i) / a)) * 100) / 100;
 }
-function Fl(e, t, n, o) {
+function Gl(e, t, n, o) {
   const i = Math.round(Math.min(1, Math.max(0, Number(o))) * 100) / 100;
   if (n === "minimum") {
     const s = Math.min(i, t);
@@ -305,14 +305,14 @@ function Fl(e, t, n, o) {
     coincidentTop: a === e ? "minimum" : "maximum"
   };
 }
-function Gl(e, t, n = null, o = {}) {
-  if (t === Ln) return null;
+function Bl(e, t, n = null, o = {}) {
+  if (t === jn) return null;
   const i = t ?? n, a = (e || []).flatMap((s) => (s.markers || []).map((l) => l.segment)).find((s) => s.id === i);
   if (a) return a;
   if (o.reference) {
     const s = o.visibleLanes ?? e, l = s.flatMap((u) => (u.markers || []).map((m) => m.segment)), d = l.find((u) => u.id === o.reference.id);
     if (d) return d;
-    const c = Bl(
+    const c = Kl(
       e,
       s,
       l,
@@ -321,14 +321,14 @@ function Gl(e, t, n = null, o = {}) {
     );
     return Ur(c.lanes, o.reference, { removedIds: c.removedIds });
   }
-  return ba(e);
+  return ha(e);
 }
-function Bl(e, t, n, o, i) {
+function Kl(e, t, n, o, i) {
   const a = { lanes: t, removedIds: [] };
   if (!i || (e || []).some((m) => m.key === o.laneKey)) return a;
-  const s = new Map(i.map((m, f) => [m.key, f])), l = s.get(o.laneKey);
+  const s = new Map(i.map((m, p) => [m.key, p])), l = s.get(o.laneKey);
   if (l == null) return a;
-  const d = new Set(n.map((m) => m.id)), c = (i[l].markers || []).filter(({ segment: m }) => m && !d.has(m.id)), u = t.reduce((m, f, h) => (s.get(f.key) ?? 1 / 0) < l ? h + 1 : m, 0);
+  const d = new Set(n.map((m) => m.id)), c = (i[l].markers || []).filter(({ segment: m }) => m && !d.has(m.id)), u = t.reduce((m, p, h) => (s.get(p.key) ?? 1 / 0) < l ? h + 1 : m, 0);
   return {
     lanes: [
       ...t.slice(0, u),
@@ -338,7 +338,7 @@ function Bl(e, t, n, o, i) {
     removedIds: c.map(({ segment: m }) => m.id)
   };
 }
-function ka(e, t, n, o = !1) {
+function wa(e, t, n, o = !1) {
   const i = [...new Set((e || []).filter((s) => s != null))];
   if (!o) return { selectedSegmentIds: [n], activeSegmentId: n };
   if (!i.includes(n))
@@ -366,17 +366,17 @@ function Ul(e, t, n) {
     activeSegmentId: i[0]
   };
 }
-function Kl(e, t, n, o, i = !1) {
+function _l(e, t, n, o, i = !1) {
   const a = [...new Set((o || []).filter((c) => c != null))], s = a.indexOf(t), l = a.indexOf(n);
   if (s < 0 || l < 0)
-    return ka(e, t, n, i);
+    return wa(e, t, n, i);
   const d = a.slice(Math.min(s, l), Math.max(s, l) + 1);
   return {
     selectedSegmentIds: i ? [.../* @__PURE__ */ new Set([...e || [], ...d])] : d,
     activeSegmentId: n
   };
 }
-function _l(e, t, n = null, o = !1) {
+function zl(e, t, n = null, o = !1) {
   const i = (e == null ? void 0 : e.selectedSegmentIds) || [], a = (e == null ? void 0 : e.activeSegmentId) ?? null, s = (e == null ? void 0 : e.anchorSegmentId) ?? a, l = (e == null ? void 0 : e.rangeBaseSegmentIds) || [];
   if (n) {
     const u = [...new Set(n)];
@@ -389,12 +389,12 @@ function _l(e, t, n = null, o = !1) {
       };
     const m = o ? [.../* @__PURE__ */ new Set([...l, ...i])] : l;
     return {
-      ...Kl(m, s, t, u, !0),
+      ..._l(m, s, t, u, !0),
       anchorSegmentId: s,
       rangeBaseSegmentIds: m
     };
   }
-  const d = ka(i, a, t, o);
+  const d = wa(i, a, t, o);
   if (!o)
     return {
       ...d,
@@ -408,43 +408,43 @@ function _l(e, t, n = null, o = !1) {
     rangeBaseSegmentIds: d.selectedSegmentIds.filter((u) => u !== c)
   };
 }
-function zl(e, t, n) {
+function Hl(e, t, n) {
   const o = [...new Set((t || []).filter((s) => s != null))], i = new Set(o), a = [...new Set((e || []).filter((s) => i.has(s)))];
   return n != null && i.has(n) && !a.includes(n) && a.push(n), a.length === 0 && (e || []).length > 0 && o.length > 0 && a.push(o[0]), a;
 }
-function Hl(e) {
+function ql(e) {
   return [...new Set((e || []).map((t) => t.id).filter((t) => t != null))];
 }
-function on(e, t) {
+function an(e, t) {
   const n = Number(e == null ? void 0 : e.startSec) || 0, o = Math.max(n, Number((e == null ? void 0 : e.endSec) ?? n) || n), i = Number(t == null ? void 0 : t.startSec) || 0, a = Math.max(i, Number((t == null ? void 0 : t.endSec) ?? i) || i);
   return a < n ? n - a : i > o ? i - o : 0;
 }
-function Ti(e, t, n, o = () => !0) {
+function Ri(e, t, n, o = () => !0) {
   const i = t.anchor ?? t;
-  return (e || []).map((a) => a.segment).filter((a) => a && !n.has(a.id) && o(a)).sort((a, s) => on(t, a) - on(t, s) || on(i, a) - on(i, s) || Math.abs(Number(a.startSec) - Number(i.startSec)) - Math.abs(Number(s.startSec) - Number(i.startSec)) || Number(a.startSec) - Number(s.startSec) || Number(a.id) - Number(s.id))[0] ?? null;
+  return (e || []).map((a) => a.segment).filter((a) => a && !n.has(a.id) && o(a)).sort((a, s) => an(t, a) - an(t, s) || an(i, a) - an(i, s) || Math.abs(Number(a.startSec) - Number(i.startSec)) - Math.abs(Number(s.startSec) - Number(i.startSec)) || Number(a.startSec) - Number(s.startSec) || Number(a.id) - Number(s.id))[0] ?? null;
 }
-function xo(e, t) {
+function ko(e, t) {
   return ((e == null ? void 0 : e.markers) || []).map((n) => n.segment).filter((n) => n && !t.has(n.id));
 }
 function po(e) {
   return e.reviewState === "unreviewed";
 }
-function Ri(e, t) {
+function Ei(e, t) {
   const n = Number(e.startSec) || 0;
   return n !== t.startSec ? n > t.startSec : Number(e.id) > Number(t.id);
 }
-function Ei(e, t, n, o, i) {
+function Mi(e, t, n, o, i) {
   var s;
-  return t < 0 ? Ti(e.flatMap((l) => l.markers || []), n, o, i) : ((s = e.map((l, d) => ({ index: d, found: Ti(l.markers, n, o, i) })).filter(({ found: l }) => l).sort((l, d) => Math.abs(l.index - t) - Math.abs(d.index - t) || on(n, l.found) - on(n, d.found) || on(n.anchor ?? n, l.found) - on(n.anchor ?? n, d.found) || +(l.index < t) - +(d.index < t) || l.index - d.index)[0]) == null ? void 0 : s.found) ?? null;
+  return t < 0 ? Ri(e.flatMap((l) => l.markers || []), n, o, i) : ((s = e.map((l, d) => ({ index: d, found: Ri(l.markers, n, o, i) })).filter(({ found: l }) => l).sort((l, d) => Math.abs(l.index - t) - Math.abs(d.index - t) || an(n, l.found) - an(n, d.found) || an(n.anchor ?? n, l.found) - an(n.anchor ?? n, d.found) || +(l.index < t) - +(d.index < t) || l.index - d.index)[0]) == null ? void 0 : s.found) ?? null;
 }
-function ql(e, t, n) {
-  if (xo(e, n).length > 0) return t;
+function Wl(e, t, n) {
+  if (ko(e, n).length > 0) return t;
   const o = ((e == null ? void 0 : e.markers) || []).map((s) => s.segment).filter((s) => s && n.has(s.id));
   if (o.length <= 1) return t;
   const i = Math.min(t.startSec, ...o.map((s) => Number(s.startSec) || 0)), a = Math.max(t.endSec, ...o.map((s) => Number(s.endSec ?? s.startSec) || 0));
   return { ...t, startSec: i, endSec: a, anchor: t };
 }
-function Br(e, t) {
+function Kr(e, t) {
   var a;
   const n = (e || []).find((s) => (s.markers || []).some(({ segment: l }) => l.id === t)), o = (a = n == null ? void 0 : n.markers.find((s) => s.segment.id === t)) == null ? void 0 : a.segment;
   if (!o) return null;
@@ -461,42 +461,42 @@ function Ur(e, t, n = {}) {
   if (o.length === 0) return null;
   const i = new Set(n.removedIds || []);
   if (t == null) {
-    const l = { markers: o.flatMap((c) => c.markers || []) }, d = xo(l, i);
+    const l = { markers: o.flatMap((c) => c.markers || []) }, d = ko(l, i);
     return d.find(po) ?? d[0] ?? null;
   }
   i.add(t.id);
   const a = o.findIndex((l) => l.key === t.laneKey);
   if (a >= 0) {
-    const l = xo(o[a], i).filter(po), d = l.find((u) => Ri(u, t));
+    const l = ko(o[a], i).filter(po), d = l.find((u) => Ei(u, t));
     if (d) return d;
-    const c = l.filter((u) => !Ri(u, t)).at(-1);
+    const c = l.filter((u) => !Ei(u, t)).at(-1);
     if (c) return c;
   }
-  const s = ql(o[a], t, i);
-  return Ei(o, a, s, i, po) ?? Ei(o, a, s, i, () => !0);
+  const s = Wl(o[a], t, i);
+  return Mi(o, a, s, i, po) ?? Mi(o, a, s, i, () => !0);
 }
-function Wl(e, t) {
+function Vl(e, t) {
   const n = Math.max(0, Number(e) || 0), o = Math.min(9, Math.max(0, Math.trunc(Number(t) || 0)));
   return n * o / 10;
 }
-function Mi(e, t) {
+function Ai(e, t) {
   const n = new Map((e || []).map((o) => [o.id, o]));
   return [...new Set(t || [])].map((o) => n.get(o)).filter(Boolean);
 }
-function Vl() {
+function Jl() {
   try {
-    return Dl(window.localStorage.getItem(pa));
+    return Ol(window.localStorage.getItem(pa));
   } catch {
     return !1;
   }
 }
-function Jl(e) {
+function Yl(e) {
   try {
     window.localStorage.setItem(pa, String(!!e));
   } catch {
   }
 }
-const yr = [
+const br = [
   { id: "video.playPause", category: "Playback", bindings: [{ key: " " }, { key: "k" }], description: "Play or pause" },
   { id: "video.seekSmallBackward", category: "Playback", bindings: [{ key: "j" }], description: "Seek backward by the small interval" },
   { id: "video.seekSmallForward", category: "Playback", bindings: [{ key: "l" }], description: "Seek forward by the small interval" },
@@ -575,7 +575,7 @@ const yr = [
   { id: "system.publishApproved", category: "Review", bindings: [{ key: "z", shift: !0 }], description: "Preview approved draft publishing", reviewOnly: !0 },
   { id: "marker.reject", category: "Review", bindings: [{ key: "x" }], description: "Reject or unreject segment", reviewOnly: !0 },
   { id: "system.deleteRejected", category: "Review", bindings: [{ key: "x", shift: !0 }], description: "Delete all rejected segments", reviewOnly: !0 }
-], Yl = /* @__PURE__ */ new Set([
+], Ql = /* @__PURE__ */ new Set([
   "video.playSelected",
   "video.jumpToSegmentStart",
   "video.jumpToSegmentEnd",
@@ -587,10 +587,10 @@ const yr = [
   "marker.copyTiming",
   "marker.pasteTiming"
 ]);
-function Ql(e) {
-  return Yl.has(e);
+function Xl(e) {
+  return Ql.has(e);
 }
-function wa(e) {
+function Na(e) {
   if (!e || typeof e != "object" || typeof e.key != "string") return null;
   const t = e.key === " " ? " " : e.key.trim(), n = typeof e.code == "string" ? e.code.trim() : "", o = ["Comma", "Period"].includes(n) ? n : "";
   return !t || t.length > 32 || ["Control", "Shift", "Alt", "Meta"].includes(t) ? null : {
@@ -603,24 +603,24 @@ function wa(e) {
     ...e.platform ? { platform: !0 } : {}
   };
 }
-function Xl(e) {
+function Zl(e) {
   try {
     const t = typeof e == "string" ? JSON.parse(e || "{}") : e;
     if (!t || typeof t != "object" || Array.isArray(t)) return {};
-    const n = new Set(yr.map((o) => o.id));
-    return Object.fromEntries(Object.entries(t).filter(([o, i]) => n.has(o) && Array.isArray(i)).map(([o, i]) => [o, i.slice(0, 4).map(wa).filter(Boolean)]));
+    const n = new Set(br.map((o) => o.id));
+    return Object.fromEntries(Object.entries(t).filter(([o, i]) => n.has(o) && Array.isArray(i)).map(([o, i]) => [o, i.slice(0, 4).map(Na).filter(Boolean)]));
   } catch {
     return {};
   }
 }
-function Zl(e = {}) {
-  const t = Xl(e);
-  return yr.map((n) => ({
+function ed(e = {}) {
+  const t = Zl(e);
+  return br.map((n) => ({
     ...n,
     bindings: Object.hasOwn(t, n.id) ? t[n.id] : n.bindings
   }));
 }
-function Ai(e, t = 2) {
+function Di(e, t = 2) {
   const o = [...new Set(e.map((s) => s.category))].map((s, l) => ({
     category: s,
     index: l,
@@ -631,9 +631,9 @@ function Ai(e, t = 2) {
     l.groups.push(s), l.weight += s.shortcuts.length + 2;
   }), a.map((s) => s.groups.sort((l, d) => l.index - d.index));
 }
-function Cm(e) {
+function Tm(e) {
   const t = String(e.key || "");
-  return !t || ["Control", "Shift", "Alt", "Meta", "Escape"].includes(t) ? null : wa({
+  return !t || ["Control", "Shift", "Alt", "Meta", "Escape"].includes(t) ? null : Na({
     key: t,
     code: e.code,
     ctrl: e.ctrlKey,
@@ -642,32 +642,32 @@ function Cm(e) {
     meta: e.metaKey
   });
 }
-function $m(e) {
+function Rm(e) {
   return e.key === "Tab" && !e.ctrlKey && !e.altKey && !e.metaKey;
 }
-function ko(e, t) {
+function wo(e, t) {
   const n = String(e.key || "").toLowerCase(), o = t.key.toLowerCase(), i = t.code && String(e.code || "").toLowerCase() === t.code.toLowerCase();
   if (n !== o && !i) return !1;
   const a = "+_?:<>".includes(t.key);
   return (t.platform ? !!e.ctrlKey != !!e.metaKey : !!e.ctrlKey == !!t.ctrl && !!e.metaKey == !!t.meta) && !!e.altKey == !!t.alt && (a && !t.shift ? !0 : !!e.shiftKey == !!t.shift);
 }
-function Di(e, t) {
+function Oi(e, t) {
   const n = {
     comma: [",", "<"],
     period: [".", ">"]
   }[String(e || "").toLowerCase()];
   return !!(n != null && n.includes(String(t || "").toLowerCase()));
 }
-function Tm(e, t) {
+function Em(e, t) {
   if (!e || !t) return !1;
-  const n = String(e.key).toLowerCase() === String(t.key).toLowerCase(), o = e.code && t.code && String(e.code).toLowerCase() === String(t.code).toLowerCase(), i = Di(e.code, t.key), a = Di(t.code, e.key);
+  const n = String(e.key).toLowerCase() === String(t.key).toLowerCase(), o = e.code && t.code && String(e.code).toLowerCase() === String(t.code).toLowerCase(), i = Oi(e.code, t.key), a = Oi(t.code, e.key);
   if (!n && !o && !i && !a) return !1;
   const s = i ? t.key : e.key, l = i ? e.code : a ? t.code : o ? e.code : e.code || t.code;
   for (const d of [!1, !0])
     for (const c of [!1, !0])
       for (const u of [!1, !0])
         for (const m of [!1, !0]) {
-          const f = {
+          const p = {
             key: s,
             code: l,
             ctrlKey: d,
@@ -675,20 +675,20 @@ function Tm(e, t) {
             altKey: u,
             shiftKey: m
           };
-          if (ko(f, e) && ko(f, t)) return !0;
+          if (wo(p, e) && wo(p, t)) return !0;
         }
   return !1;
 }
-function Bn(e, t = !1) {
+function Kn(e, t = !1) {
   return (!e.reviewOnly || t) && (!e.basicOnly || !t);
 }
-function Rm(e, t) {
-  return [!1, !0].some((n) => Bn(e, n) && Bn(t, n));
+function Mm(e, t) {
+  return [!1, !0].some((n) => Kn(e, n) && Kn(t, n));
 }
-function ed(e, t = !1, n = {}) {
-  return Zl(n).find((o) => Bn(o, t) && o.bindings.some((i) => ko(e, i))) || null;
+function td(e, t = !1, n = {}) {
+  return ed(n).find((o) => Kn(o, t) && o.bindings.some((i) => wo(e, i))) || null;
 }
-function Na(e) {
+function Ia(e) {
   return e.label ? e.label : [
     e.platform ? "Ctrl/Cmd" : e.ctrl ? "Ctrl" : null,
     e.alt ? "Alt" : null,
@@ -697,14 +697,14 @@ function Na(e) {
     e.key === " " ? "Space" : e.key
   ].filter(Boolean).join("+");
 }
-function td(e, t = !1) {
-  return t ? "Press keys…" : e.bindings.length ? e.bindings.map(Na).join(" / ") : "Unassigned";
+function nd(e, t = !1) {
+  return t ? "Press keys…" : e.bindings.length ? e.bindings.map(Ia).join(" / ") : "Unassigned";
 }
-function Em(e, t) {
+function Am(e, t) {
   const n = String(t || "").trim().toLowerCase();
-  return n ? e.filter((o) => [o.description, o.category, td(o)].some((i) => String(i || "").toLowerCase().includes(n))) : e;
+  return n ? e.filter((o) => [o.description, o.category, nd(o)].some((i) => String(i || "").toLowerCase().includes(n))) : e;
 }
-function Mm(e) {
+function Dm(e) {
   return e === "review" ? "review" : "editor";
 }
 function mt(e, { itemId: t = null, nativeSegmentId: n = null } = {}) {
@@ -714,10 +714,10 @@ function mt(e, { itemId: t = null, nativeSegmentId: n = null } = {}) {
   }
   return n == null ? null : (e || []).find((o) => o.nativeSegmentId === n) || null;
 }
-function Oi(e, t) {
+function Pi(e, t) {
   return (e || []).length > 0 && e.every((n) => n.reviewState === t) ? "unreviewed" : t;
 }
-function nd(e, t, n) {
+function rd(e, t, n) {
   const o = t.map(({ id: a, itemId: s, nativeSegmentId: l }) => ({
     id: a,
     itemId: s,
@@ -725,7 +725,7 @@ function nd(e, t, n) {
   })), i = o.find((a) => a.id === (n == null ? void 0 : n.id)) || o[0] || null;
   return { requestedState: e, identities: o, activeIdentity: i };
 }
-function rd(e, t) {
+function od(e, t) {
   var o;
   if (!((o = e == null ? void 0 : e.identities) != null && o.length)) return null;
   const n = e.identities.map((i) => mt(t, i)).filter(Boolean);
@@ -735,13 +735,13 @@ function rd(e, t) {
     selectedSegment: mt(t, e.activeIdentity) || n[0]
   };
 }
-function od(e, t) {
+function id(e, t) {
   return (e == null ? void 0 : e.itemId) != null && (t == null ? void 0 : t.itemId) != null ? e.itemId === t.itemId : (e == null ? void 0 : e.nativeSegmentId) != null && (t == null ? void 0 : t.nativeSegmentId) != null ? e.nativeSegmentId === t.nativeSegmentId : (e == null ? void 0 : e.id) != null && (t == null ? void 0 : t.id) != null && e.id === t.id;
 }
-function Am(e, t) {
-  return (e || []).filter((n) => !n.identities.some((o) => (t || []).some((i) => od(o, i))));
+function Om(e, t) {
+  return (e || []).filter((n) => !n.identities.some((o) => (t || []).some((i) => id(o, i))));
 }
-function Pi(e, t) {
+function Li(e, t) {
   var o;
   if (e) {
     const i = (t == null ? void 0 : t.nativeSegmentId) ?? (t == null ? void 0 : t.id) ?? null;
@@ -752,21 +752,21 @@ function Pi(e, t) {
   if (n == null) throw new Error("Duplicate response did not include a stable item identity.");
   return { itemId: n };
 }
-function id(e, t, n, o) {
+function ad(e, t, n, o) {
   const i = n ? o : "in-place";
   return t != null && t.published ? `duplicate-native:${e}:${t.nativeSegmentId ?? t.id}:${t.updatedAt}:${i}` : `duplicate-draft:${e}:${t == null ? void 0 : t.itemId}:${t == null ? void 0 : t.revision}:${i}`;
 }
-function ad(e, t, n = null) {
+function sd(e, t, n = null) {
   const o = Number(n);
   if (n != null && Number.isInteger(o) && o > 0)
     return { kind: "create", tagId: o, openTagEditor: !1 };
   const i = Number(t == null ? void 0 : t.tagId);
   return Number.isInteger(i) && i > 0 ? { kind: "create", tagId: i, openTagEditor: !0 } : (e || []).length === 0 ? { kind: "choose-tag" } : { kind: "invalid-selection" };
 }
-function sd(e, t, n) {
+function ld(e, t, n) {
   return e != null && (n == null || t !== n);
 }
-function ld(e, t, n, o = null) {
+function dd(e, t, n, o = null) {
   if (n === t.tagId) return null;
   const i = (e == null ? void 0 : e.segmentId) === t.id ? e : null;
   return {
@@ -775,24 +775,24 @@ function ld(e, t, n, o = null) {
     tagName: o || ((i == null ? void 0 : i.tagId) === n ? i.tagName : null)
   };
 }
-function dd({ tagEditing: e, selectedSegmentIds: t, activeSegmentId: n }, o) {
+function cd({ tagEditing: e, selectedSegmentIds: t, activeSegmentId: n }, o) {
   return !(e && n === o && (t == null ? void 0 : t.length) === 1 && t[0] === o);
 }
-function wo(e, t) {
+function No(e, t) {
   return e === t;
 }
-function cd(e, t, n) {
+function ud(e, t, n) {
   const o = (e || []).find((i) => i.id === t);
   return (o == null ? void 0 : o.itemId) == null ? null : (n || []).find((i) => i.itemId === o.itemId) || null;
 }
-function ud(e, t, n) {
+function md(e, t, n) {
   const o = [...e || []].sort((i, a) => i.startSec - a.startSec || i.id - a.id);
-  return n < 0 ? o.filter((i) => i.startSec < t - gr).at(-1) || null : o.find((i) => i.startSec > t + gr) || null;
+  return n < 0 ? o.filter((i) => i.startSec < t - fr).at(-1) || null : o.find((i) => i.startSec > t + fr) || null;
 }
-function fo(e) {
+function yo(e) {
   return [...e || []].sort((t, n) => t.startSec - n.startSec || t.id - n.id).map((t) => `${t.id}:${t.revision}`).join(",");
 }
-function Li(e) {
+function ji(e) {
   const t = e && typeof e == "object" ? e : {};
   return {
     query: typeof t.query == "string" ? t.query : "",
@@ -803,49 +803,49 @@ function Li(e) {
     perPage: Math.min(100, Math.max(1, Number(t.perPage) || 24))
   };
 }
-function Dm(e, t = null, n = !1) {
-  const o = Li(n ? {} : e);
+function Pm(e, t = null, n = !1) {
+  const o = ji(n ? {} : e);
   return t ? { ...o, videoId: t } : o;
 }
-function Pn(e, t, n, o) {
+function Ln(e, t, n, o) {
   const i = Number(e);
   return Number.isFinite(i) ? Math.min(o, Math.max(n, i)) : t;
 }
-function Ia(e) {
+function Ca(e) {
   try {
     const t = e ? JSON.parse(e) : {};
     return {
-      smallSeekTime: Pn(t.smallSeekTime, 5, 0.1, 60),
-      mediumSeekTime: Pn(t.mediumSeekTime, 10, 0.1, 120),
-      longSeekTime: Pn(t.longSeekTime, 30, 1, 300),
-      smallFrameStep: Math.round(Pn(t.smallFrameStep, 1, 1, 30)),
-      mediumFrameStep: Math.round(Pn(t.mediumFrameStep, 10, 1, 120)),
-      longFrameStep: Math.round(Pn(t.longFrameStep, 30, 1, 300))
+      smallSeekTime: Ln(t.smallSeekTime, 5, 0.1, 60),
+      mediumSeekTime: Ln(t.mediumSeekTime, 10, 0.1, 120),
+      longSeekTime: Ln(t.longSeekTime, 30, 1, 300),
+      smallFrameStep: Math.round(Ln(t.smallFrameStep, 1, 1, 30)),
+      mediumFrameStep: Math.round(Ln(t.mediumFrameStep, 10, 1, 120)),
+      longFrameStep: Math.round(Ln(t.longFrameStep, 30, 1, 300))
     };
   } catch {
-    return { ...Po };
+    return { ...Lo };
   }
 }
-function md(e, t = 30) {
+function gd(e, t = 30) {
   const n = Number(t);
   return Number(e) / (Number.isFinite(n) && n > 0 ? n : 30);
 }
-function Ca() {
+function $a() {
   try {
-    return Ia(window.localStorage.getItem(ma));
+    return Ca(window.localStorage.getItem(ga));
   } catch {
-    return { ...Po };
+    return { ...Lo };
   }
 }
-function ji(e) {
-  const t = Ia(JSON.stringify(e));
+function Fi(e) {
+  const t = Ca(JSON.stringify(e));
   try {
-    window.localStorage.setItem(ma, JSON.stringify(t));
+    window.localStorage.setItem(ga, JSON.stringify(t));
   } catch {
   }
   return t;
 }
-const Zt = Object.freeze({
+const en = Object.freeze({
   navigationVideos: "navigation.videos",
   navigationSegmentInventory: "navigation.segmentInventory",
   settingsGeneral: "settings.general",
@@ -878,15 +878,15 @@ const Zt = Object.freeze({
   segmentGroupsManage: "segmentGroups.manage",
   feedbackManage: "feedback.manage"
 });
-function No(e) {
+function Io(e) {
   return e === "full" || e === "review" ? "full" : "basic";
 }
-function $a(e) {
+function Ta(e) {
   const t = (e == null ? void 0 : e.schemaVersion) === 1, n = (e == null ? void 0 : e.requestedMode) === "basic" || (e == null ? void 0 : e.requestedMode) === "full" || (e == null ? void 0 : e.requestedMode) === "editor" || (e == null ? void 0 : e.requestedMode) === "review", o = (e == null ? void 0 : e.effectiveMode) === "basic" || (e == null ? void 0 : e.effectiveMode) === "full" || (e == null ? void 0 : e.effectiveMode) === "editor" || (e == null ? void 0 : e.effectiveMode) === "review", i = t && n && o;
   return {
     schemaVersion: i ? 1 : 0,
-    requestedMode: i ? No(e.requestedMode) : "basic",
-    effectiveMode: i ? No(e.effectiveMode) : "basic",
+    requestedMode: i ? Io(e.requestedMode) : "basic",
+    effectiveMode: i ? Io(e.effectiveMode) : "basic",
     legacyCompatibilityRequired: i && e.legacyCompatibilityRequired === !0,
     capabilities: i && Array.isArray(e.capabilities) ? [...new Set(e.capabilities.filter((a) => typeof a == "string"))] : []
   };
@@ -894,31 +894,31 @@ function $a(e) {
 function Un(e, t) {
   return Array.isArray(e == null ? void 0 : e.capabilities) && e.capabilities.includes(t);
 }
-function gd(e) {
+function fd(e) {
   return (e == null ? void 0 : e.effectiveMode) === "full" ? "review" : "editor";
 }
 function pd(e) {
   const t = [];
-  return Un(e, Zt.navigationVideos) && t.push({ key: "videos", label: "Videos", href: "/segment-studio", route: { page: "segment-studio" } }), Un(e, Zt.navigationSegmentInventory) && t.push({ key: "segments", label: "Segments", href: "/segment-studio/segments", route: { page: "segment-studio", slug: "segments" } }), t;
+  return Un(e, en.navigationVideos) && t.push({ key: "videos", label: "Videos", href: "/segment-studio", route: { page: "segment-studio" } }), Un(e, en.navigationSegmentInventory) && t.push({ key: "segments", label: "Segments", href: "/segment-studio/segments", route: { page: "segment-studio", slug: "segments" } }), t;
 }
-function fd(e) {
+function yd(e) {
   return [
-    ["general", "General", Zt.settingsGeneral],
-    ["shortcuts", "Shortcuts", Zt.settingsShortcuts],
-    ["performer-slots", "Performer slots", Zt.settingsPerformerSlots],
-    ["derivation", "Derivation", Zt.settingsDerivation]
+    ["general", "General", en.settingsGeneral],
+    ["shortcuts", "Shortcuts", en.settingsShortcuts],
+    ["performer-slots", "Performer slots", en.settingsPerformerSlots],
+    ["derivation", "Derivation", en.settingsDerivation]
   ].filter(([, , n]) => Un(e, n)).map(([n, o]) => [n, o]);
 }
-function yd(e, t) {
+function bd(e, t) {
   return e === "segments" && !Un(
     t,
-    Zt.navigationSegmentInventory
+    en.navigationSegmentInventory
   ) || e === "bin" && !Un(
     t,
-    Zt.recyclingBinView
+    en.recyclingBinView
   ) ? "videos" : e;
 }
-function bd(e) {
+function hd(e) {
   const t = Number(e), n = Number.isFinite(t) && t >= 0 ? Math.trunc(t) : 0;
   if (n === 0)
     return `Basic mode hides Full-only expanded metadata, including review, lineage, derivation, and performer slots.
@@ -929,7 +929,7 @@ Nothing will be deleted. Hidden metadata will reappear when you return to Full m
 
 Full-only expanded metadata, including review, lineage, derivation, and performer slots, will also be hidden. Nothing will be deleted. The hidden ${o ? "segment" : "segments"} and metadata will reappear when you return to Full mode.`;
 }
-function hd(e, t = 0) {
+function vd(e, t = 0) {
   const n = Number(e), o = Number.isFinite(n) && n >= 0 ? Math.trunc(n) : 0, i = Number(t), a = Number.isFinite(i) && i >= 0 ? Math.trunc(i) : 0, s = a > 0 ? `
 
 ${a} collected incorrect ${a === 1 ? "example remains" : "examples remain"} protected and manageable after the switch.` : "";
@@ -939,13 +939,13 @@ Switch to Full mode and clear Basic undo history?` : `The recycling bin contains
 
 Remove the unprotected ${o === 1 ? "segment" : "segments"}, clear Basic undo history, and switch to Full mode? This cannot be undone.`;
 }
-const lr = {
+const dr = {
   resetKey: "segment-studio-browse",
   defaultFilter: { page: 1, perPage: 24, sort: "video_updated_at", direction: "desc" },
   defaultObjectFilter: {},
   defaultDisplayMode: "grid",
   allowedDisplayModes: ["grid"]
-}, vd = [
+}, Sd = [
   { value: "updated_at", label: "Updated" },
   { value: "created_at", label: "Created" },
   { value: "video_updated_at", label: "Video Updated" },
@@ -957,22 +957,22 @@ const lr = {
   { value: "review_state", label: "Review State" },
   { value: "random", label: "Random" }
 ];
-function Ta(e) {
-  return (e == null ? void 0 : e.sort) === "default" ? { ...e, sort: lr.defaultFilter.sort } : e;
+function Ra(e) {
+  return (e == null ? void 0 : e.sort) === "default" ? { ...e, sort: dr.defaultFilter.sort } : e;
 }
-const Fi = [
+const Gi = [
   { id: "activities", label: "Tags", type: "multiId", entityType: "tags", filterKey: "activitiesCriterion", modifiers: ["INCLUDES"] },
   { id: "reviewState", label: "Review State", type: "enum", filterKey: "reviewStateCriterion", modifiers: ["EQUALS"], options: At.map((e) => ({ value: e, label: e[0].toUpperCase() + e.slice(1) })) }
-], Kt = "slottedPerformerCriterion", br = "slotCriterion", Fn = "*", Ra = "unassignedSlotCriterion", hn = "_filterExpression";
-function Sd(e, t = {}, n = []) {
-  const o = n.filter((a) => a.type !== "related"), i = new Map((e || []).filter((a) => a.key !== Fn).map((a) => [a.key, a.label]));
-  for (const a of xd(t)) a !== Fn && !i.has(a) && i.set(a, a);
+], Ut = "slottedPerformerCriterion", hr = "slotCriterion", Gn = "*", Ea = "unassignedSlotCriterion", vn = "_filterExpression";
+function xd(e, t = {}, n = []) {
+  const o = n.filter((a) => a.type !== "related"), i = new Map((e || []).filter((a) => a.key !== Gn).map((a) => [a.key, a.label]));
+  for (const a of kd(t)) a !== Gn && !i.has(a) && i.set(a, a);
   return {
     id: "slottedPerformer",
     label: "Slotted Performer",
     type: "related",
     entityType: "performers",
-    filterKey: Kt,
+    filterKey: Ut,
     category: "related",
     supportsDistinctSiblingMatches: !0,
     relatedCriteria: () => o,
@@ -981,54 +981,54 @@ function Sd(e, t = {}, n = []) {
         id: "slot",
         label: "Slot",
         type: "enum",
-        filterKey: br,
+        filterKey: hr,
         modifiers: ["EQUALS"],
-        options: [{ value: Fn, label: "Any" }, ...[...i].map(([a, s]) => ({ value: a, label: s }))]
+        options: [{ value: Gn, label: "Any" }, ...[...i].map(([a, s]) => ({ value: a, label: s }))]
       },
       { id: "specificPerformer", label: "Specific Performer", type: "multiId", entityType: "performers", filterKey: "performerIdsCriterion", modifiers: ["INCLUDES", "EXCLUDES"] },
       { id: "ageAtVideoDate", label: "Age (then)", type: "number", filterKey: "ageAtHostDateCriterion" },
       { id: "performerOccurrenceTags", label: "Occurrence Tags", type: "multiId", entityType: "tags", filterKey: "performerOccurrenceTagsCriterion" },
-      { id: "unassignedSlot", label: "Unassigned Slot", type: "bool", filterKey: Ra }
+      { id: "unassignedSlot", label: "Unassigned Slot", type: "bool", filterKey: Ea }
     ],
     relatedResultLabel: "segments"
   };
 }
-function xd(e) {
+function kd(e) {
   const t = [], n = (o) => {
     var a, s, l;
     if (!o || typeof o != "object") return;
-    const i = (s = (a = o[Kt]) == null ? void 0 : a[br]) == null ? void 0 : s.value;
+    const i = (s = (a = o[Ut]) == null ? void 0 : a[hr]) == null ? void 0 : s.value;
     typeof i == "string" && t.push(i);
-    for (const d of ((l = o[hn]) == null ? void 0 : l.children) || o.children || []) n(d.filter || d.group);
+    for (const d of ((l = o[vn]) == null ? void 0 : l.children) || o.children || []) n(d.filter || d.group);
   };
   return n(e), t;
 }
-function kd(e, t) {
+function wd(e, t) {
   return {
-    [br]: { modifier: "EQUALS", value: e },
+    [hr]: { modifier: "EQUALS", value: e },
     performerIdsCriterion: { modifier: "INCLUDES", value: t }
   };
 }
-function wd(e, t) {
-  const n = Da(e.performersCriterion, e.performerId), o = e.slots !== void 0;
+function Nd(e, t) {
+  const n = Oa(e.performersCriterion, e.performerId), o = e.slots !== void 0;
   if (!n.length && e.performersCriterion === void 0 && e.performerId === void 0 && !o || o && !t) return e;
   const i = { ...e };
   delete i.performersCriterion, delete i.performerId, delete i.slots;
-  const a = Id(e.slots), s = new Map((t || []).flatMap((d) => (d.slotDefinitionIds || []).map((c) => [String(c), d.key]))), l = Object.entries(a.values).map(([d, c]) => kd(s.get(String(d)) ?? Fn, [Number(c)]));
-  if (n.length && l.push({ [br]: { modifier: "EQUALS", value: Fn }, performerIdsCriterion: { modifier: "INCLUDES", value: n } }), l.length === 1 && i[Kt] === void 0) i[Kt] = l[0];
+  const a = Cd(e.slots), s = new Map((t || []).flatMap((d) => (d.slotDefinitionIds || []).map((c) => [String(c), d.key]))), l = Object.entries(a.values).map(([d, c]) => wd(s.get(String(d)) ?? Gn, [Number(c)]));
+  if (n.length && l.push({ [hr]: { modifier: "EQUALS", value: Gn }, performerIdsCriterion: { modifier: "INCLUDES", value: n } }), l.length === 1 && i[Ut] === void 0) i[Ut] = l[0];
   else if (l.length) {
-    const d = l.slice(0, Object.keys(a.values).length).map((m) => ({ filter: { [Kt]: m } })), c = d.length > 1 ? [{ group: { operator: "AND", relatedScope: { filterKey: Kt, matchMode: "distinct" }, children: d } }] : d;
-    n.length && c.push({ filter: { [Kt]: l.at(-1) } });
-    const u = [...i[hn] ? [{ group: i[hn] }] : [], ...c];
-    i[hn] = u.length === 1 && u[0].group ? u[0].group : { operator: "AND", children: u };
+    const d = l.slice(0, Object.keys(a.values).length).map((m) => ({ filter: { [Ut]: m } })), c = d.length > 1 ? [{ group: { operator: "AND", relatedScope: { filterKey: Ut, matchMode: "distinct" }, children: d } }] : d;
+    n.length && c.push({ filter: { [Ut]: l.at(-1) } });
+    const u = [...i[vn] ? [{ group: i[vn] }] : [], ...c];
+    i[vn] = u.length === 1 && u[0].group ? u[0].group : { operator: "AND", children: u };
   }
   return a.activityTagId && i.activitiesCriterion === void 0 && i.activityId === void 0 && (i.activitiesCriterion = { modifier: "INCLUDES", value: [a.activityTagId] }), i;
 }
-function Nd(e) {
+function Id(e) {
   const t = String(e || "").split(",").filter((n) => At.includes(n));
   return t.length === 0 ? [...At] : [...new Set(t)];
 }
-function Id(e) {
+function Cd(e) {
   if (!e) return { activityTagId: null, values: {} };
   try {
     const t = JSON.parse(String(e));
@@ -1042,36 +1042,36 @@ function Id(e) {
     return { activityTagId: null, values: {} };
   }
 }
-function Io(e) {
-  return Array.isArray(e) ? e.map(Io) : !e || typeof e != "object" ? e : Object.fromEntries(Object.entries(e).filter(([t]) => !t.startsWith("_")).map(([t, n]) => [
+function Co(e) {
+  return Array.isArray(e) ? e.map(Co) : !e || typeof e != "object" ? e : Object.fromEntries(Object.entries(e).filter(([t]) => !t.startsWith("_")).map(([t, n]) => [
     t,
-    t === "modifier" && typeof n == "string" && /^[A-Z_]+$/.test(n) ? n.toLowerCase().replace(/_([a-z])/g, (o, i) => i.toUpperCase()) : Io(n)
+    t === "modifier" && typeof n == "string" && /^[A-Z_]+$/.test(n) ? n.toLowerCase().replace(/_([a-z])/g, (o, i) => i.toUpperCase()) : Co(n)
   ]));
 }
-function Cd(e) {
+function $d(e) {
   var l, d;
   if (!e || typeof e != "object") return null;
-  const { [Ra]: t, [br]: n, ...o } = e, i = typeof (n == null ? void 0 : n.value) == "string" && n.value ? n.value : Fn, a = typeof (t == null ? void 0 : t.value) == "boolean" ? t.value : null, s = o._matchAll === !0 || !!((d = (l = o.findFilter) == null ? void 0 : l.q) != null && d.trim()) || Object.keys(o.objectFilter || {}).length > 0 || o.performerIdsCriterion !== void 0 || o.ageAtHostDateCriterion !== void 0 || o.performerOccurrenceTagsCriterion !== void 0;
-  return !s && a === null && !n ? null : { role: i, performers: s || a === null ? Io(o) : null, unassigned: a };
+  const { [Ea]: t, [hr]: n, ...o } = e, i = typeof (n == null ? void 0 : n.value) == "string" && n.value ? n.value : Gn, a = typeof (t == null ? void 0 : t.value) == "boolean" ? t.value : null, s = o._matchAll === !0 || !!((d = (l = o.findFilter) == null ? void 0 : l.q) != null && d.trim()) || Object.keys(o.objectFilter || {}).length > 0 || o.performerIdsCriterion !== void 0 || o.ageAtHostDateCriterion !== void 0 || o.performerOccurrenceTagsCriterion !== void 0;
+  return !s && a === null && !n ? null : { role: i, performers: s || a === null ? Co(o) : null, unassigned: a };
 }
-function Ea(e, { legacyStates: t = !1 } = {}) {
+function Ma(e, { legacyStates: t = !1 } = {}) {
   var o, i;
-  const n = At.includes((o = e.reviewStateCriterion) == null ? void 0 : o.value) ? [e.reviewStateCriterion.value] : t && e.states ? Nd(e.states) : [];
+  const n = At.includes((o = e.reviewStateCriterion) == null ? void 0 : o.value) ? [e.reviewStateCriterion.value] : t && e.states ? Id(e.states) : [];
   return {
-    activityTagIds: Da(e.activitiesCriterion, e.activityId),
+    activityTagIds: Oa(e.activitiesCriterion, e.activityId),
     includeActivitySubtags: ((i = e.activitiesCriterion) == null ? void 0 : i.depth) === -1,
     reviewStates: n,
-    slottedPerformer: Cd(e[Kt])
+    slottedPerformer: $d(e[Ut])
   };
 }
-function Ma(e) {
+function Aa(e) {
   if (!e || typeof e != "object" || !Array.isArray(e.children)) return null;
   const t = e.children.flatMap((n) => {
     if (n != null && n.group) {
-      const o = Ma(n.group);
+      const o = Aa(n.group);
       return o ? [{ group: o }] : [];
     }
-    return n != null && n.filter && typeof n.filter == "object" ? [{ filter: Ea(n.filter) }] : [];
+    return n != null && n.filter && typeof n.filter == "object" ? [{ filter: Ma(n.filter) }] : [];
   });
   return t.length ? e._semanticNone ? { operator: "NOT", children: t.length === 1 ? t : [{ group: { operator: "OR", children: t } }] } : {
     operator: ["OR", "NOT", "JUST_ONE"].includes(e.operator) ? e.operator : "AND",
@@ -1080,11 +1080,11 @@ function Ma(e) {
     children: t
   } : null;
 }
-function $d(e, t) {
-  const n = Ma(t[hn]), o = Ta(e).sort || lr.defaultFilter.sort;
+function Td(e, t) {
+  const n = Aa(t[vn]), o = Ra(e).sort || dr.defaultFilter.sort;
   return {
     query: String(e.q || "").trim() || null,
-    ...Ea(t, { legacyStates: !0 }),
+    ...Ma(t, { legacyStates: !0 }),
     ...n ? { filterExpression: n } : {},
     page: Math.max(1, Number(e.page) || 1),
     perPage: Math.max(1, Number(e.perPage) || 24),
@@ -1093,48 +1093,48 @@ function $d(e, t) {
     ...o === "random" && Number.isInteger(e.seed) && e.seed > 0 && e.seed <= 2147483647 ? { seed: e.seed } : {}
   };
 }
-function Td(e) {
-  const { [Kt]: t, [hn]: n, ...o } = e, i = Aa(n);
-  return i ? { ...o, [hn]: i } : o;
+function Rd(e) {
+  const { [Ut]: t, [vn]: n, ...o } = e, i = Da(n);
+  return i ? { ...o, [vn]: i } : o;
 }
-function Aa(e) {
+function Da(e) {
   if (!e || typeof e != "object" || !Array.isArray(e.children)) return null;
   const t = e.children.flatMap((i) => {
     if (i != null && i.group) {
-      const l = Aa(i.group);
+      const l = Da(i.group);
       return l ? [{ ...i, group: l }] : [];
     }
     if (!(i != null && i.filter) || typeof i.filter != "object") return [];
-    const { [Kt]: a, ...s } = i.filter;
+    const { [Ut]: a, ...s } = i.filter;
     return Object.keys(s).length ? [{ ...i, filter: s }] : [];
   });
   if (!t.length) return null;
   const { relatedScope: n, ...o } = e;
-  return { ...o, ...n && n.filterKey !== Kt ? { relatedScope: n } : {}, children: t };
+  return { ...o, ...n && n.filterKey !== Ut ? { relatedScope: n } : {}, children: t };
 }
-function Da(e, t) {
+function Oa(e, t) {
   const n = Array.isArray(e == null ? void 0 : e.value) ? e.value : [t];
   return [...new Set(n.map(Number).filter((o) => Number.isInteger(o) && o > 0))];
 }
-function Oa(e) {
+function Pa(e) {
   return e.published === !1 && e.itemId != null ? `/segment-studio/${e.videoId}?item=${encodeURIComponent(e.itemId)}` : `/segment-studio/${e.videoId}?segment=${encodeURIComponent(e.segmentId ?? e.id)}`;
 }
-function Rd(e) {
+function Ed(e) {
   var i;
   const t = Number(e.startSec) || 0, n = Number(e.endSec);
   if (e.endSec != null && Number.isFinite(n)) return Math.max(t, n);
   const o = Number((i = e.videoFile) == null ? void 0 : i.duration);
   return Number.isFinite(o) && o > t ? o : t + 1e-3;
 }
-function Ed(e = typeof window > "u" ? "" : window.location.search) {
+function Md(e = typeof window > "u" ? "" : window.location.search) {
   const t = Number(new URLSearchParams(e).get("segment"));
   return Number.isInteger(t) && t > 0 ? t : null;
 }
-function Gi(e = typeof window > "u" ? "" : window.location.search) {
+function Bi(e = typeof window > "u" ? "" : window.location.search) {
   const t = Number(new URLSearchParams(e).get("item"));
   return Number.isInteger(t) && t > 0 ? t : null;
 }
-function Md(e, t, n) {
+function Ad(e, t, n) {
   if (typeof n != "function" || e == null) return !1;
   const o = (t || []).find((i) => i.id === e);
   return o ? (n(o.startSec, !1), !0) : !1;
@@ -1142,23 +1142,23 @@ function Md(e, t, n) {
 function yt(e) {
   return (e == null ? void 0 : e.id) ?? (e == null ? void 0 : e.performerId);
 }
-function Fo(e) {
+function Go(e) {
   return (e || []).filter((t) => t.isVideoPerformer);
 }
-function yo(e, t) {
-  const n = new Set(Fo(t).map((o) => String(yt(o))));
+function bo(e, t) {
+  const n = new Set(Go(t).map((o) => String(yt(o))));
   return Object.fromEntries((e || []).map((o) => [
     o.slotDefinitionId,
     o.performerId != null && n.has(String(o.performerId)) ? String(o.performerId) : ""
   ]));
 }
-function an(e) {
+function sn(e) {
   return String(e || "").toLowerCase().replaceAll(/[^a-z]/g, "");
 }
-function Bi(e) {
-  return `${String(e.label || "").trim()}|${(e.genderHints || []).map(an).sort().join(",")}`;
+function Ki(e) {
+  return `${String(e.label || "").trim()}|${(e.genderHints || []).map(sn).sort().join(",")}`;
 }
-function Pa(e, t, n = 9) {
+function La(e, t, n = 9) {
   if (!(e != null && e.length) || !(t != null && t.length)) return [];
   const o = e.filter((h) => String(h.label || "").trim());
   if (o.length > 0 && o.length < e.length) return [];
@@ -1176,11 +1176,11 @@ function Pa(e, t, n = 9) {
   }
   const s = [], l = /* @__PURE__ */ new Set(), d = [], c = e.map((h) => t.map((g, y) => ({ performer: g, index: y })).filter(({ performer: g }) => {
     var y;
-    return !((y = h.genderHints) != null && y.length) || h.genderHints.some((x) => an(x) === an(g.gender || g.genderIdentity));
+    return !((y = h.genderHints) != null && y.length) || h.genderHints.some((x) => sn(x) === sn(g.gender || g.genderIdentity));
   }).map(({ index: g }) => g)), u = i ? c.filter((h) => h.length > 0).length : Ui(c, t.length);
   if (u === 0) return [];
   const m = new Map(t.map((h, g) => [String(yt(h)), g]));
-  function f(h, g, y) {
+  function p(h, g, y) {
     if (s.length >= a) return;
     const x = c.slice(h), N = i ? x.filter((V) => V.length > 0).length : Ui(x.map((V) => V.filter((P) => !g.has(String(yt(t[P]))))), t.length);
     if (y + N < u) return;
@@ -1193,15 +1193,15 @@ function Pa(e, t, n = 9) {
       }));
       return;
     }
-    const p = e[h], E = [...d].reverse().find(({ slot: V }) => Bi(V) === Bi(p)), Q = E ? m.get(String(yt(E.performer))) : -1;
+    const f = e[h], E = [...d].reverse().find(({ slot: V }) => Ki(V) === Ki(f)), Q = E ? m.get(String(yt(E.performer))) : -1;
     for (const V of c[h]) {
       const P = t[V], L = yt(P);
-      if (!(V < Q) && !(L == null || !i && g.has(String(L))) && (d.push({ slot: p, performer: P }), i || g.add(String(L)), f(h + 1, g, y + 1), i || g.delete(String(L)), d.pop(), s.length >= a))
+      if (!(V < Q) && !(L == null || !i && g.has(String(L))) && (d.push({ slot: f, performer: P }), i || g.add(String(L)), p(h + 1, g, y + 1), i || g.delete(String(L)), d.pop(), s.length >= a))
         return;
     }
-    d.push({ slot: p, performer: null }), f(h + 1, g, y), d.pop();
+    d.push({ slot: f, performer: null }), p(h + 1, g, y), d.pop();
   }
-  return f(0, /* @__PURE__ */ new Set(), 0), s;
+  return p(0, /* @__PURE__ */ new Set(), 0), s;
 }
 function Ui(e, t) {
   const n = Array(t).fill(-1);
@@ -1213,7 +1213,7 @@ function Ui(e, t) {
   }
   return e.reduce((i, a, s) => i + (o(s, /* @__PURE__ */ new Set()) ? 1 : 0), 0);
 }
-function Ad(e, t) {
+function Dd(e, t) {
   if (!(e != null && e.length) || !(t != null && t.length)) return null;
   const n = e.some((l) => String(l.label || "").trim());
   if (n && e.some((l) => !String(l.label || "").trim())) return null;
@@ -1230,17 +1230,17 @@ function Ad(e, t) {
     var u;
     if (i.size > 1) return;
     if (l === e.length) {
-      const m = [...new Set(e.map((f) => f.label || ""))].map((f) => `${f}:${a.filter((h) => (h.slot.label || "") === f).map((h) => h.performer.performerId).sort((h, g) => h - g).join(",")}`).join("|");
+      const m = [...new Set(e.map((p) => p.label || ""))].map((p) => `${p}:${a.filter((h) => (h.slot.label || "") === p).map((h) => h.performer.performerId).sort((h, g) => h - g).join(",")}`).join("|");
       i.has(m) || i.set(m, [...a]);
       return;
     }
     const c = e[l];
     for (const m of t)
-      !o && d.has(m.performerId) || (u = c.genderHints) != null && u.length && !c.genderHints.some((f) => an(f) === an(m.gender)) || (a.push({ slot: c, performer: m }), o || d.add(m.performerId), s(l + 1, d), o || d.delete(m.performerId), a.pop());
+      !o && d.has(m.performerId) || (u = c.genderHints) != null && u.length && !c.genderHints.some((p) => sn(p) === sn(m.gender)) || (a.push({ slot: c, performer: m }), o || d.add(m.performerId), s(l + 1, d), o || d.delete(m.performerId), a.pop());
   }
   return s(0, /* @__PURE__ */ new Set()), i.size === 1 ? [...i.values()][0] : null;
 }
-function Dd(e) {
+function Od(e) {
   const t = /* @__PURE__ */ new Map();
   for (const n of e || []) {
     const o = n.assignment || [], i = o.map(({ slot: l, performer: d }) => `${l.slotDefinitionId}:${d.performerId}`).join("|"), a = `${n.tagId}:${i}`;
@@ -1259,7 +1259,7 @@ function Dd(e) {
     candidates: [...n.candidates].sort((o, i) => o.startSec - i.startSec || (o.endSec ?? o.startSec) - (i.endSec ?? i.startSec) || o.id - i.id)
   }));
 }
-function Od(e, t, n = 20) {
+function Pd(e, t, n = 20) {
   const o = String(t || "").trim().toLocaleLowerCase(), i = (a) => {
     var d;
     if (!o) return !0;
@@ -1275,7 +1275,7 @@ function Od(e, t, n = 20) {
   };
   return (e || []).filter(i).slice(0, Math.max(1, Number(n) || 20));
 }
-function Pd(e) {
+function Ld(e) {
   return (e || []).flatMap((t) => t.markers.map((n) => ({
     segment: n.segment,
     laneKey: t.key,
@@ -1285,69 +1285,69 @@ function Pd(e) {
     performerAssignments: t.performerAssignments || []
   })));
 }
-function Ld(e) {
+function jd(e) {
   return new Set((e || []).map((t) => t.groupKey)).size > 1;
 }
-function La(e, t, n) {
-  const o = yt, i = new Set((t || []).map(o)), a = new Set((n || []).map(an));
+function ja(e, t, n) {
+  const o = yt, i = new Set((t || []).map(o)), a = new Set((n || []).map(sn));
   return [...new Map([...t || [], ...e || []].map((l) => [o(l), l])).values()].sort((l, d) => {
     const c = l.isVideoPerformer ?? i.has(o(l)), u = d.isVideoPerformer ?? i.has(o(d));
     if (c !== u) return u - c;
-    const m = an(l.gender || l.genderIdentity), f = an(d.gender || d.genderIdentity), h = l.matchesGenderHint ?? a.has(m);
-    return (d.matchesGenderHint ?? a.has(f)) - h || String(l.name).localeCompare(String(d.name)) || o(l) - o(d);
+    const m = sn(l.gender || l.genderIdentity), p = sn(d.gender || d.genderIdentity), h = l.matchesGenderHint ?? a.has(m);
+    return (d.matchesGenderHint ?? a.has(p)) - h || String(l.name).localeCompare(String(d.name)) || o(l) - o(d);
   });
 }
-function ja() {
+function Fa() {
   return null;
 }
-function jd(e) {
+function Fd(e) {
   return typeof e == "function" || typeof e == "object" && e !== null && "$$typeof" in e;
 }
-function Fa(e, t) {
+function Ga(e, t) {
   const n = e[t];
-  return jd(n) ? n : ja;
+  return Fd(n) ? n : Fa;
 }
-const Fd = Fa(ur, "ExtensionEntityActions"), Ga = Fa(ur, "ExtensionSelectionActions"), yn = Ga !== ja, { useEffect: he, useId: Ba, useLayoutEffect: Ki, useMemo: qe, useReducer: Gd, useRef: pe, useState: K, useSyncExternalStore: Bd } = Ao, r = Ao.createElement, Ud = ur.PERFORMER_CRITERIA ?? [], Kd = typeof ur.useDocumentTitle == "function" ? ur.useDocumentTitle : () => {
-}, Ua = "/api/plugins/segment-studio";
-function Je(e) {
-  try {
-    const t = JSON.parse(window.localStorage.getItem(Sn) || "{}");
-    if (typeof t[e] == "string" && t[e]) return t[e];
-    const n = Co();
-    return t[e] = n, window.localStorage.setItem(Sn, JSON.stringify(t)), n;
-  } catch {
-    return Co();
-  }
-}
+const Gd = Ga(mr, "ExtensionEntityActions"), Ba = Ga(mr, "ExtensionSelectionActions"), bn = Ba !== Fa, { useEffect: he, useId: Ka, useLayoutEffect: _i, useMemo: qe, useReducer: Bd, useRef: ge, useState: U, useSyncExternalStore: Kd } = Do, r = Do.createElement, Ud = mr.PERFORMER_CRITERIA ?? [], _d = typeof mr.useDocumentTitle == "function" ? mr.useDocumentTitle : () => {
+}, Ua = "/api/plugins/segment-studio", zd = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function Ye(e) {
   try {
-    const t = JSON.parse(window.localStorage.getItem(Sn) || "{}");
-    delete t[e], delete t[`${e}:discardMissingImage`], window.localStorage.setItem(Sn, JSON.stringify(t));
+    const t = JSON.parse(window.localStorage.getItem(xn) || "{}");
+    if (typeof t[e] == "string" && zd.test(t[e])) return t[e];
+    const n = $o();
+    return t[e] = n, window.localStorage.setItem(xn, JSON.stringify(t)), n;
   } catch {
+    return $o();
   }
 }
-function Go(e) {
+function Qe(e) {
   try {
-    return JSON.parse(window.localStorage.getItem(Sn) || "{}")[`${e}:discardMissingImage`] === !0;
+    const t = JSON.parse(window.localStorage.getItem(xn) || "{}");
+    delete t[e], delete t[`${e}:discardMissingImage`], window.localStorage.setItem(xn, JSON.stringify(t));
   } catch {
-    return !1;
   }
 }
 function Bo(e) {
   try {
-    const t = JSON.parse(window.localStorage.getItem(Sn) || "{}");
-    t[`${e}:discardMissingImage`] = !0, window.localStorage.setItem(Sn, JSON.stringify(t));
+    return JSON.parse(window.localStorage.getItem(xn) || "{}")[`${e}:discardMissingImage`] === !0;
+  } catch {
+    return !1;
+  }
+}
+function Ko(e) {
+  try {
+    const t = JSON.parse(window.localStorage.getItem(xn) || "{}");
+    t[`${e}:discardMissingImage`] = !0, window.localStorage.setItem(xn, JSON.stringify(t));
   } catch {
   }
 }
-function _d(e) {
+function Hd(e) {
   try {
     return { parsed: !0, value: JSON.parse(e) };
   } catch {
     return { parsed: !1, value: null };
   }
 }
-function zd(e, t) {
+function qd(e, t) {
   return t != null && t.aborted ? Promise.reject(new DOMException("The request was aborted.", "AbortError")) : new Promise((n, o) => {
     const i = setTimeout(n, e);
     t == null || t.addEventListener("abort", () => {
@@ -1357,41 +1357,41 @@ function zd(e, t) {
 }
 async function re(e, t, n = 0) {
   var d;
-  const o = await Do(`${Ua}${e}`, t);
+  const o = await Oo(`${Ua}${e}`, t);
   if (o.status === 204) return null;
-  const i = await o.text(), a = _d(i);
+  const i = await o.text(), a = Hd(i);
   if (!o.ok) {
     const c = new Error(((d = a.value) == null ? void 0 : d.error) || "Unable to load Segment Studio.");
     throw c.status = o.status, c.payload = a.value, c;
   }
   if (a.parsed) return a.value;
   if (String((t == null ? void 0 : t.method) || "GET").toUpperCase() === "GET" && n < 2)
-    return await zd(250 * (n + 1), t == null ? void 0 : t.signal), re(e, t, n + 1);
+    return await qd(250 * (n + 1), t == null ? void 0 : t.signal), re(e, t, n + 1);
   const l = new Error("Segment Studio received an unexpected response. Reload and try again.");
   throw l.status = o.status, l;
 }
-async function Hd(e, t) {
-  const n = await Do(e, t);
+async function Wd(e, t) {
+  const n = await Oo(e, t);
   if (!n.ok) {
     const o = await n.json().catch(() => null);
     throw new Error((o == null ? void 0 : o.error) || (o == null ? void 0 : o.detail) || (o == null ? void 0 : o.title) || "Unable to load Cove data.");
   }
   return n.json();
 }
-async function qd(e, t) {
-  const n = String(e).startsWith("/api/") ? e : `${Ua}${e}`, o = await Do(n, t);
+async function Vd(e, t) {
+  const n = String(e).startsWith("/api/") ? e : `${Ua}${e}`, o = await Oo(n, t);
   if (!o.ok) {
     const i = await o.json().catch(() => null);
     throw new Error((i == null ? void 0 : i.error) || "Unable to download the Segment Studio artifact.");
   }
   return {
     blob: await o.blob(),
-    fileName: Wd(
+    fileName: Jd(
       o.headers.get("Content-Disposition")
     )
   };
 }
-function Wd(e, t = "segment-studio-ai-feedback.zip") {
+function Jd(e, t = "segment-studio-ai-feedback.zip") {
   var s, l, d;
   const n = String(e || ""), o = (s = /filename\*\s*=\s*UTF-8''([^;]+)/i.exec(n)) == null ? void 0 : s[1];
   let i = null;
@@ -1407,56 +1407,63 @@ function Wd(e, t = "segment-studio-ai-feedback.zip") {
   }
   return ((d = i == null ? void 0 : i.split(/[\\/]/).pop()) == null ? void 0 : d.replace(/[\u0000-\u001f\u007f]/g, "").trim()) || t;
 }
-function Ge(e) {
+function Fe(e) {
   if (e == null) return "—";
   const t = e < 0 ? "−" : "", n = Math.abs(e), o = Math.floor(n), i = Math.floor(o / 3600), a = Math.floor(o % 3600 / 60), s = o % 60, l = i > 0 ? `${i}:${String(a).padStart(2, "0")}:${String(s).padStart(2, "0")}` : `${a}:${String(s).padStart(2, "0")}`, d = Math.round((n - o) * 1e3);
   return `${t}${d > 0 ? `${l}.${String(d).padStart(3, "0")}` : l}`;
 }
-function Co() {
-  var e, t;
-  return ((t = (e = globalThis.crypto) == null ? void 0 : e.randomUUID) == null ? void 0 : t.call(e)) || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+function $o() {
+  return Jt();
 }
-function Ka(e, t) {
+function Jt() {
+  const e = globalThis.crypto;
+  if (typeof (e == null ? void 0 : e.randomUUID) == "function") return e.randomUUID();
+  const t = e.getRandomValues(new Uint8Array(16));
+  t[6] = t[6] & 15 | 64, t[8] = t[8] & 63 | 128;
+  const n = Array.from(t, (o) => o.toString(16).padStart(2, "0")).join("");
+  return `${n.slice(0, 8)}-${n.slice(8, 12)}-${n.slice(12, 16)}-${n.slice(16, 20)}-${n.slice(20)}`;
+}
+function _a(e, t) {
   return e.permissionFailureCount > 0 ? (t("You do not have permission to delete every affected segment."), !1) : (e.integrityWarnings || []).length > 0 ? (t("Repair the affected derivation data before deleting these segments."), !1) : !0;
 }
-function Vd(e) {
+function Yd(e) {
   const t = Number(e.selectedSegmentCount) || 0, n = Number(e.dependentSegmentCount) || 0, o = Number(e.deletedSegmentCount) || t + n, i = Number(e.retainedSharedSegmentCount) || 0, a = Number(e.deferredRejectedSegmentCount) || 0, s = `${t} selected segment${t === 1 ? "" : "s"}`, l = n > 0 ? ` and ${n} dependent derived segment${n === 1 ? "" : "s"}` : "", d = i > 0 ? ` ${i} shared derived segment${i === 1 ? "" : "s"} will be kept.` : "", c = a > 0 ? ` ${a} feedback-protected rejected segment${a === 1 ? "" : "s"} will be kept until ${a === 1 ? "its" : "their"} AI feedback is exported.` : "";
   return !!window.confirm(
     `Permanently delete ${s}${l} (${o} total)?${d}${c} This cannot be undone.`
   );
 }
-function _a(e, t) {
+function za(e, t) {
   const n = Array.isArray(e) ? e : [], o = Number(t), i = Number.isFinite(o) && o >= 0 ? Math.trunc(o) : n.length;
   return { sceneCount: new Set(n.map((s) => s == null ? void 0 : s.videoId).filter((s) => s != null)).size, segmentCount: i };
 }
-function Jd(e, t) {
-  const { sceneCount: n, segmentCount: o } = _a(e, t);
+function Qd(e, t) {
+  const { sceneCount: n, segmentCount: o } = za(e, t);
   return `Permanently delete ${o} segment${o === 1 ? "" : "s"} from ${n} scene${n === 1 ? "" : "s"} in the recycling bin? This cannot be undone.`;
 }
-async function za(e, t) {
-  const n = (e == null ? void 0 : e.items) || [], o = _a(n, e == null ? void 0 : e.totalCount);
+async function Ha(e, t) {
+  const n = (e == null ? void 0 : e.items) || [], o = za(n, e == null ? void 0 : e.totalCount);
   if (o.segmentCount === 0)
     return { status: "empty", ...o };
   if (!(e != null && e.fingerprint))
     throw new Error("The recycling-bin fingerprint is unavailable. Reload and try again.");
-  if (!window.confirm(Jd(n, o.segmentCount)))
+  if (!window.confirm(Qd(n, o.segmentCount)))
     return { status: "canceled", ...o };
   t == null || t();
   const i = `bin-empty:${e.fingerprint}`, a = await re("/bin/empty", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      operationId: Je(i),
+      operationId: Ye(i),
       expectedFingerprint: e.fingerprint
     })
   });
-  return Ye(i), {
+  return Qe(i), {
     status: "emptied",
     sceneCount: Array.isArray(a.videoIds) ? a.videoIds.length : o.sceneCount,
     segmentCount: Number(a.deletedCount) || o.segmentCount
   };
 }
-function _i({ children: e }) {
+function zi({ children: e }) {
   return r("span", {
     className: "inline-flex rounded-full border border-border bg-muted/40 px-2 py-0.5 text-xs font-medium text-secondary"
   }, e);
@@ -1499,28 +1506,28 @@ const zt = {
     }
   }
 };
-function Om(e, t) {
+function Lm(e, t) {
   return {
     ...(zt[e] || zt.unreviewed).row,
     ...t ? { outline: "2px solid var(--color-accent)", outlineOffset: "-2px" } : {}
   };
 }
-function Ha(e) {
+function qa(e) {
   return { ...(zt[e] || zt.unreviewed).badge };
 }
-function qa(e, t = !1) {
+function Wa(e, t = !1) {
   return {
     backgroundColor: "var(--color-card)",
     ...e ? { outline: "2px solid var(--color-accent)", outlineOffset: "-2px" } : {},
     ...t ? { outline: "3px solid var(--color-accent)", outlineOffset: "1px", zIndex: 30 } : {}
   };
 }
-const Wa = {
+const Va = {
   complete: { label: "Slots filled", color: "rgb(34, 211, 238)", backgroundColor: "rgba(34, 211, 238, 0.14)" },
   partial: { label: "Slots partially filled", color: "rgb(192, 132, 252)", backgroundColor: "rgba(192, 132, 252, 0.14)" },
   empty: { label: "Slots empty", color: "rgb(251, 146, 60)", backgroundColor: "rgba(251, 146, 60, 0.14)" }
 };
-function Yd(e, t, n = "not-applicable", o = !1) {
+function Xd(e, t, n = "not-applicable", o = !1) {
   const i = zt[e] || zt.unreviewed, a = e === "approved" ? "rgb(22, 163, 74)" : e === "rejected" ? "rgb(220, 38, 38)" : "rgb(234, 179, 8)", s = e !== "rejected" && (n === "empty" || n === "partial");
   return {
     borderColor: i.row.borderLeftColor,
@@ -1530,7 +1537,7 @@ function Yd(e, t, n = "not-applicable", o = !1) {
     ...o ? { outline: "3px solid var(--color-accent)", outlineOffset: "1px", zIndex: 25 } : {}
   };
 }
-function Qd(e, t = !1) {
+function Zd(e, t = !1) {
   const n = "rgb(20, 184, 166)";
   return {
     borderColor: n,
@@ -1539,41 +1546,41 @@ function Qd(e, t = !1) {
     ...t ? { outline: "3px solid var(--color-accent)", outlineOffset: "1px", zIndex: 25 } : {}
   };
 }
-function Xd(e, t) {
+function ec(e, t) {
   return e == null ? "4px" : `${Math.max(0, Number(t) || 0)}%`;
 }
-function Zd(e) {
+function tc(e) {
   return e % 2 === 0 ? "var(--color-surface)" : "color-mix(in srgb, var(--color-muted) 14%, var(--color-surface))";
 }
 function Uo(e) {
   const t = typeof e == "string" ? e.trim() : "";
   return /^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(t) ? t.slice(0, 7).toLowerCase() : null;
 }
-function ec(e) {
+function nc(e) {
   return (e == null ? void 0 : e.id) == null ? "var(--color-border)" : Uo(e.color) || "var(--color-accent)";
 }
-function tc(e, t, n = null) {
+function rc(e, t, n = null) {
   const o = Uo(n);
   return e ? {
     backgroundColor: t,
     boxShadow: "inset 3px 0 0 var(--color-accent), inset 0 0 16px color-mix(in srgb, var(--color-accent) 22%, transparent)"
   } : o ? { backgroundColor: t, boxShadow: `inset 3px 0 0 color-mix(in srgb, ${o} 55%, transparent)` } : { backgroundColor: t };
 }
-function Xr(e = !1, t = null) {
+function Zr(e = !1, t = null) {
   return `color-mix(in srgb, ${Uo(t) || "var(--color-accent)"} ${e ? 14 : 8}%, var(--color-surface))`;
 }
-function nc(e) {
+function oc(e) {
   return 0.34375 + Math.max(0, Number(e) || 0) * 1.25;
 }
-function xn({ state: e, includeLabel: t = !0 }) {
+function kn({ state: e, includeLabel: t = !0 }) {
   const n = zt[e] || zt.unreviewed;
   return r("span", {
     "aria-label": `Review state: ${e}`,
     className: "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold",
-    style: Ha(e)
+    style: qa(e)
   }, t ? `${n.symbol} ${e}` : n.symbol);
 }
-function rc(e, t = null) {
+function ic(e, t = null) {
   if (!(e instanceof Element) || t === "Enter" && e.closest("[data-selected-segment-shortcut-target='true']")) return !1;
   if (e.closest("[data-segment-player]"))
     return !!(t === "Tab" || e.closest("button, a[href]") && ["Enter", " "].includes(t) || e.closest("[role='slider'], video") && ["ArrowLeft", "ArrowRight", "PageDown", "PageUp", "Home", "End"].includes(t));
@@ -1588,19 +1595,19 @@ function rc(e, t = null) {
   const n = e.closest("[role='separator']");
   return n ? t == null || ["Home", "End", "Tab"].includes(t) ? !0 : n.getAttribute("aria-orientation") === "horizontal" ? ["ArrowUp", "ArrowDown"].includes(t) : ["ArrowLeft", "ArrowRight"].includes(t) : !1;
 }
-function Pm(e, t) {
+function jm(e, t) {
   var a, s, l;
   if (!t) return !1;
   const n = e.target, o = ((a = e.view) == null ? void 0 : a.document) ?? (n == null ? void 0 : n.ownerDocument), i = o == null ? void 0 : o.activeElement;
   return n === t || ((s = t.contains) == null ? void 0 : s.call(t, n)) || i === t || ((l = t.contains) == null ? void 0 : l.call(t, i)) || n === (o == null ? void 0 : o.body) && i === o.body;
 }
-function oc(e, t = document) {
-  return !(e.defaultPrevented || rc(e.target, e.key) || t.querySelector("[role='dialog'], [role='listbox'], [role='menu'], [aria-modal='true']"));
+function ac(e, t = document) {
+  return !(e.defaultPrevented || ic(e.target, e.key) || t.querySelector("[role='dialog'], [role='listbox'], [role='menu'], [aria-modal='true']"));
 }
-function Lm(e, t = document, n = !1, o = {}) {
-  return oc(e, t) ? ed(e, n, o) != null : !1;
+function Fm(e, t = document, n = !1, o = {}) {
+  return ac(e, t) ? td(e, n, o) != null : !1;
 }
-function ic(e, t, n = null) {
+function sc(e, t, n = null) {
   return !(!t || e instanceof Element && (t.contains(e) || n != null && n.contains(e)));
 }
 function Pt(e, { onCancel: t, onConfirm: n } = {}) {
@@ -1614,7 +1621,7 @@ function Pt(e, { onCancel: t, onConfirm: n } = {}) {
   const a = e.key === "Escape" ? t : e.key === "Enter" ? n : null;
   return a ? (e.preventDefault(), e.stopPropagation(), a(), !0) : !1;
 }
-function ac(e, t) {
+function lc(e, t) {
   var o, i, a, s, l, d;
   if (e.key !== "Enter" || e.defaultPrevented || e.isComposing || (o = e.nativeEvent) != null && o.isComposing || e.keyCode === 229)
     return !1;
@@ -1624,13 +1631,13 @@ function ac(e, t) {
     '[role="option"][aria-selected="true"], [role="option"][data-active="true"], [role="option"][data-highlighted="true"]'
   ));
 }
-function sc({ confirm: e, cancel: t, confirmReady: n }) {
+function dc({ confirm: e, cancel: t, confirmReady: n }) {
   const o = n && e && !e.disabled ? e : t;
   return !o || o.disabled ? null : (o.focus({ preventScroll: !0 }), o);
 }
-function Ko({ confirmRef: e, cancelRef: t, confirmReady: n }) {
+function _o({ confirmRef: e, cancelRef: t, confirmReady: n }) {
   he(() => {
-    const o = requestAnimationFrame(() => sc({
+    const o = requestAnimationFrame(() => dc({
       confirm: e.current,
       cancel: t == null ? void 0 : t.current,
       confirmReady: n
@@ -1638,7 +1645,7 @@ function Ko({ confirmRef: e, cancelRef: t, confirmReady: n }) {
     return () => cancelAnimationFrame(o);
   }, [n]);
 }
-function Jt(e) {
+function Yt(e) {
   var a;
   if (e.key !== "Tab") return !1;
   const t = [...e.currentTarget.querySelectorAll(
@@ -1649,11 +1656,11 @@ function Jt(e) {
   const n = t[0], o = t[t.length - 1], i = (a = e.currentTarget.ownerDocument) == null ? void 0 : a.activeElement;
   return !t.includes(i) || !e.shiftKey && i === o || e.shiftKey && i === n ? (e.preventDefault(), (e.shiftKey ? o : n).focus(), !0) : !1;
 }
-function zi(e, t) {
+function Hi(e, t) {
   const n = Number(e == null ? void 0 : e.cursorSequence) || 0, o = Number(t) || 0, i = [...(e == null ? void 0 : e.actions) || []];
   return o < n ? i.filter((a) => a.sequence > o && a.sequence <= n).sort((a, s) => s.sequence - a.sequence).map((a) => ({ action: a, direction: "backward", state: a.beforeState })) : i.filter((a) => a.sequence > n && a.sequence <= o).sort((a, s) => a.sequence - s.sequence).map((a) => ({ action: a, direction: "forward", state: a.afterState }));
 }
-function _o(e, t = !0) {
+function zo(e, t = !0) {
   const n = (e == null ? void 0 : e.nativeSegmentId) ?? (e != null && e.published ? (e == null ? void 0 : e.id) ?? null : null);
   return t ? {
     itemId: (e == null ? void 0 : e.itemId) ?? null,
@@ -1667,10 +1674,10 @@ function _o(e, t = !0) {
     updatedAt: (e == null ? void 0 : e.updatedAt) ?? null
   };
 }
-function Or(e, t = !0) {
+function Pr(e, t = !0) {
   return {
     type: "segment",
-    identity: _o(e, t),
+    identity: zo(e, t),
     values: {
       startSec: e.startSec,
       endSec: e.endSec ?? null,
@@ -1696,7 +1703,7 @@ function Ft(e, t = !0) {
   return {
     type: "segments",
     segments: (e || []).map((n) => ({
-      identity: _o(n, t),
+      identity: zo(n, t),
       values: {
         startSec: n.startSec,
         endSec: n.endSec ?? null,
@@ -1719,13 +1726,13 @@ function Ft(e, t = !0) {
     }))
   };
 }
-function Pr(e, t) {
+function Lr(e, t) {
   return {
     type: "incorrectExamples",
     collected: t,
     entries: (e || []).map(({ segment: n, result: o, example: i }) => ({
       exampleId: (o == null ? void 0 : o.exampleId) ?? (i == null ? void 0 : i.id) ?? null,
-      originalIdentity: _o(n),
+      originalIdentity: zo(n),
       collectedIdentity: {
         itemId: (o == null ? void 0 : o.itemId) ?? (i == null ? void 0 : i.itemId) ?? null,
         nativeSegmentId: (o == null ? void 0 : o.nativeSegmentId) ?? null,
@@ -1735,7 +1742,7 @@ function Pr(e, t) {
     }))
   };
 }
-function qr(e) {
+function Wr(e) {
   return {
     type: "performerSlots",
     targets: (e || []).map((t) => ({
@@ -1751,10 +1758,10 @@ function qr(e) {
     }))
   };
 }
-function Va(e, t) {
+function Ja(e, t) {
   return (e || []).filter((n) => n.segmentId === t).sort((n, o) => n.sortOrder - o.sortOrder || String(n.slotDefinitionId).localeCompare(String(o.slotDefinitionId)));
 }
-function Ja(e) {
+function Ya(e) {
   const t = /* @__PURE__ */ new Map();
   for (const n of e || []) {
     const o = t.get(n.segmentId);
@@ -1764,13 +1771,13 @@ function Ja(e) {
     n.sort((o, i) => o.sortOrder - i.sortOrder || String(o.slotDefinitionId).localeCompare(String(i.slotDefinitionId)));
   return t;
 }
-function zo(e) {
+function Ho(e) {
   if (!(e != null && e.length)) return "not-applicable";
   const t = e.filter((n) => Number(n.performerId) > 0).length;
   return t === 0 ? "empty" : t === e.length ? "complete" : "partial";
 }
-function lc(e, t) {
-  const n = (t || []).map((i) => Va(e, i.id));
+function cc(e, t) {
+  const n = (t || []).map((i) => Ja(e, i.id));
   if (n.length === 0 || n.some((i) => i.length === 0)) return null;
   const o = (i) => i.map((a) => JSON.stringify({
     label: Lt(a),
@@ -1779,10 +1786,10 @@ function lc(e, t) {
   })).join("|");
   return n.every((i) => o(i) === o(n[0])) ? n : null;
 }
-function dc(e, t) {
-  return new Set((t || []).map((n) => n.tagId)).size !== 1 ? null : lc(e, t);
+function uc(e, t) {
+  return new Set((t || []).map((n) => n.tagId)).size !== 1 ? null : cc(e, t);
 }
-function cc({ mergeable: e, reviewable: t, tagEditable: n = !1, slotsEditable: o }) {
+function mc({ mergeable: e, reviewable: t, tagEditable: n = !1, slotsEditable: o }) {
   const i = [
     e ? "merged (R)" : null,
     n ? "retagged (Q)" : null,
@@ -1792,13 +1799,13 @@ function cc({ mergeable: e, reviewable: t, tagEditable: n = !1, slotsEditable: o
   ].filter(Boolean);
   return i.length === 0 ? "Choose one segment to edit it." : i.length === 1 ? `Selected segments can be ${i[0]}.` : `Selected segments can be ${i.slice(0, -1).join(", ")} or ${i.at(-1)}.`;
 }
-function jm(e, t) {
-  return zo(Va(e, t));
+function Gm(e, t) {
+  return Ho(Ja(e, t));
 }
 function Lt(e) {
   return String((e == null ? void 0 : e.label) || "").trim() || `Slot ${Math.max(0, Number(e == null ? void 0 : e.sortOrder) || 0) + 1}`;
 }
-function uc(e, t) {
+function gc(e, t) {
   const n = (d) => Lt(d).trim().toLocaleLowerCase().replaceAll(/\s+/g, " "), o = (d, c) => (Number(d.sortOrder) || 0) - (Number(c.sortOrder) || 0) || String(d.id).localeCompare(String(c.id)), i = (d) => {
     const c = /* @__PURE__ */ new Map();
     for (const u of d || []) {
@@ -1811,27 +1818,27 @@ function uc(e, t) {
     const u = s.get(d);
     if (!u || c.length !== u.length)
       continue;
-    const m = [...c].sort(o), f = [...u].sort(o);
+    const m = [...c].sort(o), p = [...u].sort(o);
     m.forEach((h, g) => l.push({
       sourceSlotDefinitionId: h.id,
-      derivedSlotDefinitionId: f[g].id
+      derivedSlotDefinitionId: p[g].id
     }));
   }
   return l;
 }
-function mc(e, t, n) {
+function fc(e, t, n) {
   if (!e || (e.slotMappings || []).length > 0)
     return e;
-  const o = uc(t, n);
+  const o = gc(t, n);
   return o.length === 0 ? e : { ...e, slotMappings: o };
 }
-function Lr(e, t, n, o) {
+function jr(e, t, n, o) {
   var s;
   const i = (s = t == null ? void 0 : t[n]) == null ? void 0 : s[o], a = new Set((t || []).filter((l, d) => d !== n).map((l) => l[o]).filter(Boolean));
   return (e || []).filter((l) => l.id === i || !a.has(l.id));
 }
-function gc(e) {
-  const t = Lt(e), n = Number(e == null ? void 0 : e.performerId), o = n > 0, i = String((e == null ? void 0 : e.performerName) || "").trim(), a = o ? i || `Performer ${n}` : "Unfilled", s = ((e == null ? void 0 : e.genderHints) || []).map(Zr).filter(Boolean);
+function pc(e) {
+  const t = Lt(e), n = Number(e == null ? void 0 : e.performerId), o = n > 0, i = String((e == null ? void 0 : e.performerName) || "").trim(), a = o ? i || `Performer ${n}` : "Unfilled", s = ((e == null ? void 0 : e.genderHints) || []).map(eo).filter(Boolean);
   return {
     label: t,
     performer: a,
@@ -1839,17 +1846,17 @@ function gc(e) {
     title: `${t}${s.length ? ` (${s.join("/")})` : ""}: ${a}`
   };
 }
-function Zr(e) {
+function eo(e) {
   const t = String(e || "").trim().toLowerCase().replaceAll("_", " ");
   return t ? `${t[0].toUpperCase()}${t.slice(1)}` : "";
 }
-function Wr(e) {
+function Vr(e) {
   const t = { unreviewed: 0, approved: 0, rejected: 0 };
   for (const n of e)
     Object.hasOwn(t, n.reviewState) && (t[n.reviewState] += 1);
   return t;
 }
-function Hi(e) {
+function qi(e) {
   const t = [], n = [...e.segments].sort((a, s) => a.startSec - s.startSec || a.id - s.id).map((a) => {
     const s = Number(a.startSec) || 0, l = a.endSec == null ? s : Number(a.endSec), d = Number.isFinite(l) ? Math.max(s, l) : s;
     let c = t.findIndex((u) => u.end <= s && u.start !== s);
@@ -1858,11 +1865,11 @@ function Hi(e) {
   return {
     ...i,
     markers: n,
-    counts: Wr(o),
+    counts: Vr(o),
     trackCount: Math.max(1, t.length)
   };
 }
-function pc(e) {
+function yc(e) {
   const t = e.map(Lt), n = /* @__PURE__ */ new Map();
   for (const i of t) n.set(i, (n.get(i) || 0) + 1);
   const o = /* @__PURE__ */ new Map();
@@ -1871,13 +1878,13 @@ function pc(e) {
     return o.set(s, l), [String(i.slotDefinitionId), n.get(s) > 1 ? `${s} ${l}` : s];
   }));
 }
-function fc(e, t) {
+function bc(e, t) {
   const n = e.segments.map((l) => {
     const d = t.get(l.id) || [], u = d.length > 0 && d.every((m) => Number(m.performerId) > 0) ? d.map((m) => `${m.slotDefinitionId}:${Number(m.performerId)}`).join("|") : null;
     return { segment: l, slots: d, signature: u };
   }), o = [...new Set(n.map((l) => l.signature).filter(Boolean))];
   if (o.length === 0)
-    return [Hi({ ...e, performerLabel: null, performers: [], performerAssignments: [] })];
+    return [qi({ ...e, performerLabel: null, performers: [], performerAssignments: [] })];
   const i = o.map((l) => n.find((d) => d.signature === l).slots), a = new Set((i[0] || []).filter((l) => i.every((d) => d.some((c) => String(c.slotDefinitionId) === String(l.slotDefinitionId) && Number(c.performerId) === Number(l.performerId)))).map((l) => String(l.slotDefinitionId))), s = /* @__PURE__ */ new Map();
   for (const l of n) {
     const d = l.signature || "unfilled";
@@ -1892,7 +1899,7 @@ function fc(e, t) {
           segments: []
         });
       else {
-        const c = pc(l.slots), u = l.slots.filter((y) => !a.has(String(y.slotDefinitionId))), m = o.length === 1 ? l.slots : u, f = m.map((y) => `${c.get(String(y.slotDefinitionId))} · ${y.performerName || `Performer ${y.performerId}`}`).join(" · "), h = [...new Map(m.map((y) => [
+        const c = yc(l.slots), u = l.slots.filter((y) => !a.has(String(y.slotDefinitionId))), m = o.length === 1 ? l.slots : u, p = m.map((y) => `${c.get(String(y.slotDefinitionId))} · ${y.performerName || `Performer ${y.performerId}`}`).join(" · "), h = [...new Map(m.map((y) => [
           Number(y.performerId),
           { id: Number(y.performerId), name: y.performerName || `Performer ${y.performerId}` }
         ])).values()], g = l.slots.map((y) => ({
@@ -1906,7 +1913,7 @@ function fc(e, t) {
         s.set(d, {
           ...e,
           key: `${e.key}:performers:${d}`,
-          performerLabel: f,
+          performerLabel: p,
           performers: h,
           performerAssignments: g,
           segments: []
@@ -1914,9 +1921,9 @@ function fc(e, t) {
       }
     s.get(d).segments.push(l.segment);
   }
-  return [...s.values()].sort((l, d) => +(l.performerLabel === "Unfilled performer slots") - +(d.performerLabel === "Unfilled performer slots") || l.performerLabel.localeCompare(d.performerLabel) || l.key.localeCompare(d.key)).map(Hi);
+  return [...s.values()].sort((l, d) => +(l.performerLabel === "Unfilled performer slots") - +(d.performerLabel === "Unfilled performer slots") || l.performerLabel.localeCompare(d.performerLabel) || l.key.localeCompare(d.key)).map(qi);
 }
-function vn(e, t = [], n = []) {
+function Sn(e, t = [], n = []) {
   const o = /* @__PURE__ */ new Map();
   for (const [s, l] of t.entries())
     for (const d of l.tags || [])
@@ -1956,9 +1963,9 @@ function vn(e, t = [], n = []) {
     s.sort((l, d) => l.sortOrder - d.sortOrder || String(l.slotDefinitionId).localeCompare(String(d.slotDefinitionId)));
   return [...i.values()].sort((s, l) => s.segmentGroupSortOrder - l.segmentGroupSortOrder || s.segmentGroupTagSortOrder - l.segmentGroupTagSortOrder || (s.tagSortName || s.label).localeCompare(l.tagSortName || l.label, void 0, {
     sensitivity: "base"
-  }) || s.key.localeCompare(l.key)).flatMap((s) => fc(s, a));
+  }) || s.key.localeCompare(l.key)).flatMap((s) => bc(s, a));
 }
-function Ho(e) {
+function qo(e) {
   var n;
   const t = [];
   for (const o of e) {
@@ -1977,19 +1984,19 @@ function Ho(e) {
   }
   return t;
 }
-function Ya(e) {
+function Qa(e) {
   return (e || []).some((t) => t.id != null);
 }
-const yc = {
+const hc = {
   group: 38,
   lane: 33,
   segment: 41
 };
-function bc(e, t = []) {
+function vc(e, t = []) {
   const n = new Set(t || []), o = [];
   let i = 0;
   const a = (s) => {
-    const l = yc[s.kind];
+    const l = hc[s.kind];
     o.push({ ...s, top: i, height: l }), i += l;
   };
   for (const s of e || [])
@@ -2001,11 +2008,11 @@ function bc(e, t = []) {
       }
   return { rows: o, height: i };
 }
-function Qa(e, t, n, o = 240) {
+function Xa(e, t, n, o = 240) {
   const i = Math.max(0, Number(t) - o), a = Math.max(i, Number(t) + Math.max(0, Number(n)) + o);
   return (e || []).filter((s) => s.top + s.height >= i && s.top <= a);
 }
-function hc(e, t = [], n = !0) {
+function Sc(e, t = [], n = !0) {
   const o = new Set(t || []), i = [];
   let a = 0;
   const s = (l, d) => {
@@ -2019,26 +2026,26 @@ function hc(e, t = [], n = !0) {
       }
   return { rows: i, height: a };
 }
-function vc(e, t) {
+function xc(e, t) {
   const n = new Set(t || []), o = (e || []).map((i) => {
     const a = (i.markers || []).filter(({ segment: s }) => n.has(s.id));
     return a.length === 0 ? null : {
       ...i,
       selectedCount: a.length,
-      counts: Wr(a.map(({ segment: s }) => s)),
+      counts: Vr(a.map(({ segment: s }) => s)),
       markers: a
     };
   }).filter(Boolean);
-  return Ho(o).map((i) => {
+  return qo(o).map((i) => {
     const a = i.lanes.flatMap((s) => s.markers.map(({ segment: l }) => l));
     return {
       ...i,
       selectedCount: a.length,
-      counts: Wr(a)
+      counts: Vr(a)
     };
   });
 }
-function Xa(e, { nativeOnly: t = !1 } = {}) {
+function Za(e, { nativeOnly: t = !1 } = {}) {
   const n = (e || []).flatMap((i) => i.lanes || []);
   if (n.length !== 1 || (n[0].markers || []).length < 2) return null;
   const o = n[0].markers.map(({ segment: i }) => i).sort((i, a) => i.startSec - a.startSec || (i.nativeSegmentId ?? i.itemId ?? i.id) - (a.nativeSegmentId ?? a.itemId ?? a.id));
@@ -2049,7 +2056,7 @@ function Xa(e, { nativeOnly: t = !1 } = {}) {
     endSec: Math.max(...o.map((i) => i.endSec ?? i.startSec))
   };
 }
-function qi(e, t) {
+function Wi(e, t) {
   const n = new Set(t.removedSegmentIds || []), o = new Set(t.removedItemIds || []), i = t.survivor, a = (e.segments || []).filter((c) => !n.has(c.id)).map((c) => c.id === i.id ? { ...c, ...i } : c);
   a.some((c) => c.id === i.id) || a.push(i);
   const s = t.performerSlots == null ? e.performerSlots : (e.performerSlots || []).filter((c) => c.segmentId !== i.id && !n.has(c.segmentId)).concat(t.performerSlots), l = { ...e.performerSlotRevisions || {} };
@@ -2064,19 +2071,19 @@ function qi(e, t) {
     approvedSetVersion: t.approvedSetVersion ?? e.approvedSetVersion
   };
 }
-function dn(e) {
+function cn(e) {
   return Array.isArray(e) ? [...new Set(e.filter((t) => t === "ungrouped" || /^group:\d+$/.test(t)))] : [];
 }
 function pr(e) {
   return e.performerLabel && e.performerLabel !== "Unfilled performer slots" ? `${e.label} · ${e.performerLabel}` : e.label;
 }
-function Sc(e) {
+function kc(e) {
   return String(e || "?").split(/\s+/).filter(Boolean).slice(0, 2).map((t) => {
     var n;
     return (n = t[0]) == null ? void 0 : n.toUpperCase();
   }).join("") || "?";
 }
-function fr({ performer: e, compact: t = !1, tooltip: n = null }) {
+function yr({ performer: e, compact: t = !1, tooltip: n = null }) {
   const o = Number(e == null ? void 0 : e.id) > 0;
   return r("span", {
     title: n || void 0,
@@ -2087,7 +2094,7 @@ function fr({ performer: e, compact: t = !1, tooltip: n = null }) {
       key: "fallback",
       "aria-hidden": "true",
       className: "flex h-full w-full items-center justify-center"
-    }, o ? Sc(e.name) : "—"),
+    }, o ? kc(e.name) : "—"),
     o ? r("img", {
       key: "image",
       src: `/api/performers/${e.id}/image?max=64`,
@@ -2100,7 +2107,7 @@ function fr({ performer: e, compact: t = !1, tooltip: n = null }) {
     }) : null
   ]);
 }
-function Za({ assignments: e, className: t = "" }) {
+function es({ assignments: e, className: t = "" }) {
   return r("span", {
     className: `grid items-center gap-x-3 gap-y-1.5 ${t}`,
     style: { gridTemplateColumns: "minmax(4.5rem, auto) minmax(0, 1fr) 1.5rem" }
@@ -2117,23 +2124,23 @@ function Za({ assignments: e, className: t = "" }) {
         title: n.title,
         "aria-label": n.title
       }, ((o = n.performer) == null ? void 0 : o.name) || "Unfilled"),
-      r(fr, {
+      r(yr, {
         key: `${n.key}:avatar`,
         performer: n.performer
       })
     ];
   }));
 }
-function eo({ performers: e, performerAssignments: t, interactive: n = !0 }) {
-  const o = pe(null), i = `performer-slots-${Ba()}`, [a, s] = K(null);
+function to({ performers: e, performerAssignments: t, interactive: n = !0 }) {
+  const o = ge(null), i = `performer-slots-${Ka()}`, [a, s] = U(null);
   function l() {
     var h;
     const c = (h = o.current) == null ? void 0 : h.getBoundingClientRect();
     if (!c) return;
-    const u = Math.max(0, Math.min(256, window.innerWidth - 16)), m = Math.min(window.innerHeight - 16, Math.max(48, ((t == null ? void 0 : t.length) || 0) * 36 + 16)), f = window.innerHeight - c.bottom;
+    const u = Math.max(0, Math.min(256, window.innerWidth - 16)), m = Math.min(window.innerHeight - 16, Math.max(48, ((t == null ? void 0 : t.length) || 0) * 36 + 16)), p = window.innerHeight - c.bottom;
     s({
       left: Math.max(8, Math.min(window.innerWidth - u - 8, c.right - u)),
-      top: f >= m + 8 ? c.bottom + 4 : Math.max(8, c.top - m - 4),
+      top: p >= m + 8 ? c.bottom + 4 : Math.max(8, c.top - m - 4),
       width: u
     });
   }
@@ -2158,17 +2165,17 @@ function eo({ performers: e, performerAssignments: t, interactive: n = !0 }) {
       c.key === "Escape" && s(null);
     }
   }, [
-    ...e.slice(0, 3).map((c) => r(fr, {
+    ...e.slice(0, 3).map((c) => r(yr, {
       key: c.id,
       performer: c,
       compact: !0
     })),
-    a ? ll(r("span", {
+    a ? dl(r("span", {
       id: i,
       role: "tooltip",
       className: "pointer-events-none fixed z-[100] overflow-y-auto rounded-md border border-border bg-card p-2 text-left shadow-xl",
       style: { ...a, maxHeight: "calc(100vh - 1rem)" }
-    }, r(Za, {
+    }, r(es, {
       assignments: (t || []).map((c) => ({
         ...c,
         key: c.slotDefinitionId
@@ -2178,74 +2185,74 @@ function eo({ performers: e, performerAssignments: t, interactive: n = !0 }) {
     className: "ml-auto flex shrink-0 -space-x-1",
     "aria-label": d,
     title: d
-  }, e.slice(0, 3).map((c) => r(fr, {
+  }, e.slice(0, 3).map((c) => r(yr, {
     key: c.id,
     performer: c,
     compact: !0
   })));
 }
-function xc(e, t) {
-  const n = new Set(dn(t));
+function wc(e, t) {
+  const n = new Set(cn(t));
   return (e || []).filter((o) => !n.has(o.segmentGroupId == null ? "ungrouped" : `group:${o.segmentGroupId}`));
 }
-function es(e, t) {
-  return t ? dn(e).filter((n) => n !== t) : dn(e);
+function ts(e, t) {
+  return t ? cn(e).filter((n) => n !== t) : cn(e);
 }
-function kc(e, t) {
-  const n = dn(t), o = new Set(dn(e));
+function Nc(e, t) {
+  const n = cn(t), o = new Set(cn(e));
   return n.length > 0 && n.every((i) => o.has(i)) ? [] : n;
 }
 function _t(e, t) {
   const n = (e || []).find((o) => o.markers.some((i) => i.segment.id === t));
   return n ? n.segmentGroupId == null ? "ungrouped" : `group:${n.segmentGroupId}` : null;
 }
-function Wi(e, t, n) {
+function Vi(e, t, n) {
   const o = Number(n);
   if (!Number.isFinite(o)) return 0;
   const i = (l) => {
-    const d = Number(l.segment.startSec) || 0, c = l.segment.endSec == null ? d : Number(l.segment.endSec), u = Number.isFinite(c) && c >= d ? c : d, m = d <= o && u >= o, f = m ? 0 : Math.min(Math.abs(o - d), Math.abs(o - u));
-    return { contains: m, distance: f, duration: u - d, start: d };
+    const d = Number(l.segment.startSec) || 0, c = l.segment.endSec == null ? d : Number(l.segment.endSec), u = Number.isFinite(c) && c >= d ? c : d, m = d <= o && u >= o, p = m ? 0 : Math.min(Math.abs(o - d), Math.abs(o - u));
+    return { contains: m, distance: p, duration: u - d, start: d };
   }, a = i(e), s = i(t);
   return Number(s.contains) - Number(a.contains) || (a.contains && s.contains ? s.duration - a.duration : a.distance - s.distance) || a.start - s.start || e.segment.id - t.segment.id;
 }
-function $o(e, t, n, o = null) {
-  var u, m, f, h, g, y;
+function To(e, t, n, o = null) {
+  var u, m, p, h, g, y;
   const i = e.findIndex((x) => x.markers.some((N) => N.segment.id === t));
   if (i < 0) {
     const x = [...((u = e[0]) == null ? void 0 : u.markers) || []];
-    return o != null && Number.isFinite(Number(o)) && x.sort((N, p) => Wi(N, p, o)), ((m = x[0]) == null ? void 0 : m.segment) ?? null;
+    return o != null && Number.isFinite(Number(o)) && x.sort((N, f) => Vi(N, f, o)), ((m = x[0]) == null ? void 0 : m.segment) ?? null;
   }
   const a = e[i], s = a.markers.findIndex((x) => x.segment.id === t);
   if (n === "left" || n === "right") {
     const x = n === "left" ? -1 : 1, N = Math.min(a.markers.length - 1, Math.max(0, s + x));
-    return ((f = a.markers[N]) == null ? void 0 : f.segment) ?? null;
+    return ((p = a.markers[N]) == null ? void 0 : p.segment) ?? null;
   }
   const l = Math.min(e.length - 1, Math.max(0, i + (n === "up" ? -1 : 1))), d = Number((h = a.markers[s]) == null ? void 0 : h.segment.startSec) || 0, c = o != null && Number.isFinite(Number(o));
-  return l === i ? ((g = a.markers[s]) == null ? void 0 : g.segment) ?? null : ((y = [...e[l].markers].sort(c ? (x, N) => Wi(x, N, Number(o)) : (x, N) => Math.abs(x.segment.startSec - d) - Math.abs(N.segment.startSec - d) || x.segment.startSec - N.segment.startSec || x.segment.id - N.segment.id)[0]) == null ? void 0 : y.segment) ?? null;
+  return l === i ? ((g = a.markers[s]) == null ? void 0 : g.segment) ?? null : ((y = [...e[l].markers].sort(c ? (x, N) => Vi(x, N, Number(o)) : (x, N) => Math.abs(x.segment.startSec - d) - Math.abs(N.segment.startSec - d) || x.segment.startSec - N.segment.startSec || x.segment.id - N.segment.id)[0]) == null ? void 0 : y.segment) ?? null;
 }
-function wc(e, t, n) {
+function Ic(e, t, n) {
   const o = (e || []).find((a) => a.markers.some((s) => s.segment.id === t));
   if (!o) return null;
-  const i = $o([o], t, n);
+  const i = To([o], t, n);
   return i ? { segment: i, segmentIds: o.markers.map((a) => a.segment.id) } : null;
 }
-function Nc(e, t, n) {
+function Cc(e, t, n) {
   if (!Array.isArray(e) || e.length === 0) return null;
   const o = e.indexOf(t);
   return o < 0 ? e[0] : e[Math.min(e.length - 1, Math.max(0, o + n))];
 }
-function Ic(e, t, n) {
+function $c(e, t, n) {
   return !Array.isArray(e) || e.length === 0 ? null : e.includes(t) ? t : e.includes(n) ? n : e[0];
 }
-function Cc(e, t) {
+function Tc(e, t) {
   const n = Number(e);
   if (!Number.isFinite(n)) return [];
   const o = t == null ? null : Number(t);
-  if (!Number.isFinite(o) || o <= n) return [Yi(n)];
+  if (!Number.isFinite(o) || o <= n) return [Qi(n)];
   const i = o - n, a = i < 30 ? [4] : i < 60 ? [4, 20] : i < 120 ? [4, 20, 50] : [4, 20, 50, 100], s = Math.max(n, o - 1e-3);
-  return [...new Set(a.map((l) => Yi(Math.min(s, n + l))))];
+  return [...new Set(a.map((l) => Qi(Math.min(s, n + l))))];
 }
-function $c(e, t) {
+function Rc(e, t) {
   const n = Array.isArray(e) ? e.filter(Boolean) : [], o = new Set(
     (Array.isArray(t) ? t : []).map((s) => s == null ? void 0 : s.itemId).filter((s) => s != null)
   ), i = (s) => (s == null ? void 0 : s.itemId) != null && o.has(s.itemId);
@@ -2254,10 +2261,10 @@ function $c(e, t) {
     segments: n
   };
 }
-function Tc(e, t) {
+function Ec(e, t) {
   return (t == null ? void 0 : t.collected) === (e === "collect");
 }
-function sn(e, t) {
+function ln(e, t) {
   if (!e || !t) return e;
   const n = new Set(t.removedSegmentIds || []), o = new Map(
     (t.identityChanges || []).map((u) => [u.previousId, u.currentId])
@@ -2273,9 +2280,9 @@ function sn(e, t) {
   for (const [u, m] of Object.entries(
     e.performerSlotRevisions || {}
   )) {
-    const f = Number(u);
-    if (n.has(f) && !o.has(f)) continue;
-    const h = o.get(f) ?? f;
+    const p = Number(u);
+    if (n.has(p) && !o.has(p)) continue;
+    const h = o.get(p) ?? p;
     l.has(h) || (c[h] = m);
   }
   return t.performerSlotRevisions != null && Object.assign(c, t.performerSlotRevisions), {
@@ -2286,7 +2293,7 @@ function sn(e, t) {
     performerSlotRevisions: c
   };
 }
-function Vi(e, t, n) {
+function Ji(e, t, n) {
   const o = Array.isArray(e) ? e : [];
   if (!n) return o;
   const i = new Set(
@@ -2294,7 +2301,7 @@ function Vi(e, t, n) {
   );
   return i.size === 0 ? o : o.filter((a) => (a == null ? void 0 : a.itemId) == null || !i.has(a.itemId));
 }
-function Rc(e) {
+function Mc(e) {
   if (!Array.isArray(e)) return [];
   const t = [], n = /* @__PURE__ */ new Map();
   for (const o of e) {
@@ -2305,13 +2312,13 @@ function Rc(e) {
   }
   return t;
 }
-async function Ec(e, t) {
+async function Ac(e, t) {
   if (!Array.isArray(t) || t.length === 0)
     throw new Error("Collect at least one incorrect example before exporting.");
   const n = document.createElement("video");
   n.preload = "auto", n.muted = !0, n.playsInline = !0, n.style.cssText = "position:fixed;width:1px;height:1px;left:-10000px;top:-10000px;opacity:0;pointer-events:none", document.body.append(n);
   try {
-    if (n.src = `/api/stream/video/${encodeURIComponent(e)}`, await Ji(n, "loadeddata"), !n.videoWidth || !n.videoHeight)
+    if (n.src = `/api/stream/video/${encodeURIComponent(e)}`, await Yi(n, "loadeddata"), !n.videoWidth || !n.videoHeight)
       throw new Error("The video has no decodable image frames.");
     const o = document.createElement("canvas");
     o.width = n.videoWidth, o.height = n.videoHeight;
@@ -2320,14 +2327,14 @@ async function Ec(e, t) {
       throw new Error("This browser cannot capture video frames.");
     const a = [], s = [];
     for (const [l, d] of t.entries()) {
-      const c = [], u = Cc(
+      const c = [], u = Tc(
         d.startSec,
         d.endSec
       );
-      for (const [m, f] of u.entries()) {
-        Math.abs(n.currentTime - f) > 5e-4 && (n.currentTime = f, await Ji(n, "seeked")), i.drawImage(n, 0, 0, o.width, o.height);
-        const h = await Mc(o), g = `example-${l + 1}-frame-${m + 1}`;
-        c.push({ fieldName: g, timestampSec: f }), s.push({
+      for (const [m, p] of u.entries()) {
+        Math.abs(n.currentTime - p) > 5e-4 && (n.currentTime = p, await Yi(n, "seeked")), i.drawImage(n, 0, 0, o.width, o.height);
+        const h = await Dc(o), g = `example-${l + 1}-frame-${m + 1}`;
+        c.push({ fieldName: g, timestampSec: p }), s.push({
           fieldName: g,
           file: new File(
             [h],
@@ -2348,7 +2355,7 @@ async function Ec(e, t) {
     n.pause(), n.removeAttribute("src"), n.load(), n.remove();
   }
 }
-function Ji(e, t) {
+function Yi(e, t) {
   return t === "loadedmetadata" && e.readyState >= 1 || t === "loadeddata" && e.readyState >= 2 ? Promise.resolve() : new Promise((n, o) => {
     const i = setTimeout(
       () => l(
@@ -2365,7 +2372,7 @@ function Ji(e, t) {
     e.addEventListener(t, a, { once: !0 }), e.addEventListener("error", s, { once: !0 });
   });
 }
-function Mc(e) {
+function Dc(e) {
   return new Promise((t, n) => {
     e.toBlob(
       (o) => o ? t(o) : n(new Error("The browser could not encode a JPEG frame.")),
@@ -2374,30 +2381,30 @@ function Mc(e) {
     );
   });
 }
-function Yi(e) {
+function Qi(e) {
   return Math.round(e * 1e3) / 1e3;
 }
-function Fm(e, t, n) {
+function Bm(e, t, n) {
   const o = new Set(t || []);
   return {
     ...e,
     segments: (e.segments || []).map((i) => o.has(i.id) ? { ...i, ...n } : i).sort((i, a) => i.startSec - a.startSec || i.id - a.id)
   };
 }
-function Ac(e, t) {
+function Oc(e, t) {
   return {
     ...e,
     segments: [...e.segments || [], t].sort((n, o) => n.startSec - o.startSec || n.id - o.id)
   };
 }
-function Gm(e, t) {
+function Km(e, t) {
   const n = new Set(t || []);
   return {
     ...e,
     segments: (e.segments || []).filter((o) => !n.has(o.id))
   };
 }
-function Bm(e, t, n) {
+function Um(e, t, n) {
   const o = new Map((t || []).map((i) => [i.id, i]));
   return {
     ...e,
@@ -2407,7 +2414,7 @@ function Bm(e, t, n) {
     }).sort((i, a) => i.startSec - a.startSec || i.id - a.id)
   };
 }
-function Um(e, t) {
+function _m(e, t) {
   const n = t || [], o = new Set((e.segments || []).map((i) => i.id));
   return {
     ...e,
@@ -2417,7 +2424,7 @@ function Um(e, t) {
     ].sort((i, a) => i.startSec - a.startSec || i.id - a.id)
   };
 }
-function Gn(e, t, n, o) {
+function Bn(e, t, n, o) {
   const i = (n || []).map((d) => ({ ...d, segmentId: t })), a = e.performerSlots || [], s = a.findIndex((d) => d.segmentId === t), l = a.filter((d) => d.segmentId !== t);
   return l.splice(s < 0 ? l.length : s, 0, ...i), {
     ...e,
@@ -2425,7 +2432,7 @@ function Gn(e, t, n, o) {
     performerSlotRevisions: o == null ? e.performerSlotRevisions : { ...e.performerSlotRevisions || {}, [t]: o }
   };
 }
-function bo(e, t) {
+function ho(e, t) {
   const n = e.performerSlots || [], o = e.performerSlotRevisions || {};
   if (!n.some((s) => s.segmentId === t) && !(t in o)) return e;
   const { [t]: i, ...a } = o;
@@ -2435,7 +2442,7 @@ function bo(e, t) {
     performerSlotRevisions: a
   };
 }
-function Dc(e, t) {
+function Pc(e, t) {
   const n = [...t || []].sort((s, l) => s.startSec - l.startSec || s.id - l.id), o = n[0];
   if (!o) return e;
   const i = new Set(n.slice(1).map((s) => s.id)), a = {
@@ -2452,49 +2459,49 @@ function Dc(e, t) {
     segments: (e.segments || []).filter((s) => !i.has(s.id)).map((s) => s.id === o.id ? a : s).sort((s, l) => s.startSec - l.startSec || s.id - l.id)
   };
 }
-function Kn(e, t) {
+function _n(e, t) {
   return !e || !t ? !1 : e.itemId != null && e.itemId === t.itemId || e.nativeSegmentId != null && e.nativeSegmentId === t.nativeSegmentId ? !0 : e.id != null && e.id === t.id;
 }
-function to(e, t) {
-  return (e || []).some((n) => (t || []).some((o) => Kn(n, o)));
+function no(e, t) {
+  return (e || []).some((n) => (t || []).some((o) => _n(n, o)));
 }
-function ft(e) {
+function pt(e) {
   return { id: e.id, itemId: e.itemId ?? null, nativeSegmentId: e.nativeSegmentId ?? null };
 }
-function ts(e, t) {
-  return (e || []).find((n) => Kn(t, n)) || null;
+function ns(e, t) {
+  return (e || []).find((n) => _n(t, n)) || null;
 }
-function ns(e) {
+function rs(e) {
   var t;
   return ((t = e.running) == null ? void 0 : t.lockId) ?? null;
 }
-function Oc(e, t) {
+function Lc(e, t) {
   var n;
   return ((n = e.running) == null ? void 0 : n.kind) === t;
 }
-function Km(e) {
+function zm(e) {
   return e.running != null || e.queued.length > 0;
 }
-const Pc = /* @__PURE__ */ new Set(["segment", "split", "create", "duplicate", "review", "held-tag"]);
-function qo(e) {
+const jc = /* @__PURE__ */ new Set(["segment", "split", "create", "duplicate", "review", "held-tag"]);
+function Wo(e) {
   return e.running ? [e.running, ...e.queued] : e.queued;
 }
-function To(e) {
-  return qo(e).some((t) => t.kind === "create" || t.kind === "duplicate");
+function Ro(e) {
+  return Wo(e).some((t) => t.kind === "create" || t.kind === "duplicate");
 }
-function jn(e) {
-  return qo(e).some((t) => !Pc.has(t.kind));
+function Fn(e) {
+  return Wo(e).some((t) => !jc.has(t.kind));
 }
-function Kr(e) {
+function _r(e) {
   return e != null && e.itemId == null && e.nativeSegmentId == null && e.id < 0;
 }
-function Lc(e, t) {
-  if (jn(e) || (t || []).some(Kr)) return !0;
-  const n = (t || []).map(ft);
-  return qo(e).some((o) => to(o.targets, n));
+function Fc(e, t) {
+  if (Fn(e) || (t || []).some(_r)) return !0;
+  const n = (t || []).map(pt);
+  return Wo(e).some((o) => no(o.targets, n));
 }
-const Qi = Object.freeze({ running: null, queued: Object.freeze([]), lastFailure: null });
-function jr(e) {
+const Xi = Object.freeze({ running: null, queued: Object.freeze([]), lastFailure: null });
+function Fr(e) {
   return Object.freeze({
     id: e.id,
     kind: e.kind,
@@ -2504,16 +2511,16 @@ function jr(e) {
     meta: e.meta
   });
 }
-function jc({ getContext: e = () => ({}), drainAfterSettle: t = !0 } = {}) {
+function Gc({ getContext: e = () => ({}), drainAfterSettle: t = !0 } = {}) {
   let n = 1, o = null, i = [], a = null, s = !1, l = 0, d = 0;
   const c = () => !t && d < l, u = /* @__PURE__ */ new Map();
-  let m = Qi;
-  const f = /* @__PURE__ */ new Map(), h = /* @__PURE__ */ new Set();
+  let m = Xi;
+  const p = /* @__PURE__ */ new Map(), h = /* @__PURE__ */ new Set();
   let g = [];
   function y() {
-    m = o == null && i.length === 0 && a == null ? Qi : Object.freeze({
-      running: o ? jr(o) : null,
-      queued: Object.freeze(i.map(jr)),
+    m = o == null && i.length === 0 && a == null ? Xi : Object.freeze({
+      running: o ? Fr(o) : null,
+      queued: Object.freeze(i.map(Fr)),
       lastFailure: a
     });
     for (const k of [...h]) k();
@@ -2524,26 +2531,26 @@ function jc({ getContext: e = () => ({}), drainAfterSettle: t = !0 } = {}) {
     }
   }
   function x(k, D) {
-    f.set(k.id, D.status), k.resolve(D);
+    p.set(k.id, D.status), k.resolve(D);
   }
   function N(k) {
     if (k.dependsOn == null) return "met";
-    const D = f.get(k.dependsOn);
+    const D = p.get(k.dependsOn);
     return D === "fulfilled" ? "met" : D != null ? "failed" : "pending";
   }
-  function p(k) {
+  function f(k) {
     o = k;
     const D = { ...e(), taskId: k.id, targets: k.targets };
-    D.resolveTargets = () => k.targets.map((U) => ts(D.segments, U)).filter(Boolean), y();
+    D.resolveTargets = () => k.targets.map((K) => ns(D.segments, K)).filter(Boolean), y();
     let B;
     try {
       B = k.run(D);
-    } catch (U) {
-      B = Promise.reject(U);
+    } catch (K) {
+      B = Promise.reject(K);
     }
     Promise.resolve(B).then(
-      (U) => E(k, { status: "fulfilled", value: U }),
-      (U) => E(k, { status: "rejected", error: U })
+      (K) => E(k, { status: "fulfilled", value: K }),
+      (K) => E(k, { status: "rejected", error: K })
     );
   }
   function E(k, D) {
@@ -2553,13 +2560,13 @@ function jc({ getContext: e = () => ({}), drainAfterSettle: t = !0 } = {}) {
     if (s || o != null || c()) return;
     let k = !1;
     for (let D = 0; D < i.length; D += 1) {
-      const B = i[D], U = N(B);
-      if (U === "failed") {
+      const B = i[D], K = N(B);
+      if (K === "failed") {
         i = i.filter((T) => T !== B), x(B, { status: "dropped", reason: "dependency-failed" }), k = !0, D -= 1;
         continue;
       }
-      if (U !== "pending" && !(B.exclusive && D > 0) && !i.slice(0, D).some((T) => to(T.targets, B.targets)) && !(B.ready && !B.ready(e(), jr(B)))) {
-        i = i.filter((T) => T !== B), p(B);
+      if (K !== "pending" && !(B.exclusive && D > 0) && !i.slice(0, D).some((T) => no(T.targets, B.targets)) && !(B.ready && !B.ready(e(), Fr(B)))) {
+        i = i.filter((T) => T !== B), f(B);
         return;
       }
     }
@@ -2568,7 +2575,7 @@ function jc({ getContext: e = () => ({}), drainAfterSettle: t = !0 } = {}) {
   function V(k) {
     if (s || (o == null ? void 0 : o.exclusive) || i.some((q) => q.exclusive) || o != null && k.whenBusy !== "enqueue" || k.exclusive && (o != null || i.length > 0 || c())) return null;
     let B;
-    const U = new Promise((q) => {
+    const K = new Promise((q) => {
       B = q;
     }), T = {
       id: n++,
@@ -2583,7 +2590,7 @@ function jc({ getContext: e = () => ({}), drainAfterSettle: t = !0 } = {}) {
       run: k.run,
       resolve: B
     };
-    return i = [...i, T], y(), Q(), { id: T.id, done: U };
+    return i = [...i, T], y(), Q(), { id: T.id, done: K };
   }
   function P(k = {}) {
     let D = null;
@@ -2597,9 +2604,9 @@ function jc({ getContext: e = () => ({}), drainAfterSettle: t = !0 } = {}) {
     if (!B) return null;
     if (D == null)
       return S((T) => T.id === B.id), null;
-    let U = !1;
+    let K = !1;
     return () => {
-      U || (U = !0, D(), (o == null ? void 0 : o.id) === B.id && E(o, { status: "fulfilled", value: void 0 }));
+      K || (K = !0, D(), (o == null ? void 0 : o.id) === B.id && E(o, { status: "fulfilled", value: void 0 }));
     };
   }
   function L(k) {
@@ -2608,12 +2615,12 @@ function jc({ getContext: e = () => ({}), drainAfterSettle: t = !0 } = {}) {
   function $(k, D) {
     u.set(k, { ...D });
     let B = !1;
-    for (const U of i)
-      U.targets.some((T) => T.id === k && T.itemId == null && T.nativeSegmentId == null) && (U.targets = Object.freeze(U.targets.map((T) => T.id === k ? { ...D } : T)), B = !0);
+    for (const K of i)
+      K.targets.some((T) => T.id === k && T.itemId == null && T.nativeSegmentId == null) && (K.targets = Object.freeze(K.targets.map((T) => T.id === k ? { ...D } : T)), B = !0);
     return B && y(), B;
   }
   function S(k) {
-    const D = i.filter((B) => k(jr(B)));
+    const D = i.filter((B) => k(Fr(B)));
     if (D.length === 0) return 0;
     i = i.filter((B) => !D.includes(B));
     for (const B of D) x(B, { status: "cancelled" });
@@ -2650,17 +2657,17 @@ function jc({ getContext: e = () => ({}), drainAfterSettle: t = !0 } = {}) {
     }
   };
 }
-let Fc = 1;
+let Bc = 1;
 function Mt() {
-  return `pending-${Fc++}`;
+  return `pending-${Bc++}`;
 }
-function Gc(e) {
+function Kc(e) {
   return e.sort((t, n) => t.startSec - n.startSec || t.id - n.id);
 }
-function _r(e, t) {
-  return (t || []).some((n) => Kn(n, e));
+function zr(e, t) {
+  return (t || []).some((n) => _n(n, e));
 }
-function Bc(e, t) {
+function Uc(e, t) {
   return [...e || [], {
     id: t.id ?? Mt(),
     taskId: t.taskId ?? null,
@@ -2672,28 +2679,28 @@ function Bc(e, t) {
     settled: !1
   }];
 }
-function rs(e, t) {
+function os(e, t) {
   return t && (e || []).find((n) => {
     var o;
-    return ((o = n.meta) == null ? void 0 : o.kind) === "held-tag" && !n.settled && _r(t, n.targets);
+    return ((o = n.meta) == null ? void 0 : o.kind) === "held-tag" && !n.settled && zr(t, n.targets);
   }) || null;
 }
-function Uc(e) {
+function _c(e) {
   return (e || []).filter((t) => t.op === "insert" && !t.settled).map((t) => t.segment);
 }
-function os(e, t) {
+function is(e, t) {
   return e.id === t || e.taskId != null && e.taskId === t;
 }
-function is(e, t) {
-  const n = (e || []).filter((o) => !os(o, t));
+function as(e, t) {
+  const n = (e || []).filter((o) => !is(o, t));
   return n.length === (e || []).length ? e : n;
 }
-function as(e, t) {
+function ss(e, t) {
   let n = !1;
-  const o = (e || []).map((i) => i.settled || !os(i, t) ? i : (n = !0, { ...i, settled: !0, settledDetail: null }));
+  const o = (e || []).map((i) => i.settled || !is(i, t) ? i : (n = !0, { ...i, settled: !0, settledDetail: null }));
   return n ? o : e;
 }
-function Kc(e, t, n) {
+function zc(e, t, n) {
   let o = !1;
   const i = (e || []).map((a) => a.targets.some((s) => s.id === t && s.itemId == null && s.nativeSegmentId == null) ? (o = !0, {
     ...a,
@@ -2701,23 +2708,23 @@ function Kc(e, t, n) {
   }) : a);
   return o ? i : e;
 }
-function Wo(e, t) {
+function Vo(e, t) {
   if (!t || t.length === 0) return e;
   let n = [...e || []];
   for (const o of t)
     if (o.op === "insert")
-      n.some((i) => Kn(o.segment, i)) || n.push(o.segment);
+      n.some((i) => _n(o.segment, i)) || n.push(o.segment);
     else if (o.op === "patch")
-      n = n.map((i) => _r(i, o.targets) ? { ...i, ...o.values } : i);
+      n = n.map((i) => zr(i, o.targets) ? { ...i, ...o.values } : i);
     else if (o.op === "remove")
-      n = n.filter((i) => !_r(i, o.targets));
+      n = n.filter((i) => !zr(i, o.targets));
     else if (o.op === "merge") {
       const [i, ...a] = o.targets;
-      n = n.filter((s) => !_r(s, a)).map((s) => Kn(i, s) ? { ...s, ...o.values } : s);
+      n = n.filter((s) => !zr(s, a)).map((s) => _n(i, s) ? { ...s, ...o.values } : s);
     }
-  return Gc(n);
+  return Kc(n);
 }
-function ss(e, t) {
+function ls(e, t) {
   if (!e || e.length === 0) return e;
   const n = [
     ...(t == null ? void 0 : t.segments) || [],
@@ -2726,7 +2733,7 @@ function ss(e, t) {
   let o = !1;
   const i = [];
   for (const a of e) {
-    if (a.op !== "insert" && !a.targets.some((s) => n.some((l) => Kn(s, l)))) {
+    if (a.op !== "insert" && !a.targets.some((s) => n.some((l) => _n(s, l)))) {
       o = !0;
       continue;
     }
@@ -2738,39 +2745,39 @@ function ss(e, t) {
   }
   return o ? i : e;
 }
-function _c(e, t, n) {
-  return n ? is(e, t) : as(e, t);
+function Hc(e, t, n) {
+  return n ? as(e, t) : ss(e, t);
 }
-function zc(e, t) {
+function qc(e, t) {
   switch (t.type) {
     case "confirm":
-      return _c(e, t.key, t.applied);
+      return Hc(e, t.key, t.applied);
     case "add":
-      return Bc(e, t.entry);
+      return Uc(e, t.entry);
     case "discard":
-      return is(e, t.key);
-    case "settle":
       return as(e, t.key);
+    case "settle":
+      return ss(e, t.key);
     case "retarget":
-      return Kc(e, t.temporaryId, t.identity);
+      return zc(e, t.temporaryId, t.identity);
     case "prune":
-      return ss(e, t.detail);
+      return ls(e, t.detail);
     case "reset":
       return [];
     default:
       return e;
   }
 }
-function Xi(e, t, n) {
+function Zi(e, t, n) {
   return t.tagId !== e.tagId || t.reviewState != null && t.reviewState !== e.reviewState;
 }
-function Hc(e) {
-  const { acquireSaveLock: t, compatibilityMode: n, getRequestedSelectionId: o, dispatchPendingChanges: i, displayedSelectedSegment: a, enqueueSave: s, getSaveQueueSnapshot: l, pendingChanges: d, retargetSaveTasks: c, currentTime: u, detail: m, editorFilters: f, endInput: h, hideDerivedSegments: g, historyRef: y, mediaDuration: x, onConflict: N, onDetailChange: p, onReload: E, optimisticSegmentIdRef: Q, pendingDuplicateRef: V, pendingFirstSegmentStartSecRef: P, pendingTagEditSegmentIdRef: L, performerSlots: $, replaceSegmentSelection: S, savingSegmentId: k, segments: D, selectedSegment: B, selectedSegmentIdRef: U, selectedSegments: T, selectionAnchorIdRef: q, selectionRangeBaseIdsRef: Y, setCreatingSegmentId: j, setEditorFilters: Z, setFirstSegmentTagOpen: ie, setHideDerivedSegments: ae, setHistory: ve, setHistoryOpen: de, setPublishApprovedError: De, setSaveMessage: be, setSelectedSegmentGroupKey: _, setSelectedSegmentId: ue, setSelectedSegmentIds: fe, setTagEditing: ke, startInput: Se, tagEditingRef: H, timelineDuration: we, video: le } = e;
+function Wc(e) {
+  const { acquireSaveLock: t, compatibilityMode: n, getRequestedSelectionId: o, dispatchPendingChanges: i, displayedSelectedSegment: a, enqueueSave: s, getSaveQueueSnapshot: l, pendingChanges: d, retargetSaveTasks: c, currentTime: u, detail: m, editorFilters: p, endInput: h, hideDerivedSegments: g, historyRef: y, mediaDuration: x, onConflict: N, onDetailChange: f, onReload: E, optimisticSegmentIdRef: Q, pendingDuplicateRef: V, pendingFirstSegmentStartSecRef: P, pendingTagEditSegmentIdRef: L, performerSlots: $, replaceSegmentSelection: S, savingSegmentId: k, segments: D, selectedSegment: B, selectedSegmentIdRef: K, selectedSegments: T, selectionAnchorIdRef: q, selectionRangeBaseIdsRef: Y, setCreatingSegmentId: j, setEditorFilters: Z, setFirstSegmentTagOpen: ie, setHideDerivedSegments: ae, setHistory: ve, setHistoryOpen: de, setPublishApprovedError: De, setSaveMessage: be, setSelectedSegmentGroupKey: _, setSelectedSegmentId: ue, setSelectedSegmentIds: pe, setTagEditing: we, startInput: Se, tagEditingRef: H, timelineDuration: Ne, video: le } = e;
   function w(v) {
-    y.current = v || Xt, ve(y.current);
+    y.current = v || Zt, ve(y.current);
   }
   async function F(v, R, ne, se, J = null) {
-    var Fe;
+    var je;
     try {
       const Re = await re(`/videos/${le.id}/history/actions`, {
         method: "POST",
@@ -2786,71 +2793,71 @@ function Hc(e) {
       });
       return w(Re), !0;
     } catch (Re) {
-      return Re.status === 409 && ((Fe = Re.payload) != null && Fe.current) && w(Re.payload.current), be("The change saved, but editor history could not be updated."), !1;
+      return Re.status === 409 && ((je = Re.payload) != null && je.current) && w(Re.payload.current), be("The change saved, but editor history could not be updated."), !1;
     }
   }
-  async function A(v, R, ne = !0, se = null, J = !1, Fe = R, Re = !0) {
-    if (!v || Kr(v) || jn(l())) return null;
-    const [$e = v] = Wo([v], (d || []).filter((ot) => ot.op !== "insert")), Pe = Object.fromEntries(Object.entries(R).filter(([ot, Le]) => Le !== $e[ot])), ze = J ? Mt() : null, gt = o == null ? void 0 : o();
-    ze && i({
+  async function A(v, R, ne = !0, se = null, J = !1, je = R, Re = !0) {
+    if (!v || _r(v) || Fn(l())) return null;
+    const [Te = v] = Vo([v], (d || []).filter((ot) => ot.op !== "insert")), Pe = Object.fromEntries(Object.entries(R).filter(([ot, Le]) => Le !== Te[ot])), _e = J ? Mt() : null, gt = o == null ? void 0 : o();
+    _e && i({
       type: "add",
       entry: {
-        id: ze,
+        id: _e,
         op: "patch",
-        targets: [ft(v)],
-        values: Fe === R ? Pe : Fe
+        targets: [pt(v)],
+        values: je === R ? Pe : je
       }
     });
-    const Be = s({
+    const Ge = s({
       kind: "segment",
       lockId: v.id,
-      targets: [ft(v)],
+      targets: [pt(v)],
       whenBusy: "enqueue",
       // Save against the segment as it is when the task runs, so a save queued behind another
       // save of the same segment sends that save's revision.
       run: (ot) => {
         const [Le] = ot.resolveTargets();
         if (!Le)
-          return ze && i({ type: "discard", key: ze }), be("The segment changed before its save could run."), null;
+          return _e && i({ type: "discard", key: _e }), be("The segment changed before its save could run."), null;
         const rt = Object.fromEntries(Object.keys(R).map((xt) => [xt, Le[xt]]));
         return I(Le, { ...rt, ...Pe }, {
           recordHistory: ne,
           historyLabel: se,
-          pendingChangeId: ze,
+          pendingChangeId: _e,
           restoreSelectionOnFailure: Re,
           requestedSelectionId: gt
         });
       }
     });
-    if (!Be)
-      return ze && i({ type: "discard", key: ze }), null;
-    const pt = await Be.done;
-    return pt.status !== "fulfilled" ? (ze && i({ type: "discard", key: ze }), null) : pt.value ?? null;
+    if (!Ge)
+      return _e && i({ type: "discard", key: _e }), null;
+    const ft = await Ge.done;
+    return ft.status !== "fulfilled" ? (_e && i({ type: "discard", key: _e }), null) : ft.value ?? null;
   }
   async function I(v, R, {
     recordHistory: ne = !0,
     historyLabel: se = null,
     optimisticValues: J = null,
-    pendingChangeId: Fe = null,
+    pendingChangeId: je = null,
     restoreSelectionOnFailure: Re = !0,
     // The selection when the edit was requested, which a queued save captures before it waits.
-    requestedSelectionId: $e = o == null ? void 0 : o(),
+    requestedSelectionId: Te = o == null ? void 0 : o(),
     onReload: Pe = E,
-    onConflict: ze = N
+    onConflict: _e = N
   } = {}) {
     var xt;
-    const gt = T.map((lt) => lt.id), Be = (B == null ? void 0 : B.id) ?? U.current, pt = ne && !n ? crypto.randomUUID() : null;
+    const gt = T.map((lt) => lt.id), Ge = (B == null ? void 0 : B.id) ?? K.current, ft = ne && !n ? Jt() : null;
     be(ne ? "Saving directly to Cove…" : "Restoring history…");
-    const ot = Fe ?? (J ? Mt() : null);
-    J && !Fe && i({
+    const ot = je ?? (J ? Mt() : null);
+    J && !je && i({
       type: "add",
-      entry: { id: ot, op: "patch", targets: [ft(v)], values: J }
+      entry: { id: ot, op: "patch", targets: [pt(v)], values: J }
     });
     const Le = (lt) => {
       ot && i({ type: "confirm", key: ot, applied: lt });
     }, rt = async (lt) => {
       if (lt) {
-        p((ht) => sn(ht, lt), le.id), Le(!0);
+        f((ht) => ln(ht, lt), le.id), Le(!0);
         return;
       }
       Le(await Pe() != null);
@@ -2861,7 +2868,7 @@ function Hc(e) {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            operationId: Je(it),
+            operationId: Ye(it),
             expectedRevision: v.revision,
             startSec: R.startSec,
             endSec: R.endSec,
@@ -2869,7 +2876,7 @@ function Hc(e) {
             reviewState: R.reviewState
           })
         });
-        Ye(it), z.performerSlots != null && p((me) => Gn(me, v.id, z.performerSlots, z.performerSlotRevision), le.id);
+        Qe(it), z.performerSlots != null && f((me) => Bn(me, v.id, z.performerSlots, z.performerSlotRevision), le.id);
         const ee = {
           ...v,
           ...z.draft,
@@ -2879,15 +2886,15 @@ function Hc(e) {
         return ne && await F(
           "segment.update",
           se || "Changed segment",
-          Or(v, n),
-          Or(
+          Pr(v, n),
+          Pr(
             ee,
             n
           )
-        ), Xi(v, R, n) ? await rt(z.editorDelta) : (p((me) => ({
+        ), Zi(v, R, n) ? await rt(z.editorDelta) : (f((me) => ({
           ...me,
           approvedSetVersion: z.approvedSetVersion || me.approvedSetVersion,
-          segments: (me.segments || []).map((ye) => ye.id === v.id ? ee : ye).sort((ye, ge) => ye.startSec - ge.startSec || ye.id - ge.id)
+          segments: (me.segments || []).map((ye) => ye.id === v.id ? ee : ye).sort((ye, fe) => ye.startSec - fe.startSec || ye.id - fe.id)
         }), le.id), Le(!0)), be(((xt = z.draft) == null ? void 0 : xt.reviewState) === "approved" ? "Approved draft saved" : "Draft saved"), ee;
       }
       const { editorDelta: lt, ...ht } = await re(`/videos/${le.id}/segments/${v.id}`, {
@@ -2896,33 +2903,33 @@ function Hc(e) {
         body: JSON.stringify({
           ...R,
           expectedUpdatedAt: v.updatedAt,
-          historyReceiptId: pt
+          historyReceiptId: ft
         })
-      }), Xe = {
+      }), Ze = {
         ...v,
         ...ht,
         reviewState: R.reviewState ?? v.reviewState
       };
-      return Xi(v, R, n) ? await rt(lt) : (p((it) => ({
+      return Zi(v, R, n) ? await rt(lt) : (f((it) => ({
         ...it,
-        segments: (it.segments || []).map((z) => z.id === v.id ? Xe : z).sort((z, ee) => z.startSec - ee.startSec || z.id - ee.id)
+        segments: (it.segments || []).map((z) => z.id === v.id ? Ze : z).sort((z, ee) => z.startSec - ee.startSec || z.id - ee.id)
       }), le.id), Le(!0)), ne && await F(
         "segment.update",
         se || "Changed segment",
-        Or(v, n),
-        Or(
-          Xe,
+        Pr(v, n),
+        Pr(
+          Ze,
           n
         ),
-        pt
-      ), be(ne ? "Saved to Cove" : "History restored"), Xe;
+        ft
+      ), be(ne ? "Saved to Cove" : "History restored"), Ze;
     } catch (lt) {
-      return ot && i({ type: "discard", key: ot }), ot && Re && (o == null || o() === $e) && (fe(gt), ue(Be), q.current = Be, Y.current = []), lt.status === 409 ? (be("Conflict — loading the latest segment…"), await ze()) : be(lt.message || "Unable to save the segment."), null;
+      return ot && i({ type: "discard", key: ot }), ot && Re && (o == null || o() === Te) && (pe(gt), ue(Ge), q.current = Ge, Y.current = []), lt.status === 409 ? (be("Conflict — loading the latest segment…"), await _e()) : be(lt.message || "Unable to save the segment."), null;
     }
   }
   async function b() {
     if (!n) return !1;
-    const v = D.filter((se) => Qr(se)).length;
+    const v = D.filter((se) => Xr(se)).length;
     if (v === 0 || k != null) return !1;
     const R = `complete-review:${le.id}:${m.approvedSetVersion}`, ne = t("publish", -1);
     if (!ne) return !1;
@@ -2932,16 +2939,16 @@ function Hc(e) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          operationId: Je(R),
+          operationId: Ye(R),
           expectedApprovedSetVersion: m.approvedSetVersion
         })
       });
-      Ye(R), w(Xt), de(!1);
-      const J = await E(), Fe = cd(
+      Qe(R), w(Zt), de(!1);
+      const J = await E(), je = ud(
         D,
-        U.current,
+        K.current,
         se.published
-      ), Re = Fe ? mt(J == null ? void 0 : J.segments, Fe) : null;
+      ), Re = je ? mt(J == null ? void 0 : J.segments, je) : null;
       return Re && ue(Re.id), be(`${se.published.length} Approved draft${se.published.length === 1 ? "" : "s"} published to Cove.`), !0;
     } catch (se) {
       const J = se.status === 409 ? "The approved drafts changed. Review the updated list and try again." : se.message || "Unable to publish the approved drafts.";
@@ -2951,17 +2958,17 @@ function Hc(e) {
     }
   }
   async function G(v, R, ne) {
-    return v ? (p((se) => sn(se, v), le.id), sn(R, v)) : ne();
+    return v ? (f((se) => ln(se, v), le.id), ln(R, v)) : ne();
   }
   async function O(v = null, R = null) {
     const ne = l();
-    if (jn(ne) || To(ne) || X()) return;
-    const se = v != null ? P.current : null, J = Number.isFinite(se) ? se : u, Fe = Math.min(we, J + 20);
-    if (Fe <= J) {
+    if (Fn(ne) || Ro(ne) || X()) return;
+    const se = v != null ? P.current : null, J = Number.isFinite(se) ? se : u, je = Math.min(Ne, J + 20);
+    if (je <= J) {
       be("Move the playhead before the end of the video to create a segment.");
       return;
     }
-    const Re = ad(D, B, v);
+    const Re = sd(D, B, v);
     if (Re.kind === "choose-tag") {
       P.current = J, be(""), ie(!0);
       return;
@@ -2970,17 +2977,17 @@ function Hc(e) {
       be("Select a swimlane before creating a segment.");
       return;
     }
-    const { tagId: $e } = Re, Pe = `create-draft:${le.id}:${$e}:${J}`, ze = n ? null : crypto.randomUUID(), gt = U.current, Be = {
+    const { tagId: Te } = Re, Pe = `create-draft:${le.id}:${Te}:${J}`, _e = n ? null : Jt(), gt = K.current, Ge = {
       ...B || {},
       id: Q.current--,
       itemId: null,
       nativeSegmentId: null,
       published: !1,
-      tagId: $e,
+      tagId: Te,
       tagName: R || (B == null ? void 0 : B.tagName) || "Tag segment",
-      tagSortName: $e === (B == null ? void 0 : B.tagId) && (B == null ? void 0 : B.tagSortName) || null,
+      tagSortName: Te === (B == null ? void 0 : B.tagId) && (B == null ? void 0 : B.tagSortName) || null,
       startSec: J,
-      endSec: Fe,
+      endSec: je,
       // Full mode creates manual drafts already approved; match it so a queued review toggles as displayed.
       reviewState: n ? "approved" : "unreviewed",
       revision: 0,
@@ -2989,9 +2996,9 @@ function Hc(e) {
       sourceRunId: null,
       confidence: null,
       isDerived: !1
-    }, pt = Ac(m, Be), ot = _t(
-      vn(pt.segments, pt.segmentGroups || [], pt.performerSlots || []),
-      Be.id
+    }, ft = Oc(m, Ge), ot = _t(
+      Sn(ft.segments, ft.segmentGroups || [], ft.performerSlots || []),
+      Ge.id
     ), Le = Mt(), rt = s({
       kind: "create",
       lockId: -1,
@@ -2999,64 +3006,64 @@ function Hc(e) {
       run: (ht) => lt(ht)
     });
     if (!rt) return;
-    i({ type: "add", entry: { id: Le, taskId: rt.id, op: "insert", segment: Be } }), ie(!1), Re.openTagEditor && (j(Be.id), L.current = Be.id, ke(!0)), S(Be.id), _(ot), (await rt.done).status === "cancelled" && (i({ type: "discard", key: Le }), j(null), U.current === Be.id && S(gt));
-    async function lt({ detail: ht, onReload: Xe }) {
+    i({ type: "add", entry: { id: Le, taskId: rt.id, op: "insert", segment: Ge } }), ie(!1), Re.openTagEditor && (j(Ge.id), L.current = Ge.id, we(!0)), S(Ge.id), _(ot), (await rt.done).status === "cancelled" && (i({ type: "discard", key: Le }), j(null), K.current === Ge.id && S(gt));
+    async function lt({ detail: ht, onReload: Ze }) {
       var it;
       try {
         let z, ee = null;
         if (n) {
-          const ge = await re(`/videos/${le.id}/drafts`, {
+          const fe = await re(`/videos/${le.id}/drafts`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ operationId: Je(Pe), tagId: $e, startSec: J, endSec: Fe })
+            body: JSON.stringify({ operationId: Ye(Pe), tagId: Te, startSec: J, endSec: je })
           });
-          Ye(Pe), z = { itemId: (it = ge.draft) == null ? void 0 : it.itemId }, ee = ge.editorDelta ?? null, ge.performerSlots != null && !ee && p((Oe) => Gn(Oe, Be.id, ge.performerSlots, ge.performerSlotRevision), le.id);
+          Qe(Pe), z = { itemId: (it = fe.draft) == null ? void 0 : it.itemId }, ee = fe.editorDelta ?? null, fe.performerSlots != null && !ee && f((Ae) => Bn(Ae, Ge.id, fe.performerSlots, fe.performerSlotRevision), le.id);
         } else
           z = { nativeSegmentId: (await re(`/videos/${le.id}/segments`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              tagId: $e,
+              tagId: Te,
               startSec: J,
-              endSec: Fe,
-              historyReceiptId: ze
+              endSec: je,
+              historyReceiptId: _e
             })
           })).id };
         P.current = null, ie(!1);
-        const me = await G(ee, ht, Xe);
+        const me = await G(ee, ht, Ze);
         if (i({ type: "discard", key: Le }), !me) {
-          p((ge) => bo(ge, Be.id), le.id), U.current === Be.id && S(gt), be(`Segment created, but the editor could not refresh it. Reload Segment Studio to see the saved segment${Re.openTagEditor ? " and choose its tag again if you picked one" : ""}.`);
+          f((fe) => ho(fe, Ge.id), le.id), K.current === Ge.id && S(gt), be(`Segment created, but the editor could not refresh it. Reload Segment Studio to see the saved segment${Re.openTagEditor ? " and choose its tag again if you picked one" : ""}.`);
           return;
         }
         const ye = mt(me == null ? void 0 : me.segments, z);
-        ye ? (i({ type: "retarget", temporaryId: Be.id, identity: ft(ye) }), c(Be.id, ft(ye)), Re.openTagEditor && (H.current && (L.current = ye.id), j(ye.id)), U.current === Be.id && (S(ye.id), _(_t(
-          vn(me.segments || [], me.segmentGroups || [], me.performerSlots || []),
+        ye ? (i({ type: "retarget", temporaryId: Ge.id, identity: pt(ye) }), c(Ge.id, pt(ye)), Re.openTagEditor && (H.current && (L.current = ye.id), j(ye.id)), K.current === Ge.id && (S(ye.id), _(_t(
+          Sn(me.segments || [], me.segmentGroups || [], me.performerSlots || []),
           ye.id
         ))), n || await F(
           "segment.create",
           "Created segment",
           Ft([], !1),
           Ft([ye], !1),
-          ze
-        )) : (ke(!1), be(`Segment created, but it could not be selected${Re.openTagEditor ? "; choose its tag again if you picked one" : ""}.`));
+          _e
+        )) : (we(!1), be(`Segment created, but it could not be selected${Re.openTagEditor ? "; choose its tag again if you picked one" : ""}.`));
       } catch (z) {
-        throw i({ type: "discard", key: Le }), p((ee) => bo(ee, Be.id), le.id), U.current === Be.id && S(gt), v != null && ie(!0), be(z.message || "Unable to create the draft."), z;
+        throw i({ type: "discard", key: Le }), f((ee) => ho(ee, Ge.id), le.id), K.current === Ge.id && S(gt), v != null && ie(!0), be(z.message || "Unable to create the draft."), z;
       } finally {
         j(null);
       }
     }
   }
   function X() {
-    return rs(d, B) ? (be("Close the tag field to save the new segment's tag first."), !0) : !1;
+    return os(d, B) ? (be("Close the tag field to save the new segment's tag first."), !0) : !1;
   }
   async function C() {
-    if (T.length !== 1 || !B || Kr(B) || jn(l()) || X()) return;
+    if (T.length !== 1 || !B || _r(B) || Fn(l()) || X()) return;
     const v = (a == null ? void 0 : a.id) === B.id ? a : B, R = u;
     if (R <= v.startSec || v.endSec != null && R >= v.endSec) {
       be("Move the playhead inside the selected segment before splitting.");
       return;
     }
-    const ne = ft(B), se = {
+    const ne = pt(B), se = {
       ...v,
       id: Q.current--,
       itemId: null,
@@ -3065,43 +3072,43 @@ function Hc(e) {
       endSec: v.endSec,
       revision: 0,
       updatedAt: null
-    }, J = Mt(), Fe = Mt();
-    i({ type: "add", entry: { id: J, op: "patch", targets: [ne], values: { endSec: R } } }), i({ type: "add", entry: { id: Fe, op: "insert", segment: se } });
+    }, J = Mt(), je = Mt();
+    i({ type: "add", entry: { id: J, op: "patch", targets: [ne], values: { endSec: R } } }), i({ type: "add", entry: { id: je, op: "insert", segment: se } });
     const Re = () => {
-      i({ type: "discard", key: J }), i({ type: "discard", key: Fe });
-    }, $e = s({
+      i({ type: "discard", key: J }), i({ type: "discard", key: je });
+    }, Te = s({
       kind: "split",
       lockId: B.id,
       targets: [ne],
       whenBusy: "enqueue",
-      run: (gt) => ze(gt)
+      run: (gt) => _e(gt)
     });
-    if (!$e) {
+    if (!Te) {
       Re();
       return;
     }
-    (await $e.done).status !== "fulfilled" && Re();
-    async function ze({ detail: gt, resolveTargets: Be, onReload: pt, onConflict: ot }) {
+    (await Te.done).status !== "fulfilled" && Re();
+    async function _e({ detail: gt, resolveTargets: Ge, onReload: ft, onConflict: ot }) {
       var ht;
-      const [Le] = Be();
+      const [Le] = Ge();
       if (!Le || R <= Le.startSec || Le.endSec != null && R >= Le.endSec) {
         Re(), be(Le ? "The segment changed before the split could run; move the playhead inside it and split again." : "The segment changed before the split could run.");
         return;
       }
-      const rt = `split-draft:${Le.itemId}:${Le.revision}:${R}`, xt = n ? null : Ft([Le], !1), lt = n ? null : crypto.randomUUID();
+      const rt = `split-draft:${Le.itemId}:${Le.revision}:${R}`, xt = n ? null : Ft([Le], !1), lt = n ? null : Jt();
       try {
-        let Xe, it;
+        let Ze, it;
         if (n && Le.nativeSegmentId == null) {
           const me = await re(`/videos/${le.id}/drafts/${Le.itemId}/split`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              operationId: Je(rt),
+              operationId: Ye(rt),
               expectedRevision: Le.revision,
               splitSec: R
             })
           });
-          Ye(rt), Xe = { itemId: (ht = me.createdDraft) == null ? void 0 : ht.itemId }, it = me.editorDelta ?? null;
+          Qe(rt), Ze = { itemId: (ht = me.createdDraft) == null ? void 0 : ht.itemId }, it = me.editorDelta ?? null;
         } else {
           const me = await re(`/videos/${le.id}/segments/${Le.id}/split`, {
             method: "POST",
@@ -3112,10 +3119,10 @@ function Hc(e) {
               historyReceiptId: lt
             })
           });
-          Xe = { nativeSegmentId: me.id }, it = me.editorDelta ?? null;
+          Ze = { nativeSegmentId: me.id }, it = me.editorDelta ?? null;
         }
-        const z = await G(it, gt, pt), ee = mt(z == null ? void 0 : z.segments, Xe);
-        if (ee ? (i({ type: "retarget", temporaryId: se.id, identity: ft(ee) }), c(se.id, ft(ee)), U.current === se.id && S(ee.id)) : U.current === se.id && S(Le.id), i({ type: "confirm", key: J, applied: z != null }), i({ type: "discard", key: Fe }), !n) {
+        const z = await G(it, gt, ft), ee = mt(z == null ? void 0 : z.segments, Ze);
+        if (ee ? (i({ type: "retarget", temporaryId: se.id, identity: pt(ee) }), c(se.id, pt(ee)), K.current === se.id && S(ee.id)) : K.current === se.id && S(Le.id), i({ type: "confirm", key: J, applied: z != null }), i({ type: "discard", key: je }), !n) {
           const me = [
             mt(z == null ? void 0 : z.segments, {
               nativeSegmentId: Le.nativeSegmentId ?? Le.id
@@ -3131,87 +3138,87 @@ function Hc(e) {
           );
         }
         be(n ? `Segment split; both ranges remain ${Le.reviewState}.` : "Segment split.");
-      } catch (Xe) {
-        Re(), U.current === se.id && S(Le.id), Xe.status === 409 ? await ot() : be(Xe.message || "Unable to split the draft.");
+      } catch (Ze) {
+        Re(), K.current === se.id && S(Le.id), Ze.status === 409 ? await ot() : be(Ze.message || "Unable to split the draft.");
       }
     }
   }
   async function ce(v = !1) {
     const R = l();
-    if (T.length !== 1 || !B || Kr(B) || jn(R) || To(R) || X()) return;
-    const ne = v ? u : ((a == null ? void 0 : a.id) === B.id ? a : B).startSec, se = n ? null : crypto.randomUUID(), J = B, Fe = U.current, Re = (a == null ? void 0 : a.id) === J.id ? a : J, $e = Re.endSec == null ? null : Re.endSec - Re.startSec, Pe = {
+    if (T.length !== 1 || !B || _r(B) || Fn(R) || Ro(R) || X()) return;
+    const ne = v ? u : ((a == null ? void 0 : a.id) === B.id ? a : B).startSec, se = n ? null : Jt(), J = B, je = K.current, Re = (a == null ? void 0 : a.id) === J.id ? a : J, Te = Re.endSec == null ? null : Re.endSec - Re.startSec, Pe = {
       ...J,
       id: Q.current--,
       itemId: null,
       nativeSegmentId: null,
       startSec: ne,
-      endSec: $e == null ? null : ne + $e,
+      endSec: Te == null ? null : ne + Te,
       // Full mode creates the copy as an approved draft, even from a published segment; match it so a
       // queued review toggles as displayed and the copy waits for Publish approved like other drafts.
       reviewState: n ? "approved" : J.reviewState,
       published: n ? !1 : J.published,
       revision: 0,
       updatedAt: null
-    }, ze = ($ || []).filter((rt) => rt.segmentId === J.id), gt = Mt(), Be = () => {
-      i({ type: "discard", key: gt }), ze.length > 0 && p((rt) => bo(rt, Pe.id), le.id);
-    }, pt = s({
+    }, _e = ($ || []).filter((rt) => rt.segmentId === J.id), gt = Mt(), Ge = () => {
+      i({ type: "discard", key: gt }), _e.length > 0 && f((rt) => ho(rt, Pe.id), le.id);
+    }, ft = s({
       kind: "duplicate",
       lockId: -1,
-      targets: [ft(J)],
+      targets: [pt(J)],
       whenBusy: "enqueue",
       run: (rt) => Le(rt)
     });
-    if (!pt) return;
-    i({ type: "add", entry: { id: gt, taskId: pt.id, op: "insert", segment: Pe } }), ze.length > 0 && p((rt) => Gn(rt, Pe.id, ze), le.id), v || (j(Pe.id), L.current = Pe.id, ke(!0)), S(Pe.id), (await pt.done).status === "cancelled" && (Be(), j(null), U.current === Pe.id && S(Fe));
+    if (!ft) return;
+    i({ type: "add", entry: { id: gt, taskId: ft.id, op: "insert", segment: Pe } }), _e.length > 0 && f((rt) => Bn(rt, Pe.id, _e), le.id), v || (j(Pe.id), L.current = Pe.id, we(!0)), S(Pe.id), (await ft.done).status === "cancelled" && (Ge(), j(null), K.current === Pe.id && S(je));
     async function Le({ detail: rt, resolveTargets: xt, onReload: lt, onConflict: ht }) {
       var z, ee;
-      const [Xe] = xt(), it = Xe ? id(le.id, Xe, v, ne) : null;
+      const [Ze] = xt(), it = Ze ? ad(le.id, Ze, v, ne) : null;
       try {
-        if (!Xe) throw new Error("The segment changed before the duplicate could run.");
+        if (!Ze) throw new Error("The segment changed before the duplicate could run.");
         const me = ((z = V.current) == null ? void 0 : z.operationKey) === it ? V.current : null;
-        let ye = (me == null ? void 0 : me.duplicateIdentity) ?? null, ge = null;
+        let ye = (me == null ? void 0 : me.duplicateIdentity) ?? null, fe = null;
         if (ye == null && n) {
-          const je = Xe.nativeSegmentId == null ? `/videos/${le.id}/drafts/${Xe.itemId}/duplicate` : `/videos/${le.id}/segments/${Xe.nativeSegmentId}/duplicate-draft`, tt = await re(je, {
+          const xe = Ze.nativeSegmentId == null ? `/videos/${le.id}/drafts/${Ze.itemId}/duplicate` : `/videos/${le.id}/segments/${Ze.nativeSegmentId}/duplicate-draft`, He = await re(xe, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              operationId: Je(it),
-              ...Xe.nativeSegmentId == null ? { expectedRevision: Xe.revision } : { expectedUpdatedAt: Xe.updatedAt },
+              operationId: Ye(it),
+              ...Ze.nativeSegmentId == null ? { expectedRevision: Ze.revision } : { expectedUpdatedAt: Ze.updatedAt },
               startSec: v ? ne : null
             })
           });
-          ye = Pi(!1, tt), ge = tt.editorDelta ?? null, V.current = { operationKey: it, duplicateIdentity: ye };
+          ye = Li(!1, He), fe = He.editorDelta ?? null, V.current = { operationKey: it, duplicateIdentity: ye };
         } else if (ye == null) {
-          const je = await re(`/videos/${le.id}/segments/${Xe.id}/duplicate`, {
+          const xe = await re(`/videos/${le.id}/segments/${Ze.id}/duplicate`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              expectedUpdatedAt: Xe.updatedAt,
+              expectedUpdatedAt: Ze.updatedAt,
               startSec: v ? ne : null,
               historyReceiptId: se
             })
           });
-          ye = Pi(!0, je), V.current = { operationKey: it, duplicateIdentity: ye };
+          ye = Li(!0, xe), V.current = { operationKey: it, duplicateIdentity: ye };
         }
-        const Oe = await G(ge, rt, lt);
-        Be();
-        const Me = mt(Oe == null ? void 0 : Oe.segments, ye);
+        const Ae = await G(fe, rt, lt);
+        Ge();
+        const Me = mt(Ae == null ? void 0 : Ae.segments, ye);
         if (!Me) {
-          U.current === Pe.id && (ke(!1), S(Fe)), be(Oe ? "Duplicate created, but it could not be selected; repeat the duplicate shortcut to retry selection." : "Duplicate created, but the editor could not refresh it; repeat the duplicate shortcut to retry selection.");
+          K.current === Pe.id && (we(!1), S(je)), be(Ae ? "Duplicate created, but it could not be selected; repeat the duplicate shortcut to retry selection." : "Duplicate created, but the editor could not refresh it; repeat the duplicate shortcut to retry selection.");
           return;
         }
-        i({ type: "retarget", temporaryId: Pe.id, identity: ft(Me) }), c(Pe.id, ft(Me));
-        const Qe = xa(
+        i({ type: "retarget", temporaryId: Pe.id, identity: pt(Me) }), c(Pe.id, pt(Me));
+        const Xe = ka(
           Me,
-          Oe.performerSlots || [],
-          f,
+          Ae.performerSlots || [],
+          p,
           g,
-          Oe.segmentGroups || []
+          Ae.segmentGroups || []
         );
-        Z(Qe.filters), ae(Qe.hideDerivedSegments), !v && H.current && (L.current = Me.id), U.current === Pe.id && (S(Me.id), _(_t(
-          vn(Oe.segments || [], Oe.segmentGroups || [], Oe.performerSlots || []),
+        Z(Xe.filters), ae(Xe.hideDerivedSegments), !v && H.current && (L.current = Me.id), K.current === Pe.id && (S(Me.id), _(_t(
+          Sn(Ae.segments || [], Ae.segmentGroups || [], Ae.performerSlots || []),
           Me.id
-        ))), n && Ye(it), V.current = null, be(v ? "Duplicate created at the playhead." : "Duplicate created in place."), n || await F(
+        ))), n && Qe(it), V.current = null, be(v ? "Duplicate created at the playhead." : "Duplicate created in place."), n || await F(
           "segment.duplicate",
           "Duplicated segment",
           Ft([], !1),
@@ -3219,15 +3226,15 @@ function Hc(e) {
           se
         );
       } catch (me) {
-        throw Be(), U.current === Pe.id && (ke(!1), S(Fe)), it != null && ((ee = V.current) == null ? void 0 : ee.operationKey) === it ? be("Duplicate created, but the editor could not refresh it; repeat the duplicate shortcut to retry selection.") : me.status === 409 ? await ht() : be(me.message || "Unable to duplicate the draft."), me;
+        throw Ge(), K.current === Pe.id && (we(!1), S(je)), it != null && ((ee = V.current) == null ? void 0 : ee.operationKey) === it ? be("Duplicate created, but the editor could not refresh it; repeat the duplicate shortcut to retry selection.") : me.status === 409 ? await ht() : be(me.message || "Unable to duplicate the draft."), me;
       } finally {
         j(null);
       }
     }
   }
-  async function Ne() {
+  async function Ie() {
     if (T.length !== 1 || !B) return;
-    const v = Number(Se), R = h.trim() === "" ? null : Number(h), ne = Ci(v, R, x);
+    const v = Number(Se), R = h.trim() === "" ? null : Number(h), ne = $i(v, R, x);
     if (ne.error) {
       be(ne.error);
       return;
@@ -3241,7 +3248,7 @@ function Hc(e) {
   }
   async function te(v, R) {
     if (T.length !== 1 || !B) return;
-    const ne = Ci(v, R, x);
+    const ne = $i(v, R, x);
     if (ne.error) {
       be(ne.error);
       return;
@@ -3253,61 +3260,61 @@ function Hc(e) {
     }
     await A(B, { startSec: v, endSec: R, tagId: se.tagId }, !0, null, !0);
   }
-  return { acceptHistory: w, recordHistoryAction: F, mutateSegment: A, runSegmentMutation: I, completeReview: b, createSegment: O, splitSegment: C, duplicateSegment: ce, saveTiming: Ne, applyShortcutTiming: te };
+  return { acceptHistory: w, recordHistoryAction: F, mutateSegment: A, runSegmentMutation: I, completeReview: b, createSegment: O, splitSegment: C, duplicateSegment: ce, saveTiming: Ie, applyShortcutTiming: te };
 }
-function qc() {
-  const [e, t] = K(() => typeof window < "u" && window.matchMedia(wi).matches);
-  return he(() => {
-    if (typeof window > "u") return;
-    const n = window.matchMedia(wi), o = () => t(n.matches);
-    return o(), n.addEventListener("change", o), () => n.removeEventListener("change", o);
-  }, []), e;
-}
-function Wc() {
-  const [e, t] = K(() => typeof window < "u" && window.matchMedia(Ni).matches);
+function Vc() {
+  const [e, t] = U(() => typeof window < "u" && window.matchMedia(Ni).matches);
   return he(() => {
     if (typeof window > "u") return;
     const n = window.matchMedia(Ni), o = () => t(n.matches);
     return o(), n.addEventListener("change", o), () => n.removeEventListener("change", o);
   }, []), e;
 }
-function Vc() {
+function Jc() {
+  const [e, t] = U(() => typeof window < "u" && window.matchMedia(Ii).matches);
+  return he(() => {
+    if (typeof window > "u") return;
+    const n = window.matchMedia(Ii), o = () => t(n.matches);
+    return o(), n.addEventListener("change", o), () => n.removeEventListener("change", o);
+  }, []), e;
+}
+function Yc() {
   try {
-    return Rl(window.localStorage.getItem(ca));
+    return El(window.localStorage.getItem(ua));
   } catch {
     return { ...Ot };
   }
 }
-function Jc() {
+function Qc() {
   try {
-    return dn(JSON.parse(window.localStorage.getItem(ua) || "[]"));
+    return cn(JSON.parse(window.localStorage.getItem(ma) || "[]"));
   } catch {
     return [];
   }
 }
-function Yc(e) {
+function Xc(e) {
   try {
-    window.localStorage.setItem(ua, JSON.stringify(dn(e)));
+    window.localStorage.setItem(ma, JSON.stringify(cn(e)));
   } catch {
   }
 }
-function Qc(e) {
+function Zc(e) {
   try {
-    window.localStorage.setItem(ca, JSON.stringify(e));
+    window.localStorage.setItem(ua, JSON.stringify(e));
   } catch {
   }
 }
-function Xc() {
+function eu() {
   try {
-    const e = JSON.parse(window.localStorage.getItem(ga) || "null");
+    const e = JSON.parse(window.localStorage.getItem(fa) || "null");
     return e && Number.isFinite(e.startSec) && (e.endSec == null || Number.isFinite(e.endSec)) ? e : null;
   } catch {
     return null;
   }
 }
-function Zc(e) {
+function tu(e) {
   try {
-    return window.localStorage.setItem(ga, JSON.stringify({
+    return window.localStorage.setItem(fa, JSON.stringify({
       startSec: e.startSec,
       endSec: e.endSec
     })), !0;
@@ -3315,8 +3322,8 @@ function Zc(e) {
     return !1;
   }
 }
-function eu({ status: e }) {
-  const t = Wa[e];
+function nu({ status: e }) {
+  const t = Va[e];
   return t ? r("span", {
     "aria-label": `Slot status: ${e}`,
     className: "inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-semibold",
@@ -3327,7 +3334,7 @@ function eu({ status: e }) {
     }
   }, "Slots unfilled") : null;
 }
-function ln({ counts: e }) {
+function dn({ counts: e }) {
   return r("span", {
     role: "img",
     "aria-label": `${e.unreviewed} unreviewed, ${e.approved} approved, ${e.rejected} rejected`,
@@ -3336,30 +3343,30 @@ function ln({ counts: e }) {
     key: t,
     className: "rounded px-1 py-0.5",
     style: {
-      ...Ha(t),
+      ...qa(t),
       filter: e[t] > 0 ? "saturate(1)" : "saturate(0.25)"
     },
     title: `${e[t]} ${t}`
   }, `${zt[t].symbol}${e[t]}`)));
 }
-function tu({ videoId: e, segmentId: t, itemId: n, slots: o, revision: i, performerCandidates: a, onOptimisticSave: s = () => {
+function ru({ videoId: e, segmentId: t, itemId: n, slots: o, revision: i, performerCandidates: a, onOptimisticSave: s = () => {
 }, onSaved: l, onRollback: d = null, onConflict: c, confirmRef: u, shortcutRef: m }) {
-  const f = Fo(a), [h, g] = K(() => yo(o, f)), [y, x] = K(!1), [N, p] = K(""), E = pe(!1), Q = o.map((k) => `${k.slotDefinitionId}:${k.performerId || ""}`).join("|"), V = f.map((k) => yt(k)).join("|"), P = Pa(
+  const p = Go(a), [h, g] = U(() => bo(o, p)), [y, x] = U(!1), [N, f] = U(""), E = ge(!1), Q = o.map((k) => `${k.slotDefinitionId}:${k.performerId || ""}`).join("|"), V = p.map((k) => yt(k)).join("|"), P = La(
     o,
-    f
+    p
   );
   he(() => {
-    g(yo(o, f)), p("");
+    g(bo(o, p)), f("");
   }, [t, n, Q, V]);
   async function L(k = h) {
     if (!E.current) {
-      E.current = !0, x(!0), p("Saving performer slots…");
+      E.current = !0, x(!0), f("Saving performer slots…");
       try {
-        const D = yo(o.map((T) => ({
+        const D = bo(o.map((T) => ({
           ...T,
           performerId: k[T.slotDefinitionId] || null
-        })), f), B = o.map((T) => {
-          const q = D[T.slotDefinitionId] ? Number(D[T.slotDefinitionId]) : null, Y = f.find((j) => String(yt(j)) === String(q));
+        })), p), B = o.map((T) => {
+          const q = D[T.slotDefinitionId] ? Number(D[T.slotDefinitionId]) : null, Y = p.find((j) => String(yt(j)) === String(q));
           return {
             ...T,
             performerId: q,
@@ -3367,10 +3374,10 @@ function tu({ videoId: e, segmentId: t, itemId: n, slots: o, revision: i, perfor
           };
         });
         if (s(B) === !1) {
-          p("");
+          f("");
           return;
         }
-        const U = await re(n != null ? `/videos/${e}/drafts/${n}/slots` : `/videos/${e}/segments/${t}/slots`, {
+        const K = await re(n != null ? `/videos/${e}/drafts/${n}/slots` : `/videos/${e}/segments/${t}/slots`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -3378,29 +3385,29 @@ function tu({ videoId: e, segmentId: t, itemId: n, slots: o, revision: i, perfor
             assignments: o.map((T) => ({ slotDefinitionId: T.slotDefinitionId, performerId: D[T.slotDefinitionId] ? Number(D[T.slotDefinitionId]) : null }))
           })
         });
-        p("Performer slots saved."), await l(U, {
-          beforeState: qr([{
+        f("Performer slots saved."), await l(K, {
+          beforeState: Wr([{
             segmentId: t,
             itemId: n,
             revision: i,
             slots: o
           }]),
-          afterState: qr([{
+          afterState: Wr([{
             segmentId: t,
             itemId: n,
-            revision: U.revision,
-            slots: U.slots || []
+            revision: K.revision,
+            slots: K.slots || []
           }])
         });
       } catch (D) {
-        d && await d(o, D), D.status === 409 ? (p("Slot definitions or assignments changed; current values were reloaded."), d || await c()) : p(D.message || "Unable to save performer slots.");
+        d && await d(o, D), D.status === 409 ? (f("Slot definitions or assignments changed; current values were reloaded."), d || await c()) : f(D.message || "Unable to save performer slots.");
       } finally {
         E.current = !1, x(!1);
       }
     }
   }
   function $(k, D) {
-    p(`Option ${D + 1} applied; save to confirm.`), g({ ...h, ...k.assignments });
+    f(`Option ${D + 1} applied; save to confirm.`), g({ ...h, ...k.assignments });
   }
   async function S(k) {
     const D = { ...h, ...k.assignments };
@@ -3429,19 +3436,19 @@ function tu({ videoId: e, segmentId: t, itemId: n, slots: o, revision: i, perfor
     ]) : null,
     r("div", { key: "slots", className: "grid gap-2" }, o.map((k) => r("label", { key: k.slotDefinitionId, className: "space-y-1 rounded-md border border-border bg-surface p-2 text-xs text-secondary" }, [
       r("span", { key: "label", className: "font-semibold uppercase tracking-wide" }, Lt(k)),
-      (k.genderHints || []).length ? r("span", { key: "hints", className: "block text-[10px]" }, `Hint: ${(k.genderHints || []).map(Zr).join(" · ")}`) : null,
+      (k.genderHints || []).length ? r("span", { key: "hints", className: "block text-[10px]" }, `Hint: ${(k.genderHints || []).map(eo).join(" · ")}`) : null,
       r("select", { key: "select", value: h[k.slotDefinitionId] || "", disabled: y, onChange: (D) => g({ ...h, [k.slotDefinitionId]: D.target.value }), className: "w-full rounded-md border border-border bg-card px-2 py-1.5 text-sm text-foreground" }, [
         r("option", { key: "clear", value: "" }, "No performer assigned"),
-        ...La(f, f, k.genderHints).map((D) => r("option", { key: yt(D), value: yt(D) }, D.name))
+        ...ja(p, p, k.genderHints).map((D) => r("option", { key: yt(D), value: yt(D) }, D.name))
       ])
     ]))),
     r("div", { key: "actions", className: "flex items-center gap-3" }, [r("button", { key: "save", ref: u, type: "button", disabled: y, onClick: () => L(), className: "rounded-md border border-accent bg-accent/20 px-3 py-1.5 text-sm font-medium disabled:opacity-50" }, "Save performer slots"), r("span", { key: "message", role: "status", className: "text-xs text-secondary" }, N)])
   ]);
 }
-function nu({ videoId: e, targets: t, performerCandidates: n, onSaved: o, onConflict: i, shortcutRef: a, acquireSaveLock: s = () => () => {
+function ou({ videoId: e, targets: t, performerCandidates: n, onSaved: o, onConflict: i, shortcutRef: a, acquireSaveLock: s = () => () => {
 } }) {
   var L;
-  const l = ((L = t[0]) == null ? void 0 : L.slots) || [], d = Fo(n), c = Pa(
+  const l = ((L = t[0]) == null ? void 0 : L.slots) || [], d = Go(n), c = La(
     l,
     d
   ), u = "__mixed__", m = () => Object.fromEntries(l.map(($, S) => {
@@ -3450,18 +3457,18 @@ function nu({ videoId: e, targets: t, performerCandidates: n, onSaved: o, onConf
       return String(((B = D.slots[S]) == null ? void 0 : B.performerId) || "");
     });
     return [$.slotDefinitionId, k.every((D) => D === k[0]) ? k[0] : u];
-  })), [f, h] = K(m), [g, y] = K(!1), [x, N] = K(""), p = pe(!1), E = t.map(($) => `${$.itemId ?? `native:${$.segmentId}`}:${$.revision}:${$.slots.map((S) => `${S.slotDefinitionId}:${S.performerId || ""}`).join(",")}`).join("|");
+  })), [p, h] = U(m), [g, y] = U(!1), [x, N] = U(""), f = ge(!1), E = t.map(($) => `${$.itemId ?? `native:${$.segmentId}`}:${$.revision}:${$.slots.map((S) => `${S.slotDefinitionId}:${S.performerId || ""}`).join(",")}`).join("|");
   he(() => {
     h(m());
   }, [E]);
-  async function Q($ = f) {
-    if (p.current) return;
+  async function Q($ = p) {
+    if (f.current) return;
     const S = s();
     if (!S) {
       N("Wait for the current save to finish before saving performer slots.");
       return;
     }
-    p.current = !0, y(!0), N(`Saving performer slots for ${t.length} segments…`);
+    f.current = !0, y(!0), N(`Saving performer slots for ${t.length} segments…`);
     const k = [];
     try {
       for (const D of t) {
@@ -3471,7 +3478,7 @@ function nu({ videoId: e, targets: t, performerCandidates: n, onSaved: o, onConf
             slotDefinitionId: T.slotDefinitionId,
             performerId: Y === u ? T.performerId || null : Y ? Number(Y) : null
           };
-        }), U = await re(D.itemId != null ? `/videos/${e}/drafts/${D.itemId}/slots` : `/videos/${e}/segments/${D.segmentId}/slots`, {
+        }), K = await re(D.itemId != null ? `/videos/${e}/drafts/${D.itemId}/slots` : `/videos/${e}/segments/${D.segmentId}/slots`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ revision: D.revision, assignments: B })
@@ -3479,31 +3486,31 @@ function nu({ videoId: e, targets: t, performerCandidates: n, onSaved: o, onConf
         k.push({
           segmentId: D.segmentId,
           itemId: D.itemId,
-          revision: U.revision,
-          slots: U.slots || []
+          revision: K.revision,
+          slots: K.slots || []
         });
       }
       N("Performer slots saved."), await o({
-        beforeState: qr(t),
-        afterState: qr(k)
+        beforeState: Wr(t),
+        afterState: Wr(k)
       });
     } catch (D) {
       const B = await i();
       D.status === 409 ? N(B ? "Slot definitions or assignments changed; current values were reloaded." : "Slot definitions or assignments changed, but the latest values could not be reloaded.") : N(D.message || (B ? "The completed assignments were reloaded after a partial save." : "Some assignments may have saved, but the latest values could not be reloaded."));
     } finally {
-      p.current = !1, y(!1), S();
+      f.current = !1, y(!1), S();
     }
   }
   function V($, S) {
-    N(`Option ${S + 1} applied; save to confirm.`), h({ ...f, ...$.assignments });
+    N(`Option ${S + 1} applied; save to confirm.`), h({ ...p, ...$.assignments });
   }
   async function P($) {
-    const S = { ...f, ...$.assignments };
+    const S = { ...p, ...$.assignments };
     h(S), await Q(S);
   }
   return he(() => {
     if (a)
-      return a.current = ($) => p.current || !c[$] ? !1 : (P(c[$]), !0), () => {
+      return a.current = ($) => f.current || !c[$] ? !1 : (P(c[$]), !0), () => {
         a.current = null;
       };
   }), r("div", { className: "space-y-3" }, [
@@ -3534,14 +3541,14 @@ function nu({ videoId: e, targets: t, performerCandidates: n, onSaved: o, onConf
       r("span", { key: "label", className: "font-semibold uppercase tracking-wide" }, Lt($)),
       r("select", {
         key: "select",
-        value: f[$.slotDefinitionId] || "",
+        value: p[$.slotDefinitionId] || "",
         disabled: g,
-        onChange: (S) => h({ ...f, [$.slotDefinitionId]: S.target.value }),
+        onChange: (S) => h({ ...p, [$.slotDefinitionId]: S.target.value }),
         className: "w-full rounded-md border border-border bg-card px-2 py-1.5 text-sm text-foreground"
       }, [
-        f[$.slotDefinitionId] === u ? r("option", { key: "mixed", value: u }, "Mixed — leave unchanged") : null,
+        p[$.slotDefinitionId] === u ? r("option", { key: "mixed", value: u }, "Mixed — leave unchanged") : null,
         r("option", { key: "clear", value: "" }, "No performer assigned"),
-        ...La(d, d, $.genderHints).map((S) => r("option", {
+        ...ja(d, d, $.genderHints).map((S) => r("option", {
           key: yt(S),
           value: yt(S)
         }, S.name))
@@ -3563,21 +3570,21 @@ function Ht(e, t = null) {
   const n = String(e || "").trim().toLowerCase();
   return n === "ext:segment-studio:stash-marker-studio" || n === "stash-marker-studio" || n === "stash-marker-studio:manual" ? "Stash Marker Studio · legacy" : n === "stash-marker-studio:skier-ai" ? "Stash Marker Studio AI · legacy" : n === "segment-studio/user" || n === "user" ? "Manual" : n === "ext:ai.tagging" ? "Cove AI Tagging" : t != null && t.trim() ? t.trim() : n === "tpdb" ? "TPDB" : n ? n.split(/[:/._-]+/).filter(Boolean).slice(-2).map((o) => o.charAt(0).toUpperCase() + o.slice(1)).join(" ") : "Origin unavailable";
 }
-function ru(e, t) {
+function iu(e, t) {
   if (e != null && e.loading) return "Loading origin…";
   const n = Array.isArray(e == null ? void 0 : e.items) ? e.items : [];
   if (n.length === 0) return Ht(t);
   const o = [...new Set(n.map((i) => Ht(i.sourceKey, i.sourceDisplayName)))];
   return o.length === 1 ? o[0] : `${o[0]} +${o.length - 1}`;
 }
-function no() {
+function ro() {
   return r("span", {
     title: "Derived segment",
     "aria-label": "Derived segment",
     className: "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded text-xs font-semibold text-accent"
   }, "↳");
 }
-function Fr({ name: e }) {
+function Gr({ name: e }) {
   const t = {
     filter: [
       r("path", { key: "shape", d: "M3 5h18l-7 8v5l-4 2v-7L3 5Z" })
@@ -3605,7 +3612,7 @@ function Fr({ name: e }) {
     className: "h-3.5 w-3.5 shrink-0"
   }, t[e] || null);
 }
-function ou({ hidden: e }) {
+function au({ hidden: e }) {
   return r("span", { className: "flex items-center gap-0.5", "aria-hidden": "true" }, [
     r("svg", {
       key: "eye",
@@ -3619,12 +3626,12 @@ function ou({ hidden: e }) {
       r("circle", { key: "pupil", cx: 12, cy: 12, r: 2.5 }),
       e ? r("path", { key: "slash", d: "M4 4l16 16" }) : null
     ]),
-    r(no, { key: "derived" })
+    r(ro, { key: "derived" })
   ]);
 }
-function iu({ segment: e, provenance: t }) {
+function su({ segment: e, provenance: t }) {
   var u;
-  const [n, o] = K(!1), i = e.itemId != null ? `item:${e.itemId}` : e.nativeSegmentId != null ? `native:${e.nativeSegmentId}` : null, a = t.key === i ? t : { loading: !0, error: null, items: [] }, s = Array.isArray(a.items) ? a.items : [], l = `segment-provenance-${e.id}`, d = ru(a, e.sourceKey), c = e.confidence == null ? "" : ` · ${Math.round(e.confidence * 100)}%`;
+  const [n, o] = U(!1), i = e.itemId != null ? `item:${e.itemId}` : e.nativeSegmentId != null ? `native:${e.nativeSegmentId}` : null, a = t.key === i ? t : { loading: !0, error: null, items: [] }, s = Array.isArray(a.items) ? a.items : [], l = `segment-provenance-${e.id}`, d = iu(a, e.sourceKey), c = e.confidence == null ? "" : ` · ${Math.round(e.confidence * 100)}%`;
   return r("section", { "aria-label": "Segment provenance", className: "rounded-md border border-border bg-surface" }, [
     r("button", {
       key: "toggle",
@@ -3650,7 +3657,7 @@ function iu({ segment: e, provenance: t }) {
         { className: "text-xs text-secondary" },
         (u = e.sourceKey) != null && u.includes("stash-marker-studio") ? "Imported from Stash Marker Studio. Detailed run and model information was not recorded for this legacy segment." : "No detailed provenance was recorded for this segment."
       ) : s.map((m) => {
-        const f = m.modelIdentifier || m.modelKey, h = m.value == null ? null : typeof m.value == "string" ? m.value : JSON.stringify(m.value);
+        const p = m.modelIdentifier || m.modelKey, h = m.value == null ? null : typeof m.value == "string" ? m.value : JSON.stringify(m.value);
         return r("div", { key: m.id || `${m.fieldKey}:${m.sourceKey}:${m.sourceRunId || ""}`, className: "space-y-0.5 text-xs" }, [
           r(
             "div",
@@ -3663,10 +3670,10 @@ function iu({ segment: e, provenance: t }) {
             `Field ${m.fieldKey}${h == null ? "" : ` · ${h}`}`
           ) : null,
           m.relation === "inherited" ? r("div", { key: "relation", className: "text-secondary" }, "Inherited origin") : null,
-          f ? r(
+          p ? r(
             "div",
             { key: "model", className: "text-secondary" },
-            `Model ${f}${m.modelVersion ? ` · ${m.modelVersion}` : ""}`
+            `Model ${p}${m.modelVersion ? ` · ${m.modelVersion}` : ""}`
           ) : null,
           m.activityExternalRunId || m.sourceRunId ? r("div", { key: "run", className: "break-all text-secondary" }, `Run ${m.activityExternalRunId || m.sourceRunId}`) : null,
           m.confidence != null ? r(
@@ -3680,7 +3687,7 @@ function iu({ segment: e, provenance: t }) {
     ) : null
   ]);
 }
-function au({
+function lu({
   selectedGroups: e,
   selectedSegments: t,
   activeSegmentId: n,
@@ -3693,12 +3700,12 @@ function au({
   slotButtonRef: c,
   saveMessage: u
 }) {
-  const [m, f] = K([]), h = e.flatMap((N) => N.lanes.map((p) => p.key)), g = h.join("|");
+  const [m, p] = U([]), h = e.flatMap((N) => N.lanes.map((f) => f.key)), g = h.join("|");
   he(() => {
     const N = new Set(h);
-    f((p) => p.filter((E) => N.has(E)));
+    p((f) => f.filter((E) => N.has(E)));
   }, [g]);
-  const y = Wr(t), x = !!Xa(
+  const y = Vr(t), x = !!Za(
     e,
     { nativeOnly: !a }
   );
@@ -3719,12 +3726,12 @@ function au({
         { key: "scope", className: "text-xs text-secondary" },
         `${h.length} swimlane${h.length === 1 ? "" : "s"} · ${e.length} group${e.length === 1 ? "" : "s"}`
       ),
-      a ? r(ln, { key: "counts", counts: y }) : null
+      a ? r(dn, { key: "counts", counts: y }) : null
     ]),
     r(
       "p",
       { key: "actions", className: "rounded-md border border-border bg-surface px-3 py-2 text-xs text-secondary" },
-      cc({ mergeable: x, reviewable: a, tagEditable: s, slotsEditable: l })
+      mc({ mergeable: x, reviewable: a, tagEditable: s, slotsEditable: l })
     ),
     l ? r("button", {
       key: "slots",
@@ -3748,11 +3755,11 @@ function au({
         r("h3", { key: "name", className: "truncate text-xs font-semibold uppercase tracking-wide text-secondary" }, N.name),
         r("span", { key: "count", className: "shrink-0 text-[10px] text-secondary" }, `${N.selectedCount} selected`)
       ]),
-      ...N.lanes.map((p) => {
-        const E = m.includes(p.key), Q = p.markers.some(({ segment: P }) => P.id === n), V = `selected-segment-lane-${p.key.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+      ...N.lanes.map((f) => {
+        const E = m.includes(f.key), Q = f.markers.some(({ segment: P }) => P.id === n), V = `selected-segment-lane-${f.key.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
         return r("div", {
-          key: p.key,
-          "data-selected-segment-lane": p.key,
+          key: f.key,
+          "data-selected-segment-lane": f.key,
           className: `rounded-md border ${Q ? "border-accent bg-accent/10" : "border-border bg-surface"}`
         }, [
           r("button", {
@@ -3761,20 +3768,20 @@ function au({
             "aria-expanded": E,
             "aria-controls": V,
             "aria-current": Q ? "true" : void 0,
-            onClick: () => f((P) => E ? P.filter((L) => L !== p.key) : [...P, p.key]),
+            onClick: () => p((P) => E ? P.filter((L) => L !== f.key) : [...P, f.key]),
             className: "flex w-full items-center gap-2 px-2 py-2 text-left"
           }, [
             r("span", { key: "indicator", "aria-hidden": "true", className: "text-xs text-secondary" }, E ? "▾" : "▸"),
-            r("span", { key: "label", className: "min-w-0 flex-1 truncate text-xs font-semibold text-foreground" }, pr(p)),
-            r("span", { key: "count", className: "shrink-0 text-[10px] text-secondary" }, String(p.selectedCount)),
-            a ? r(ln, { key: "states", counts: p.counts }) : null
+            r("span", { key: "label", className: "min-w-0 flex-1 truncate text-xs font-semibold text-foreground" }, pr(f)),
+            r("span", { key: "count", className: "shrink-0 text-[10px] text-secondary" }, String(f.selectedCount)),
+            a ? r(dn, { key: "states", counts: f.counts }) : null
           ]),
           E ? r("div", {
             key: "segments",
             id: V,
             className: "space-y-1 border-t border-border p-1.5"
-          }, p.markers.map(({ segment: P }) => {
-            const L = P.endSec == null ? Ge(P.startSec) : `${Ge(P.startSec)} – ${Ge(P.endSec)}`;
+          }, f.markers.map(({ segment: P }) => {
+            const L = P.endSec == null ? Fe(P.startSec) : `${Fe(P.startSec)} – ${Fe(P.endSec)}`;
             return r("button", {
               key: P.id,
               type: "button",
@@ -3783,12 +3790,12 @@ function au({
               "aria-label": a ? `${P.tagName || "Segment"}, ${P.reviewState}, ${L}` : `${P.tagName || "Segment"}, ${L}`,
               "aria-current": P.id === n ? "true" : void 0
             }, [
-              a ? r(xn, {
+              a ? r(kn, {
                 key: "state",
                 state: P.reviewState,
                 includeLabel: !1
               }) : null,
-              P.isDerived ? r(no, { key: "derived" }) : null,
+              P.isDerived ? r(ro, { key: "derived" }) : null,
               r("span", { key: "time", className: "shrink-0 font-mono text-[10px] text-foreground" }, L),
               r(
                 "span",
@@ -3808,7 +3815,7 @@ const Vt = {
   defaultObjectFilter: {},
   defaultDisplayMode: "grid",
   allowedDisplayModes: ["grid", "list"]
-}, ls = "com.midnightrider.segment-studio", su = /* @__PURE__ */ new Set(["hasSegments"]), lu = /* @__PURE__ */ new Set(["segment_count", "unreviewed_count"]), du = {
+}, ds = "com.midnightrider.segment-studio", du = /* @__PURE__ */ new Set(["hasSegments"]), cu = /* @__PURE__ */ new Set(["segment_count", "unreviewed_count"]), uu = {
   EQUALS: "equals",
   NOT_EQUALS: "notEquals",
   GREATER_THAN: "greaterThan",
@@ -3826,22 +3833,22 @@ const Vt = {
   UNDER_PATH: "underPath",
   NOT_UNDER_PATH: "notUnderPath"
 };
-function dr(e, t, n) {
-  return { extensionId: ls, filterId: e, modifier: t, value: n };
-}
-function Zi(e) {
-  return typeof e == "boolean" ? e : e === "has" ? !0 : e === "none" ? !1 : null;
+function cr(e, t, n) {
+  return { extensionId: ds, filterId: e, modifier: t, value: n };
 }
 function ea(e) {
-  const t = Jr(e == null ? void 0 : e.value), n = Jr(e == null ? void 0 : e.excludes), o = { INCLUDES_ALL: "includesall", EXCLUDES: "excludes", IS_NULL: "isnull", NOT_NULL: "notnull" }[e == null ? void 0 : e.modifier] ?? "includes";
-  return o === "isnull" || o === "notnull" ? dr("segment-tags", o, {}) : t.length === 0 && (o === "excludes" || n.length === 0) ? null : dr("segment-tags", o, {
+  return typeof e == "boolean" ? e : e === "has" ? !0 : e === "none" ? !1 : null;
+}
+function ta(e) {
+  const t = Yr(e == null ? void 0 : e.value), n = Yr(e == null ? void 0 : e.excludes), o = { INCLUDES_ALL: "includesall", EXCLUDES: "excludes", IS_NULL: "isnull", NOT_NULL: "notnull" }[e == null ? void 0 : e.modifier] ?? "includes";
+  return o === "isnull" || o === "notnull" ? cr("segment-tags", o, {}) : t.length === 0 && (o === "excludes" || n.length === 0) ? null : cr("segment-tags", o, {
     ...t.length > 0 ? { value: t } : {},
     ...n.length > 0 && o !== "excludes" ? { excludes: n } : {},
     ...(e == null ? void 0 : e.depth) === -1 ? { depth: -1 } : {}
   });
 }
-function Ro(e = {}, { fullMode: t = !0 } = {}) {
-  var x, N, p;
+function Eo(e = {}, { fullMode: t = !0 } = {}) {
+  var x, N, f;
   const n = [
     "hasSegmentsCriterion",
     "segments",
@@ -3859,54 +3866,54 @@ function Ro(e = {}, { fullMode: t = !0 } = {}) {
   if (!n.some((E) => Object.hasOwn(e, E))) return e;
   const o = { ...e };
   n.forEach((E) => delete o[E]);
-  const i = [], a = Zi(((x = e.hasSegmentsCriterion) == null ? void 0 : x.value) ?? e.segments);
-  a !== null && i.push(dr("has-segments", "equals", a));
+  const i = [], a = ea(((x = e.hasSegmentsCriterion) == null ? void 0 : x.value) ?? e.segments);
+  a !== null && i.push(cr("has-segments", "equals", a));
   const s = ((N = e.reviewStateCriterion) == null ? void 0 : N.value) ?? e.reviewState;
-  t && ["unreviewed", "approved", "rejected"].includes(s) && i.push(dr("review-state", "equals", s));
-  const l = Zi(((p = e.shotBoundariesCriterion) == null ? void 0 : p.value) ?? e.shotBoundaries);
-  t && l !== null && i.push(dr("has-shot-boundaries", "equals", l));
-  const d = Number(e.segmentTagId ?? e.tagId) || null, c = e.segmentTagsCriterion ? ea(e.segmentTagsCriterion) : d ? ea({ value: [d] }) : null;
+  t && ["unreviewed", "approved", "rejected"].includes(s) && i.push(cr("review-state", "equals", s));
+  const l = ea(((f = e.shotBoundariesCriterion) == null ? void 0 : f.value) ?? e.shotBoundaries);
+  t && l !== null && i.push(cr("has-shot-boundaries", "equals", l));
+  const d = Number(e.segmentTagId ?? e.tagId) || null, c = e.segmentTagsCriterion ? ta(e.segmentTagsCriterion) : d ? ta({ value: [d] }) : null;
   c && i.push(c);
-  const u = Jr(e.videoTagIds);
+  const u = Yr(e.videoTagIds);
   u.length > 0 && !o.tagsCriterion && (o.tagsCriterion = { modifier: "INCLUDES", value: u });
-  const m = Jr(e.performerIds);
+  const m = Yr(e.performerIds);
   m.length > 0 && !o.performersCriterion && (o.performersCriterion = { modifier: "INCLUDES", value: m });
-  const f = Number(e.studioId) || null;
-  f && !o.studiosCriterion && (o.studiosCriterion = { modifier: "INCLUDES", value: [f] });
-  const h = Array.isArray(e.extensionCriteria) ? e.extensionCriteria : [], g = new Set(h.filter((E) => (E == null ? void 0 : E.extensionId) === ls).map((E) => E.filterId)), y = [...h, ...i.filter((E) => !g.has(E.filterId))];
+  const p = Number(e.studioId) || null;
+  p && !o.studiosCriterion && (o.studiosCriterion = { modifier: "INCLUDES", value: [p] });
+  const h = Array.isArray(e.extensionCriteria) ? e.extensionCriteria : [], g = new Set(h.filter((E) => (E == null ? void 0 : E.extensionId) === ds).map((E) => E.filterId)), y = [...h, ...i.filter((E) => !g.has(E.filterId))];
   return y.length > 0 ? o.extensionCriteria = y : delete o.extensionCriteria, o;
 }
-function Eo(e) {
-  return lu.has(e == null ? void 0 : e.sort) ? { ...e, sort: Vt.defaultFilter.sort, direction: Vt.defaultFilter.direction } : e;
+function Mo(e) {
+  return cu.has(e == null ? void 0 : e.sort) ? { ...e, sort: Vt.defaultFilter.sort, direction: Vt.defaultFilter.direction } : e;
 }
-function Vr(e) {
-  return Array.isArray(e) ? e.map(Vr) : !e || typeof e != "object" ? e : Object.fromEntries(Object.entries(e).map(([t, n]) => [
+function Jr(e) {
+  return Array.isArray(e) ? e.map(Jr) : !e || typeof e != "object" ? e : Object.fromEntries(Object.entries(e).map(([t, n]) => [
     t,
-    t === "modifier" && typeof n == "string" ? du[n] ?? n : Vr(n)
+    t === "modifier" && typeof n == "string" ? uu[n] ?? n : Jr(n)
   ]));
 }
-function cu(e, t, { fullMode: n = !0 } = {}) {
+function mu(e, t, { fullMode: n = !0 } = {}) {
   var d;
-  const o = Eo(e), i = {
+  const o = Mo(e), i = {
     page: o.page || 1,
     perPage: o.perPage || Vt.defaultFilter.perPage,
     sort: o.sort || Vt.defaultFilter.sort,
     direction: o.direction || Vt.defaultFilter.direction
   };
   o.q && (i.q = o.q), i.sort === "random" && Number.isInteger(o.seed) && o.seed > 0 && (i.seed = o.seed);
-  const a = { ...Ro(t, { fullMode: n }) };
+  const a = { ...Eo(t, { fullMode: n }) };
   delete a.includeCompilationGroups;
   const { _filterExpression: s, ...l } = a;
   return {
     findFilter: i,
-    objectFilter: Vr(l),
-    ...(d = s == null ? void 0 : s.children) != null && d.length ? { filterExpression: Vr(s) } : {}
+    objectFilter: Jr(l),
+    ...(d = s == null ? void 0 : s.children) != null && d.length ? { filterExpression: Jr(s) } : {}
   };
 }
-function uu(e) {
-  return e.filter((t) => !su.has(t.id));
+function gu(e) {
+  return e.filter((t) => !du.has(t.id));
 }
-function mu(e, t) {
+function fu(e, t) {
   var o;
   const n = Array.isArray(e.files) && e.files.length > 0 ? e.files[0] : null;
   return {
@@ -3924,17 +3931,17 @@ function mu(e, t) {
     rejectedCount: (t == null ? void 0 : t.rejectedCount) ?? 0
   };
 }
-function hr(e, t, n) {
+function vr(e, t, n) {
   e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || (e.preventDefault(), t(n));
 }
-function ds(e, t, n) {
+function cs(e, t, n) {
   e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || (e.preventDefault(), window.history.length > 1 ? window.history.back() : t(n));
 }
-function Jr(e) {
+function Yr(e) {
   const t = Array.isArray(e) ? e : String(e || "").split(",");
   return [...new Set(t.map(Number).filter((n) => Number.isInteger(n) && n > 0))];
 }
-function gu(e, t, n, o = null, i = !1) {
+function pu(e, t, n, o = null, i = !1) {
   const a = new Set(e), s = t.indexOf(o), l = t.indexOf(n);
   if (i && s >= 0 && l >= 0) {
     const d = Math.min(s, l), c = Math.max(s, l);
@@ -3942,8 +3949,8 @@ function gu(e, t, n, o = null, i = !1) {
   } else a.has(n) ? a.delete(n) : a.add(n);
   return a;
 }
-function cs({ item: e, showReviewStates: t = !1 }) {
-  return e.segmentCount === 0 ? r("div", { className: "text-[11px]" }, r(_i, null, "No tag segments")) : t ? r("div", { className: "flex flex-wrap items-center gap-1 text-[11px]" }, At.flatMap((n) => {
+function us({ item: e, showReviewStates: t = !1 }) {
+  return e.segmentCount === 0 ? r("div", { className: "text-[11px]" }, r(zi, null, "No tag segments")) : t ? r("div", { className: "flex flex-wrap items-center gap-1 text-[11px]" }, At.flatMap((n) => {
     const o = Number(e[`${n}Count`]) || 0;
     if (o === 0) return [];
     const i = zt[n];
@@ -3956,10 +3963,10 @@ function cs({ item: e, showReviewStates: t = !1 }) {
   })) : r(
     "div",
     { className: "text-[11px]" },
-    r(_i, null, `${e.segmentCount} tag segment${e.segmentCount === 1 ? "" : "s"}`)
+    r(zi, null, `${e.segmentCount} tag segment${e.segmentCount === 1 ? "" : "s"}`)
   );
 }
-function us({ item: e, selected: t, selectionActive: n, onSelect: o }) {
+function ms({ item: e, selected: t, selectionActive: n, onSelect: o }) {
   return o ? r("button", {
     type: "button",
     "aria-label": t ? "Deselect item" : "Select item",
@@ -3981,7 +3988,7 @@ function us({ item: e, selected: t, selectionActive: n, onSelect: o }) {
     "aria-hidden": "true"
   }, r("path", { d: "M3.5 8.25 6.5 11.25 12.5 4.75" })))) : null;
 }
-function pu({ item: e, onNavigate: t, showReviewStates: n = !1, selected: o = !1, selectionActive: i = !1, onSelect: a = null }) {
+function yu({ item: e, onNavigate: t, showReviewStates: n = !1, selected: o = !1, selectionActive: i = !1, onSelect: a = null }) {
   const s = { page: "segment-studio", id: e.videoId };
   return r("article", {
     onClick: i ? (l) => {
@@ -3992,14 +3999,14 @@ function pu({ item: e, onNavigate: t, showReviewStates: n = !1, selected: o = !1
     i ? null : r("a", {
       key: "link",
       href: `/segment-studio/${e.videoId}`,
-      onClick: (l) => hr(l, t, s),
+      onClick: (l) => vr(l, t, s),
       className: "absolute inset-0 z-[1] rounded-md focus:outline-none focus:ring-2 focus:ring-accent",
       "aria-label": `Open segment editor for ${e.title}`
     }),
     r("div", { key: "media", className: "relative aspect-video bg-black" }, [
       r("img", { key: "image", src: `/api/videos/${e.videoId}/image?maxDimension=640&v=${encodeURIComponent(e.updatedAt)}`, alt: "", loading: "lazy", className: "h-full w-full object-cover" }),
-      r(us, { key: "selection", item: e, selected: o, selectionActive: i, onSelect: a }),
-      e.duration > 0 ? r("span", { key: "duration", className: "absolute bottom-1 right-1 rounded bg-black/80 px-1.5 py-0.5 text-[11px] font-medium text-white" }, dl(e.duration)) : null
+      r(ms, { key: "selection", item: e, selected: o, selectionActive: i, onSelect: a }),
+      e.duration > 0 ? r("span", { key: "duration", className: "absolute bottom-1 right-1 rounded bg-black/80 px-1.5 py-0.5 text-[11px] font-medium text-white" }, cl(e.duration)) : null
     ]),
     r("div", { key: "body", className: "flex flex-1 flex-col gap-1.5 p-2.5" }, [
       r("div", { key: "title", className: "line-clamp-2 text-sm font-semibold leading-snug text-foreground" }, e.title),
@@ -4008,11 +4015,11 @@ function pu({ item: e, onNavigate: t, showReviewStates: n = !1, selected: o = !1
         e.organized ? r("span", { key: "organized" }, "Organized") : null,
         e.isVr ? r("span", { key: "vr" }, "VR") : null
       ]),
-      r("div", { key: "segments", className: "mt-auto border-t border-border/50 pt-1.5" }, r(cs, { item: e, showReviewStates: n }))
+      r("div", { key: "segments", className: "mt-auto border-t border-border/50 pt-1.5" }, r(us, { item: e, showReviewStates: n }))
     ])
   ]);
 }
-function fu({ item: e, onNavigate: t, showReviewStates: n = !1, selected: o = !1, selectionActive: i = !1, onSelect: a = null }) {
+function bu({ item: e, onNavigate: t, showReviewStates: n = !1, selected: o = !1, selectionActive: i = !1, onSelect: a = null }) {
   const s = { page: "segment-studio", id: e.videoId };
   return r("article", {
     onClick: i ? (l) => {
@@ -4020,53 +4027,53 @@ function fu({ item: e, onNavigate: t, showReviewStates: n = !1, selected: o = !1
     } : void 0,
     className: `group relative overflow-hidden rounded-md border bg-card ${i ? "cursor-pointer" : ""} ${o ? "border-accent ring-2 ring-accent" : "border-border"}`
   }, [
-    r(us, { key: "selection", item: e, selected: o, selectionActive: i, onSelect: a }),
+    r(ms, { key: "selection", item: e, selected: o, selectionActive: i, onSelect: a }),
     r(i ? "div" : "a", {
       key: "link",
       href: i ? void 0 : `/segment-studio/${e.videoId}`,
-      onClick: i ? void 0 : (l) => hr(l, t, s),
+      onClick: i ? void 0 : (l) => vr(l, t, s),
       className: "flex items-center gap-3 text-left hover:bg-muted/20 focus:outline-none focus:ring-2 focus:ring-accent",
       "aria-label": `Open segment editor for ${e.title}`
     }, [
       r("img", { key: "image", src: `/api/videos/${e.videoId}/image?maxDimension=320&v=${encodeURIComponent(e.updatedAt)}`, alt: "", loading: "lazy", className: "aspect-video h-20 shrink-0 bg-black object-cover" }),
       r("div", { key: "copy", className: "min-w-0 flex-1 py-2" }, [
         r("div", { key: "title", className: "truncate text-sm font-semibold text-foreground" }, e.title),
-        r(cs, { key: "segments", item: e, showReviewStates: n })
+        r(us, { key: "segments", item: e, showReviewStates: n })
       ]),
       r("span", { key: "action", "aria-hidden": "true", className: "shrink-0 px-3 text-secondary" }, "›")
     ])
   ]);
 }
-function Vo({ active: e, onNavigate: t, showBin: n = !1, profile: o }) {
+function Jo({ active: e, onNavigate: t, showBin: n = !1, profile: o }) {
   const i = pd(o);
   return r("nav", { "aria-label": "Segment Studio", className: "flex items-end justify-between gap-3 border-b border-border" }, [
     r("div", { key: "tabs", className: "flex gap-1" }, i.map((a) => r("a", {
       key: a.key,
       href: a.href,
-      onClick: (s) => hr(s, t, a.route),
+      onClick: (s) => vr(s, t, a.route),
       "aria-current": e === a.key ? "page" : void 0,
       className: `border-b-2 px-4 py-2 text-sm font-semibold ${e === a.key ? "border-accent text-foreground" : "border-transparent text-secondary hover:text-foreground"}`
     }, a.label))),
     r("div", { key: "actions", className: "mb-1 flex items-center gap-2" }, [
       n && Un(
         o,
-        Zt.recyclingBinView
-      ) ? r(ms, { key: "bin", onNavigate: t }) : null,
-      r(gs, { key: "settings", onNavigate: t })
+        en.recyclingBinView
+      ) ? r(gs, { key: "bin", onNavigate: t }) : null,
+      r(fs, { key: "settings", onNavigate: t })
     ])
   ]);
 }
-const Mo = "segment-studio:recycling-bin-changed";
-function yu(e) {
+const Ao = "segment-studio:recycling-bin-changed";
+function hu(e) {
   if (e == null) return "Recycling bin";
   const t = Number(e);
   return !Number.isFinite(t) || t < 0 ? "Recycling bin" : `Recycling bin (${Math.trunc(t)})`;
 }
-function cr() {
-  window.dispatchEvent(new CustomEvent(Mo));
+function ur() {
+  window.dispatchEvent(new CustomEvent(Ao));
 }
-function ms({ onNavigate: e, compact: t = !1 }) {
-  const [n, o] = K(null);
+function gs({ onNavigate: e, compact: t = !1 }) {
+  const [n, o] = U(null);
   he(() => {
     let a = !1, s = 0;
     const l = async () => {
@@ -4080,29 +4087,29 @@ function ms({ onNavigate: e, compact: t = !1 }) {
     }, d = () => {
       l();
     };
-    return l(), window.addEventListener(Mo, d), window.addEventListener("focus", d), () => {
-      a = !0, window.removeEventListener(Mo, d), window.removeEventListener("focus", d);
+    return l(), window.addEventListener(Ao, d), window.addEventListener("focus", d), () => {
+      a = !0, window.removeEventListener(Ao, d), window.removeEventListener("focus", d);
     };
   }, []);
-  const i = yu(n);
+  const i = hu(n);
   return r("a", {
     href: "/segment-studio/bin",
-    onClick: (a) => hr(a, e, { page: "segment-studio", slug: "bin" }),
+    onClick: (a) => vr(a, e, { page: "segment-studio", slug: "bin" }),
     "aria-label": n == null ? "Open recycling bin" : `Open recycling bin, ${n} item${n === 1 ? "" : "s"}`,
     className: `inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 ${t ? "text-xs" : "text-sm"} font-medium text-foreground hover:border-accent/60 hover:bg-muted/40`
   }, [r("span", { key: "icon", "aria-hidden": "true" }, "♲"), r("span", { key: "label" }, i)]);
 }
-function gs({ onNavigate: e, compact: t = !1 }) {
+function fs({ onNavigate: e, compact: t = !1 }) {
   return r("a", {
     href: "/segment-studio/settings",
-    onClick: (n) => hr(n, e, { page: "segment-studio", slug: "settings" }),
+    onClick: (n) => vr(n, e, { page: "segment-studio", slug: "settings" }),
     "aria-label": "Segment Studio settings",
     className: `inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 ${t ? "text-xs" : "text-sm"} font-medium text-foreground hover:border-accent/60 hover:bg-muted/40`
   }, [r("span", { key: "icon", "aria-hidden": "true" }, "⚙"), r("span", { key: "label" }, "Settings")]);
 }
-function bu({ mode: e, onModeChange: t, disabled: n = !1 }) {
+function vu({ mode: e, onModeChange: t, disabled: n = !1 }) {
   function o(i) {
-    const a = No(i.target.value);
+    const a = Io(i.target.value);
     t == null || t(a);
   }
   return r("label", { className: "block space-y-1 text-xs text-secondary" }, [
@@ -4120,41 +4127,41 @@ function bu({ mode: e, onModeChange: t, disabled: n = !1 }) {
     r("span", { key: "help", className: "block max-w-sm" }, "Mode is saved to your Cove user account and applies across browsers.")
   ]);
 }
-function hu({ minimum: e, maximum: t, onChange: n }) {
-  const o = pe(null), [i, a] = K("maximum"), s = (f, h) => {
-    const g = Fl(e, t, f, h);
+function Su({ minimum: e, maximum: t, onChange: n }) {
+  const o = ge(null), [i, a] = U("maximum"), s = (p, h) => {
+    const g = Gl(e, t, p, h);
     a(g.coincidentTop), n({ minimum: g.minimum, maximum: g.maximum });
-  }, l = (f, h) => {
+  }, l = (p, h) => {
     var y;
     const g = (y = o.current) == null ? void 0 : y.getBoundingClientRect();
-    g && s(f, jl(h.clientX, g.left, g.width));
-  }, d = (f, h) => {
+    g && s(p, Fl(h.clientX, g.left, g.width));
+  }, d = (p, h) => {
     var g, y;
-    h.preventDefault(), (y = (g = h.currentTarget).setPointerCapture) == null || y.call(g, h.pointerId), l(f, h);
-  }, c = (f, h) => {
+    h.preventDefault(), (y = (g = h.currentTarget).setPointerCapture) == null || y.call(g, h.pointerId), l(p, h);
+  }, c = (p, h) => {
     var g, y;
-    (y = (g = h.currentTarget).hasPointerCapture) != null && y.call(g, h.pointerId) && l(f, h);
-  }, u = (f, h) => {
-    const g = f === "minimum" ? e : t, y = f === "minimum" ? 0 : e, x = f === "minimum" ? t : 1, N = h.shiftKey ? 0.1 : 0.01;
-    let p = null;
-    ["ArrowLeft", "ArrowDown"].includes(h.key) && (p = g - N), ["ArrowRight", "ArrowUp"].includes(h.key) && (p = g + N), h.key === "PageDown" && (p = g - 0.1), h.key === "PageUp" && (p = g + 0.1), h.key === "Home" && (p = y), h.key === "End" && (p = x), p != null && (h.preventDefault(), s(f, Math.min(x, Math.max(y, p))));
-  }, m = (f, h) => r("span", {
-    key: f,
+    (y = (g = h.currentTarget).hasPointerCapture) != null && y.call(g, h.pointerId) && l(p, h);
+  }, u = (p, h) => {
+    const g = p === "minimum" ? e : t, y = p === "minimum" ? 0 : e, x = p === "minimum" ? t : 1, N = h.shiftKey ? 0.1 : 0.01;
+    let f = null;
+    ["ArrowLeft", "ArrowDown"].includes(h.key) && (f = g - N), ["ArrowRight", "ArrowUp"].includes(h.key) && (f = g + N), h.key === "PageDown" && (f = g - 0.1), h.key === "PageUp" && (f = g + 0.1), h.key === "Home" && (f = y), h.key === "End" && (f = x), f != null && (h.preventDefault(), s(p, Math.min(x, Math.max(y, f))));
+  }, m = (p, h) => r("span", {
+    key: p,
     role: "slider",
     tabIndex: 0,
-    "aria-label": f === "minimum" ? "Minimum AI confidence" : "Maximum AI confidence",
-    "aria-valuemin": Math.round((f === "minimum" ? 0 : e) * 100),
-    "aria-valuemax": Math.round((f === "minimum" ? t : 1) * 100),
+    "aria-label": p === "minimum" ? "Minimum AI confidence" : "Maximum AI confidence",
+    "aria-valuemin": Math.round((p === "minimum" ? 0 : e) * 100),
+    "aria-valuemax": Math.round((p === "minimum" ? t : 1) * 100),
     "aria-valuenow": Math.round(h * 100),
     "aria-valuetext": `${Math.round(h * 100)} percent`,
-    onPointerDown: (g) => d(f, g),
-    onPointerMove: (g) => c(f, g),
-    onKeyDown: (g) => u(f, g),
+    onPointerDown: (g) => d(p, g),
+    onPointerMove: (g) => c(p, g),
+    onKeyDown: (g) => u(p, g),
     className: "absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize rounded-full border-2 border-accent bg-card shadow focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-card",
     style: {
       left: `${h * 100}%`,
       touchAction: "none",
-      zIndex: e === t && i === f ? 2 : 1
+      zIndex: e === t && i === p ? 2 : 1
     }
   });
   return r("div", { className: "space-y-2", "data-confidence-range": "true" }, [
@@ -4181,8 +4188,8 @@ function hu({ minimum: e, maximum: t, onChange: n }) {
     )
   ]);
 }
-function vu({ saving: e, error: t, onSelect: n, onClose: o }) {
-  const i = pe(null);
+function xu({ saving: e, error: t, onSelect: n, onClose: o }) {
+  const i = ge(null);
   he(() => {
     var l;
     const s = (l = i.current) == null ? void 0 : l.querySelector("input");
@@ -4203,7 +4210,7 @@ function vu({ saving: e, error: t, onSelect: n, onClose: o }) {
     "aria-modal": "true",
     "aria-labelledby": "segment-studio-first-segment-tag-title",
     tabIndex: -1,
-    onKeyDownCapture: Jt,
+    onKeyDownCapture: Yt,
     className: "w-full max-w-lg space-y-4 rounded-lg border border-border bg-card p-5 shadow-2xl"
   }, [
     r("header", { key: "header", className: "space-y-1" }, [
@@ -4218,7 +4225,7 @@ function vu({ saving: e, error: t, onSelect: n, onClose: o }) {
         "The selected tag creates the first swimlane at the playhead."
       )
     ]),
-    r(mr, {
+    r(gr, {
       key: "tag",
       entityType: "tag",
       value: null,
@@ -4242,7 +4249,7 @@ function vu({ saving: e, error: t, onSelect: n, onClose: o }) {
     }, e ? "Creating…" : "Cancel"))
   ]));
 }
-function Su({
+function ku({
   filters: e,
   hideDerivedSegments: t,
   performers: n,
@@ -4255,24 +4262,24 @@ function Su({
   onHideDerivedChange: c,
   onClose: u
 }) {
-  const m = Gt(e), f = [...new Map((a || []).map((p) => [
-    Number(p.tagId),
-    p.tagName || `Tag ${p.tagId}`
-  ])).entries()].sort((p, E) => p[1].localeCompare(E[1]) || p[0] - E[0]), h = new Set((a || []).map((p) => Number(p.tagId))), g = (s || []).filter((p) => Number(p.id) === m.segmentGroupId || (p.tags || []).some((E) => h.has(Number(E.tagId)))), y = (p) => d(Gt({ ...m, ...p })), x = (p) => y({
-    reviewStates: m.reviewStates.includes(p) ? m.reviewStates.filter((E) => E !== p) : [...m.reviewStates, p]
-  }), N = (p) => `rounded-md border px-2.5 py-1.5 text-xs font-medium ${p ? "border-accent bg-accent/20 text-foreground" : "border-border bg-card text-secondary hover:bg-muted/40"}`;
+  const m = Gt(e), p = [...new Map((a || []).map((f) => [
+    Number(f.tagId),
+    f.tagName || `Tag ${f.tagId}`
+  ])).entries()].sort((f, E) => f[1].localeCompare(E[1]) || f[0] - E[0]), h = new Set((a || []).map((f) => Number(f.tagId))), g = (s || []).filter((f) => Number(f.id) === m.segmentGroupId || (f.tags || []).some((E) => h.has(Number(E.tagId)))), y = (f) => d(Gt({ ...m, ...f })), x = (f) => y({
+    reviewStates: m.reviewStates.includes(f) ? m.reviewStates.filter((E) => E !== f) : [...m.reviewStates, f]
+  }), N = (f) => `rounded-md border px-2.5 py-1.5 text-xs font-medium ${f ? "border-accent bg-accent/20 text-foreground" : "border-border bg-card text-secondary hover:bg-muted/40"}`;
   return r("div", {
     className: "fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4",
-    onMouseDown: (p) => {
-      p.target === p.currentTarget && u();
+    onMouseDown: (f) => {
+      f.target === f.currentTarget && u();
     },
-    onKeyDownCapture: (p) => Pt(p, { onCancel: u })
+    onKeyDownCapture: (f) => Pt(f, { onCancel: u })
   }, r("section", {
     role: "dialog",
     "aria-modal": "true",
     "aria-labelledby": "segment-studio-editor-filters-title",
     tabIndex: -1,
-    onKeyDownCapture: Jt,
+    onKeyDownCapture: Yt,
     className: "flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-border bg-card shadow-2xl"
   }, [
     r("header", { key: "header", className: "flex items-start justify-between gap-4 border-b border-border px-5 py-4" }, [
@@ -4296,15 +4303,15 @@ function Su({
     r("div", { key: "body", className: "min-h-0 space-y-5 overflow-y-auto p-5" }, [
       l ? r("fieldset", { key: "approval", className: "space-y-2" }, [
         r("legend", { className: "text-sm font-semibold text-foreground" }, "Approval state"),
-        r("div", { className: "flex flex-wrap gap-2" }, At.map((p) => {
-          const E = m.reviewStates.includes(p), Q = zt[p];
+        r("div", { className: "flex flex-wrap gap-2" }, At.map((f) => {
+          const E = m.reviewStates.includes(f), Q = zt[f];
           return r("button", {
-            key: p,
+            key: f,
             type: "button",
-            onClick: () => x(p),
+            onClick: () => x(f),
             "aria-pressed": E,
             className: N(E)
-          }, `${Q.symbol} ${p} (${i[p] || 0})`);
+          }, `${Q.symbol} ${f} (${i[f] || 0})`);
         }))
       ]) : null,
       l ? r("fieldset", { key: "performer", className: "space-y-2" }, [
@@ -4318,15 +4325,15 @@ function Su({
             "aria-pressed": m.performerId == null,
             className: N(m.performerId == null)
           }, "All performers"),
-          ...n.map((p) => {
-            const E = Number(yt(p));
+          ...n.map((f) => {
+            const E = Number(yt(f));
             return r("button", {
               key: E,
               type: "button",
               onClick: () => y({ performerId: E }),
               "aria-pressed": m.performerId === E,
               className: N(m.performerId === E)
-            }, p.name);
+            }, f.name);
           })
         ])
       ]) : null,
@@ -4336,13 +4343,13 @@ function Su({
           r("select", {
             key: "select",
             value: m.tagId ?? "",
-            onChange: (p) => y({
-              tagId: p.target.value === "" ? null : Number(p.target.value)
+            onChange: (f) => y({
+              tagId: f.target.value === "" ? null : Number(f.target.value)
             }),
             className: "w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground"
           }, [
             r("option", { key: "all", value: "" }, "All tags"),
-            ...f.map(([p, E]) => r("option", { key: p, value: p }, E))
+            ...p.map(([f, E]) => r("option", { key: f, value: f }, E))
           ])
         ]),
         r("label", {
@@ -4353,13 +4360,13 @@ function Su({
           r("select", {
             key: "select",
             value: m.segmentGroupId ?? "",
-            onChange: (p) => y({
-              segmentGroupId: p.target.value === "" ? null : p.target.value === "ungrouped" ? "ungrouped" : Number(p.target.value)
+            onChange: (f) => y({
+              segmentGroupId: f.target.value === "" ? null : f.target.value === "ungrouped" ? "ungrouped" : Number(f.target.value)
             }),
             className: "w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground"
           }, [
             r("option", { key: "all", value: "" }, "All Segment groups"),
-            ...g.map((p) => r("option", { key: p.id, value: p.id }, p.name)),
+            ...g.map((f) => r("option", { key: f.id, value: f.id }, f.name)),
             r("option", { key: "ungrouped", value: "ungrouped" }, "Ungrouped")
           ])
         ])
@@ -4374,14 +4381,14 @@ function Su({
             "aria-pressed": m.sourceKey == null,
             className: N(m.sourceKey == null)
           }, "All provenance"),
-          ...o.map((p) => r("button", {
-            key: p,
+          ...o.map((f) => r("button", {
+            key: f,
             type: "button",
-            onClick: () => y({ sourceKey: p }),
-            "aria-pressed": m.sourceKey === p,
-            title: p,
-            className: N(m.sourceKey === p)
-          }, Ht(p)))
+            onClick: () => y({ sourceKey: f }),
+            "aria-pressed": m.sourceKey === f,
+            title: f,
+            className: N(m.sourceKey === f)
+          }, Ht(f)))
         ])
       ]),
       r("fieldset", { key: "confidence", className: "space-y-3" }, [
@@ -4391,11 +4398,11 @@ function Su({
           { className: "text-xs text-secondary" },
           "The confidence range applies only to AI segments that record confidence; manual and unscored segments remain visible."
         ),
-        r(hu, {
+        r(Su, {
           minimum: m.confidenceMin,
           maximum: m.confidenceMax,
-          onChange: ({ minimum: p, maximum: E }) => y({
-            confidenceMin: p,
+          onChange: ({ minimum: f, maximum: E }) => y({
+            confidenceMin: f,
             confidenceMax: E
           })
         }),
@@ -4407,8 +4414,8 @@ function Su({
             key: "input",
             type: "checkbox",
             checked: m.includeUnscored,
-            onChange: (p) => y({
-              includeUnscored: p.target.checked
+            onChange: (f) => y({
+              includeUnscored: f.target.checked
             }),
             className: "h-4 w-4 accent-[var(--color-accent)]"
           }),
@@ -4420,10 +4427,10 @@ function Su({
           key: "input",
           type: "checkbox",
           checked: t,
-          onChange: (p) => c(p.target.checked),
+          onChange: (f) => c(f.target.checked),
           className: "h-4 w-4 accent-[var(--color-accent)]"
         }),
-        r(ou, { key: "icon", hidden: t }),
+        r(au, { key: "icon", hidden: t }),
         r("span", { key: "label" }, "Hide derived segments")
       ]) : null
     ]),
@@ -4446,15 +4453,15 @@ function Su({
   ]));
 }
 const ps = "segment-studio-editor-history";
-function xu({ history: e, historySaving: t, anchorRef: n, onRestore: o, onClose: i }) {
-  const a = pe(null);
+function wu({ history: e, historySaving: t, anchorRef: n, onRestore: o, onClose: i }) {
+  const a = ge(null);
   return he(() => {
     const s = (d) => {
-      ic(d.target, a.current, n == null ? void 0 : n.current) && i();
+      sc(d.target, a.current, n == null ? void 0 : n.current) && i();
     }, l = (d) => {
-      var m, f, h;
+      var m, p, h;
       if (d.key !== "Escape" || d.defaultPrevented || document.querySelector("[role='dialog'], [aria-modal='true']")) return;
-      const c = document.activeElement, u = c instanceof Element && (((m = a.current) == null ? void 0 : m.contains(c)) || ((f = n == null ? void 0 : n.current) == null ? void 0 : f.contains(c)));
+      const c = document.activeElement, u = c instanceof Element && (((m = a.current) == null ? void 0 : m.contains(c)) || ((p = n == null ? void 0 : n.current) == null ? void 0 : p.contains(c)));
       d.preventDefault(), i(), u && ((h = n == null ? void 0 : n.current) == null || h.focus({ preventScroll: !0 }));
     };
     return document.addEventListener("pointerdown", s), document.addEventListener("keydown", l), () => {
@@ -4503,14 +4510,14 @@ function xu({ history: e, historySaving: t, anchorRef: n, onRestore: o, onClose:
     ])
   ]);
 }
-function ku({ reviewMode: e, bindings: t, onClose: n }) {
-  const o = yr.filter((l) => Bn(l, e)), i = Ai(o, 1)[0], a = Ai(o), s = ({ category: l, shortcuts: d }) => {
+function Nu({ reviewMode: e, bindings: t, onClose: n }) {
+  const o = br.filter((l) => Kn(l, e)), i = Di(o, 1)[0], a = Di(o), s = ({ category: l, shortcuts: d }) => {
     const c = d.map((u) => r("div", { key: u.id, className: "flex items-center justify-between text-sm" }, [
       r("span", { key: "description", className: "min-w-0 flex-1 text-foreground" }, u.description),
       r(
         "span",
         { key: "bindings", className: "ml-4 flex shrink-0 flex-wrap justify-end gap-2" },
-        (t[u.id] ? t[u.id].length > 0 ? t[u.id] : ["Unassigned"] : u.bindings.map(Na)).map((m, f) => r("kbd", { key: `${u.id}:${f}`, className: "rounded bg-surface px-2 py-0.5 font-mono text-xs text-foreground" }, m))
+        (t[u.id] ? t[u.id].length > 0 ? t[u.id] : ["Unassigned"] : u.bindings.map(Ia)).map((m, p) => r("kbd", { key: `${u.id}:${p}`, className: "rounded bg-surface px-2 py-0.5 font-mono text-xs text-foreground" }, m))
       )
     ]));
     return r("section", { key: l, className: "space-y-2", "aria-label": `${l} shortcuts` }, [
@@ -4544,7 +4551,7 @@ function ku({ reviewMode: e, bindings: t, onClose: n }) {
     ])
   ]));
 }
-function wu({
+function Iu({
   examples: e,
   exporting: t,
   removingExampleId: n,
@@ -4552,10 +4559,10 @@ function wu({
   onRemove: i,
   onClose: a
 }) {
-  const s = Rc(e), [l, d] = K([]), c = s.map((u) => u.tagName).join("|");
+  const s = Mc(e), [l, d] = U([]), c = s.map((u) => u.tagName).join("|");
   return he(() => {
     const u = new Set(s.map((m) => m.tagName));
-    d((m) => m.filter((f) => u.has(f)));
+    d((m) => m.filter((p) => u.has(p)));
   }, [c]), r("div", {
     className: "fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4",
     onMouseDown: (u) => {
@@ -4569,7 +4576,7 @@ function wu({
     "aria-modal": "true",
     "aria-labelledby": "segment-studio-examples-title",
     tabIndex: -1,
-    onKeyDownCapture: Jt,
+    onKeyDownCapture: Yt,
     className: "flex max-h-[82vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-border bg-card shadow-2xl",
     style: { maxHeight: "calc(100dvh - 2rem)" }
   }, [
@@ -4579,7 +4586,7 @@ function wu({
     ]),
     r("div", { key: "body", className: "min-h-0 flex-1 overflow-y-auto p-5" }, [
       r("div", { key: "items", className: "space-y-3" }, e.length ? s.map((u, m) => {
-        const f = l.includes(u.tagName), h = `incorrect-example-tag-${m}`;
+        const p = l.includes(u.tagName), h = `incorrect-example-tag-${m}`;
         return r("section", {
           key: u.tagName,
           className: "overflow-hidden rounded-md border border-border bg-card"
@@ -4587,16 +4594,16 @@ function wu({
           r("button", {
             key: "toggle",
             type: "button",
-            "aria-expanded": f,
+            "aria-expanded": p,
             "aria-controls": h,
-            onClick: () => d((g) => f ? g.filter((y) => y !== u.tagName) : [...g, u.tagName]),
+            onClick: () => d((g) => p ? g.filter((y) => y !== u.tagName) : [...g, u.tagName]),
             className: "flex w-full items-center gap-2 px-3 py-2 text-left",
-            style: { background: Xr(!1) }
+            style: { background: Zr(!1) }
           }, [
             r(
               "span",
               { key: "indicator", "aria-hidden": "true", className: "text-xs text-secondary" },
-              f ? "▾" : "▸"
+              p ? "▾" : "▸"
             ),
             r(
               "span",
@@ -4609,12 +4616,12 @@ function wu({
               `${u.examples.length} example${u.examples.length === 1 ? "" : "s"}`
             )
           ]),
-          f ? r("div", {
+          p ? r("div", {
             key: "examples",
             id: h,
             className: "divide-y divide-border border-t border-border"
           }, u.examples.map((g) => {
-            const y = `${Ge(g.startSec)}${g.endSec == null ? "" : ` – ${Ge(g.endSec)}`}`, x = n === g.id;
+            const y = `${Fe(g.startSec)}${g.endSec == null ? "" : ` – ${Fe(g.endSec)}`}`, x = n === g.id;
             return r("div", {
               key: g.id,
               className: "flex items-center justify-between gap-3 px-3 py-2 text-sm"
@@ -4661,20 +4668,20 @@ function wu({
     ])
   ]));
 }
-function Nu({ segments: e, onSelect: t, onClose: n }) {
-  const [o, i] = K(""), [a, s] = K(0), l = pe(null), d = qe(() => Od(e, o), [e, o]), c = Math.min(a, Math.max(0, d.length - 1)), u = Ld(d);
+function Cu({ segments: e, onSelect: t, onClose: n }) {
+  const [o, i] = U(""), [a, s] = U(0), l = ge(null), d = qe(() => Pd(e, o), [e, o]), c = Math.min(a, Math.max(0, d.length - 1)), u = jd(d);
   he(() => {
-    var f;
-    (f = l.current) == null || f.scrollIntoView({ block: "nearest" });
+    var p;
+    (p = l.current) == null || p.scrollIntoView({ block: "nearest" });
   }, [c, o]);
   const m = () => {
-    const f = d[c];
-    f && t(f.segment || f);
+    const p = d[c];
+    p && t(p.segment || p);
   };
   return r("div", {
     className: "fixed inset-0 z-[100] flex items-start justify-center bg-black/70 p-4 pt-[10vh]",
-    onMouseDown: (f) => {
-      f.target === f.currentTarget && n();
+    onMouseDown: (p) => {
+      p.target === p.currentTarget && n();
     }
   }, r("section", {
     role: "dialog",
@@ -4682,17 +4689,17 @@ function Nu({ segments: e, onSelect: t, onClose: n }) {
     "aria-labelledby": "segment-studio-quick-search-title",
     tabIndex: -1,
     className: "flex max-h-[75vh] w-full max-w-2xl flex-col overflow-hidden rounded-lg border border-border bg-card shadow-2xl",
-    onKeyDownCapture: (f) => {
+    onKeyDownCapture: (p) => {
       var h;
-      if (f.key === "Tab")
-        Jt(f);
-      else if (f.key === "Escape")
-        f.preventDefault(), f.stopPropagation(), n();
-      else if (f.key === "ArrowDown" || f.key === "ArrowUp") {
-        f.preventDefault(), f.stopPropagation();
-        const g = f.key === "ArrowDown" ? 1 : -1;
+      if (p.key === "Tab")
+        Yt(p);
+      else if (p.key === "Escape")
+        p.preventDefault(), p.stopPropagation(), n();
+      else if (p.key === "ArrowDown" || p.key === "ArrowUp") {
+        p.preventDefault(), p.stopPropagation();
+        const g = p.key === "ArrowDown" ? 1 : -1;
         s((y) => d.length ? (y + g + d.length) % d.length : 0);
-      } else f.key === "Enter" && !((h = f.nativeEvent) != null && h.isComposing) && (f.preventDefault(), f.stopPropagation(), m());
+      } else p.key === "Enter" && !((h = p.nativeEvent) != null && h.isComposing) && (p.preventDefault(), p.stopPropagation(), m());
     }
   }, [
     r("header", { key: "header", className: "border-b border-border p-4" }, [
@@ -4706,8 +4713,8 @@ function Nu({ segments: e, onSelect: t, onClose: n }) {
         type: "search",
         autoFocus: !0,
         value: o,
-        onChange: (f) => {
-          i(f.target.value), s(0);
+        onChange: (p) => {
+          i(p.target.value), s(0);
         },
         placeholder: "Search segment tags…",
         "aria-label": "Search segment tags",
@@ -4722,13 +4729,13 @@ function Nu({ segments: e, onSelect: t, onClose: n }) {
       role: "listbox",
       "aria-label": "Matching segments",
       className: "min-h-0 flex-1 overflow-y-auto p-2"
-    }, d.length ? d.flatMap((f, h) => {
+    }, d.length ? d.flatMap((p, h) => {
       var V;
-      const g = f.segment || f, y = g.endSec == null ? Ge(g.startSec) : `${Ge(g.startSec)} – ${Ge(g.endSec)}`, x = `${Ht(g.sourceKey)}${g.confidence == null ? "" : ` · ${Math.round(g.confidence * 100)}%`}`, N = h === c, p = h > 0 ? d[h - 1].groupKey : null, E = u && f.groupKey !== p ? r("div", {
-        key: `group:${f.groupKey}`,
+      const g = p.segment || p, y = g.endSec == null ? Fe(g.startSec) : `${Fe(g.startSec)} – ${Fe(g.endSec)}`, x = `${Ht(g.sourceKey)}${g.confidence == null ? "" : ` · ${Math.round(g.confidence * 100)}%`}`, N = h === c, f = h > 0 ? d[h - 1].groupKey : null, E = u && p.groupKey !== f ? r("div", {
+        key: `group:${p.groupKey}`,
         role: "presentation",
         className: "mb-1 mt-2 rounded-md border border-border bg-muted/30 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-secondary first:mt-0"
-      }, f.groupName) : null, Q = r("button", {
+      }, p.groupName) : null, Q = r("button", {
         key: g.id,
         id: `segment-quick-search-${g.id}`,
         ref: N ? l : null,
@@ -4739,17 +4746,17 @@ function Nu({ segments: e, onSelect: t, onClose: n }) {
         onClick: () => t(g),
         className: `mb-1 flex w-full min-w-0 items-center gap-1.5 rounded-md border px-2 py-1.5 text-left last:mb-0 ${N ? "border-accent bg-accent/15" : "border-border bg-surface hover:bg-muted/40"}`
       }, [
-        u ? r("span", { key: "group", className: "sr-only" }, `${f.groupName} group`) : null,
-        r(xn, { key: "review", state: g.reviewState, includeLabel: !1 }),
+        u ? r("span", { key: "group", className: "sr-only" }, `${p.groupName} group`) : null,
+        r(kn, { key: "review", state: g.reviewState, includeLabel: !1 }),
         r(
           "span",
           { key: "tag", className: "min-w-0 flex-1 truncate text-xs font-medium text-foreground" },
           g.tagName || "Tag segment"
         ),
-        (V = f.performers) != null && V.length ? r(eo, {
+        (V = p.performers) != null && V.length ? r(to, {
           key: "performers",
-          performers: f.performers,
-          performerAssignments: f.performerAssignments
+          performers: p.performers,
+          performerAssignments: p.performerAssignments
         }) : null,
         r(
           "span",
@@ -4766,10 +4773,10 @@ function Nu({ segments: e, onSelect: t, onClose: n }) {
     }) : r("p", { className: "p-6 text-center text-sm text-secondary" }, "No visible segments match that search."))
   ]));
 }
-function Iu(e) {
+function $u(e) {
   const t = /* @__PURE__ */ new Map();
   for (const n of e || []) {
-    if (!Qr(n)) continue;
+    if (!Xr(n)) continue;
     const o = String(n.tagId ?? `name:${n.tagName || ""}`);
     t.has(o) || t.set(o, {
       key: o,
@@ -4782,7 +4789,7 @@ function Iu(e) {
     drafts: n.drafts.sort((o, i) => o.startSec - i.startSec || String(o.id).localeCompare(String(i.id)))
   })).sort((n, o) => n.tagName.localeCompare(o.tagName) || n.key.localeCompare(o.key));
 }
-function Cu({
+function Tu({
   drafts: e,
   processing: t,
   error: n,
@@ -4790,9 +4797,9 @@ function Cu({
   onConfirm: i,
   onClose: a
 }) {
-  const s = qe(() => Iu(e), [e]), [l, d] = K([]), c = s.reduce((h, g) => h + g.drafts.length, 0), u = pe(null);
-  Ko({ confirmRef: u, cancelRef: o, confirmReady: !t && c > 0 });
-  const m = (h) => d((g) => g.includes(h) ? g.filter((y) => y !== h) : [...g, h]), f = (h) => `segment-studio-publish-approved-${h.key.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+  const s = qe(() => $u(e), [e]), [l, d] = U([]), c = s.reduce((h, g) => h + g.drafts.length, 0), u = ge(null);
+  _o({ confirmRef: u, cancelRef: o, confirmReady: !t && c > 0 });
+  const m = (h) => d((g) => g.includes(h) ? g.filter((y) => y !== h) : [...g, h]), p = (h) => `segment-studio-publish-approved-${h.key.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
   return r("div", {
     className: "fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4",
     onMouseDown: (h) => {
@@ -4807,7 +4814,7 @@ function Cu({
     "aria-modal": "true",
     "aria-labelledby": "segment-studio-publish-approved-title",
     tabIndex: -1,
-    onKeyDownCapture: Jt,
+    onKeyDownCapture: Yt,
     className: "flex max-h-[82vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-border bg-card shadow-2xl",
     style: { maxHeight: "calc(100dvh - 2rem)" }
   }, [
@@ -4839,10 +4846,10 @@ function Cu({
             type: "button",
             disabled: t,
             "aria-expanded": g,
-            "aria-controls": f(h),
+            "aria-controls": p(h),
             onClick: () => m(h.key),
             className: "flex w-full items-center gap-2 px-3 py-2 text-left disabled:opacity-50",
-            style: { background: Xr(!1) }
+            style: { background: Zr(!1) }
           }, [
             r("span", { key: "indicator", "aria-hidden": "true", className: "shrink-0 text-xs text-secondary" }, g ? "▾" : "▸"),
             r("span", { key: "tag", className: "min-w-0 flex-1 truncate text-sm font-semibold text-foreground" }, h.tagName),
@@ -4854,12 +4861,12 @@ function Cu({
           ]),
           g ? r("div", {
             key: "drafts",
-            id: f(h),
+            id: p(h),
             className: "divide-y divide-border border-t border-border"
           }, h.drafts.map((y) => {
-            const x = y.endSec == null ? Ge(y.startSec) : `${Ge(y.startSec)} – ${Ge(y.endSec)}`, N = `${Ht(y.sourceKey)}${y.confidence == null ? "" : ` · ${Math.round(y.confidence * 100)}%`}`;
+            const x = y.endSec == null ? Fe(y.startSec) : `${Fe(y.startSec)} – ${Fe(y.endSec)}`, N = `${Ht(y.sourceKey)}${y.confidence == null ? "" : ` · ${Math.round(y.confidence * 100)}%`}`;
             return r("div", { key: y.id, className: "flex min-w-0 items-center gap-1.5 bg-card px-2 py-1.5" }, [
-              r(xn, { key: "review", state: y.reviewState, includeLabel: !1 }),
+              r(kn, { key: "review", state: y.reviewState, includeLabel: !1 }),
               r("span", { key: "time", className: "min-w-0 flex-1 whitespace-nowrap font-mono text-xs text-foreground" }, x),
               r("span", {
                 key: "provenance",
@@ -4896,11 +4903,11 @@ function Cu({
     ])
   ]));
 }
-function $u({ candidates: e, processing: t, error: n, onConfirm: o, onClose: i }) {
-  const a = Dd(e), [s, l] = K(() => /* @__PURE__ */ new Set()), [d, c] = K(() => new Set(a.map((y) => y.key))), u = a.flatMap((y) => d.has(y.key) ? y.candidates : []), m = (y) => l((x) => {
+function Ru({ candidates: e, processing: t, error: n, onConfirm: o, onClose: i }) {
+  const a = Od(e), [s, l] = U(() => /* @__PURE__ */ new Set()), [d, c] = U(() => new Set(a.map((y) => y.key))), u = a.flatMap((y) => d.has(y.key) ? y.candidates : []), m = (y) => l((x) => {
     const N = new Set(x);
     return N.has(y) ? N.delete(y) : N.add(y), N;
-  }), f = (y) => c((x) => {
+  }), p = (y) => c((x) => {
     const N = new Set(x);
     return N.has(y) ? N.delete(y) : N.add(y), N;
   }), h = (y) => y.assignment.map(({ slot: x, performer: N }) => `${x.label || `Slot ${x.sortOrder + 1}`}: ${N.name}`).join(", "), g = (y) => `segment-studio-auto-assign-${y.key.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
@@ -4920,7 +4927,7 @@ function $u({ candidates: e, processing: t, error: n, onConfirm: o, onClose: i }
     "aria-modal": "true",
     "aria-labelledby": "segment-studio-auto-assign-title",
     tabIndex: -1,
-    onKeyDownCapture: Jt,
+    onKeyDownCapture: Yt,
     className: "flex max-h-[80vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-border bg-card shadow-2xl"
   }, [
     r("header", { key: "header", className: "border-b border-border px-5 py-4" }, [
@@ -4938,14 +4945,14 @@ function $u({ candidates: e, processing: t, error: n, onConfirm: o, onClose: i }
         r("header", {
           key: "header",
           className: "flex min-w-0 flex-wrap items-center gap-2 border-b border-border px-3 py-2",
-          style: { background: Xr(!1) }
+          style: { background: Zr(!1) }
         }, [
           r("input", {
             key: "selected",
             type: "checkbox",
             checked: d.has(y.key),
             disabled: t,
-            onChange: () => f(y.key),
+            onChange: () => p(y.key),
             "aria-label": `Include ${y.tagName} assignment: ${h(y)}`,
             className: "h-4 w-4 shrink-0 accent-violet-500"
           }),
@@ -4968,19 +4975,19 @@ function $u({ candidates: e, processing: t, error: n, onConfirm: o, onClose: i }
             "span",
             { key: "performers", className: "flex min-w-0 flex-wrap items-center gap-2" },
             y.assignment.map(({ slot: x, performer: N }) => {
-              const p = x.label || `Slot ${x.sortOrder + 1}`;
+              const f = x.label || `Slot ${x.sortOrder + 1}`;
               return r("span", {
                 key: x.slotDefinitionId,
                 className: "flex items-center gap-1",
-                "aria-label": `${p}: ${N.name}`
+                "aria-label": `${f}: ${N.name}`
               }, [
                 r("span", {
                   key: "assignment",
                   "aria-hidden": "true",
                   className: "max-w-28 truncate text-[10px] font-medium text-secondary",
-                  title: `${p}: ${N.name}`
-                }, `${p}: ${N.name}`),
-                r(fr, {
+                  title: `${f}: ${N.name}`
+                }, `${f}: ${N.name}`),
+                r(yr, {
                   key: "avatar",
                   performer: { id: N.performerId, name: N.name },
                   compact: !0
@@ -4988,7 +4995,7 @@ function $u({ candidates: e, processing: t, error: n, onConfirm: o, onClose: i }
               ]);
             })
           ),
-          r(ln, { key: "states", counts: y.counts }),
+          r(dn, { key: "states", counts: y.counts }),
           r("button", {
             key: "assign-group",
             type: "button",
@@ -5002,12 +5009,12 @@ function $u({ candidates: e, processing: t, error: n, onConfirm: o, onClose: i }
           "div",
           { key: "segments", id: g(y), className: "divide-y divide-border/70" },
           y.candidates.map((x) => {
-            const N = x.endSec == null ? Ge(x.startSec) : `${Ge(x.startSec)} – ${Ge(x.endSec)}`, p = `${Ht(x.sourceKey)}${x.confidence == null ? "" : ` · ${Math.round(x.confidence * 100)}%`}`;
+            const N = x.endSec == null ? Fe(x.startSec) : `${Fe(x.startSec)} – ${Fe(x.endSec)}`, f = `${Ht(x.sourceKey)}${x.confidence == null ? "" : ` · ${Math.round(x.confidence * 100)}%`}`;
             return r("div", {
               key: x.id,
               className: "flex min-w-0 items-center gap-1.5 bg-card px-2 py-1.5"
             }, [
-              r(xn, { key: "review", state: x.reviewState, includeLabel: !1 }),
+              r(kn, { key: "review", state: x.reviewState, includeLabel: !1 }),
               r(
                 "span",
                 { key: "tag", className: "min-w-0 flex-1 truncate text-xs font-medium text-foreground" },
@@ -5021,8 +5028,8 @@ function $u({ candidates: e, processing: t, error: n, onConfirm: o, onClose: i }
               r("span", {
                 key: "provenance",
                 className: "max-w-28 shrink truncate text-right text-[10px] text-secondary",
-                title: p
-              }, p)
+                title: f
+              }, f)
             ]);
           })
         ) : null
@@ -5046,7 +5053,7 @@ function $u({ candidates: e, processing: t, error: n, onConfirm: o, onClose: i }
     ])
   ]));
 }
-function Tu({ preview: e, onConfirm: t, onClose: n }) {
+function Eu({ preview: e, onConfirm: t, onClose: n }) {
   const o = Number(e.selectedSegmentCount) || 0, i = Number(e.dependentSegmentCount) || 0, a = Number(e.deletedSegmentCount) || o + i, s = Number(e.retainedSharedSegmentCount) || 0, l = Number(e.deferredRejectedSegmentCount) || 0;
   return r("div", {
     className: "fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4",
@@ -5059,7 +5066,7 @@ function Tu({ preview: e, onConfirm: t, onClose: n }) {
     "aria-modal": "true",
     "aria-labelledby": "segment-studio-delete-rejected-title",
     tabIndex: -1,
-    onKeyDownCapture: Jt,
+    onKeyDownCapture: Yt,
     className: "w-full max-w-lg overflow-hidden rounded-lg border border-border bg-card shadow-2xl"
   }, [
     r("header", { key: "header", className: "border-b border-border px-5 py-4" }, [
@@ -5081,7 +5088,7 @@ function Tu({ preview: e, onConfirm: t, onClose: n }) {
     ])
   ]));
 }
-function Ru({
+function Mu({
   merge: e,
   processing: t,
   undoable: n = !1,
@@ -5089,9 +5096,9 @@ function Ru({
   onConfirm: i,
   onClose: a
 }) {
-  const [s, l] = K(!1), d = pe(null);
-  if (Ko({ confirmRef: d, cancelRef: o, confirmReady: !t }), !e) return null;
-  const c = e.endSec == null ? "open end" : Ge(e.endSec);
+  const [s, l] = U(!1), d = ge(null);
+  if (_o({ confirmRef: d, cancelRef: o, confirmReady: !t }), !e) return null;
+  const c = e.endSec == null ? "open end" : Fe(e.endSec);
   return r("div", {
     className: "fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4",
     onMouseDown: (u) => {
@@ -5106,7 +5113,7 @@ function Ru({
     "aria-modal": "true",
     "aria-labelledby": "segment-studio-merge-title",
     tabIndex: -1,
-    onKeyDownCapture: Jt,
+    onKeyDownCapture: Yt,
     className: "w-full max-w-lg rounded-lg border border-border bg-card shadow-2xl"
   }, [
     r("header", { key: "header", className: "border-b border-border px-5 py-4" }, [
@@ -5118,7 +5125,7 @@ function Ru({
       r(
         "p",
         { key: "range", className: "mt-1 font-mono text-xs text-secondary" },
-        `${Ge(e.startSec)} – ${c}`
+        `${Fe(e.startSec)} – ${c}`
       )
     ]),
     r("div", { key: "body", className: "space-y-3 px-5 py-4 text-sm text-secondary" }, [
@@ -5163,7 +5170,7 @@ function Ru({
     ])
   ]));
 }
-function Eu(e) {
+function Au(e) {
   const t = /* @__PURE__ */ new Map();
   for (const n of e || []) {
     const o = String(n.rootItemId || `${n.rootTagName}:${n.rootStartSec}`);
@@ -5176,11 +5183,11 @@ function Eu(e) {
   }
   return [...t.values()];
 }
-function Mu({ preview: e, loading: t, processing: n, error: o, cancelButtonRef: i, onConfirm: a, onClose: s }) {
-  var m, f;
-  const l = e ? e.createCount + e.linkCount : 0, d = pe(null);
-  Ko({ confirmRef: d, cancelRef: i, confirmReady: !t && !n && l > 0 && !o });
-  const c = ((m = e == null ? void 0 : e.outputs) == null ? void 0 : m.slice(0, 200)) || [], u = Eu(c);
+function Du({ preview: e, loading: t, processing: n, error: o, cancelButtonRef: i, onConfirm: a, onClose: s }) {
+  var m, p;
+  const l = e ? e.createCount + e.linkCount : 0, d = ge(null);
+  _o({ confirmRef: d, cancelRef: i, confirmReady: !t && !n && l > 0 && !o });
+  const c = ((m = e == null ? void 0 : e.outputs) == null ? void 0 : m.slice(0, 200)) || [], u = Au(c);
   return r("div", {
     className: "fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4",
     onMouseDown: (h) => {
@@ -5195,7 +5202,7 @@ function Mu({ preview: e, loading: t, processing: n, error: o, cancelButtonRef: 
     "aria-modal": "true",
     "aria-labelledby": "segment-studio-materialize-derived-title",
     tabIndex: -1,
-    onKeyDownCapture: Jt,
+    onKeyDownCapture: Yt,
     className: "flex max-h-[82vh] w-full max-w-3xl flex-col overflow-hidden rounded-lg border border-border bg-card shadow-2xl",
     style: { maxHeight: "calc(100dvh - 2rem)" }
   }, [
@@ -5235,7 +5242,7 @@ function Mu({ preview: e, loading: t, processing: n, error: o, cancelButtonRef: 
               r(
                 "span",
                 { key: "tag", className: "min-w-0 flex-1 truncate text-sm font-semibold text-foreground" },
-                `${h.rootTagName} @ ${Ge(h.rootStartSec)}`
+                `${h.rootTagName} @ ${Fe(h.rootStartSec)}`
               ),
               r(
                 "span",
@@ -5266,7 +5273,7 @@ function Mu({ preview: e, loading: t, processing: n, error: o, cancelButtonRef: 
               ]))
             )
           ])),
-          (((f = e.outputs) == null ? void 0 : f.length) || 0) > c.length ? r(
+          (((p = e.outputs) == null ? void 0 : p.length) || 0) > c.length ? r(
             "p",
             { key: "more", className: "text-xs text-secondary" },
             `${e.outputs.length - c.length} additional output${e.outputs.length - c.length === 1 ? "" : "s"} omitted from this preview list.`
@@ -5292,7 +5299,7 @@ function Mu({ preview: e, loading: t, processing: n, error: o, cancelButtonRef: 
     ])
   ]));
 }
-function Au({
+function Ou({
   compatibilityMode: e,
   selectedSegment: t,
   selectedSegments: n = [],
@@ -5305,13 +5312,13 @@ function Au({
   saveTiming: c,
   slotStatus: u,
   performerSlotsAvailable: m,
-  selectedPerformerSlots: f,
+  selectedPerformerSlots: p,
   performerSlots: h,
   detail: g,
   video: y,
   slotButtonRef: x,
   tagSearchRef: N,
-  onDetailChange: p,
+  onDetailChange: f,
   setSaveMessage: E,
   acquireSaveLock: Q,
   onSlotsChanged: V,
@@ -5322,21 +5329,21 @@ function Au({
   provenance: k,
   lineage: D,
   onNavigateLineageItem: B,
-  tagEditing: U,
+  tagEditing: K,
   onCancelTagEditing: T,
   detailPanelRef: q,
   onReduceSelection: Y
 }) {
-  var fe, ke, Se;
-  const j = pe(null), Z = pe(null), ie = () => {
+  var pe, we, Se;
+  const j = ge(null), Z = ge(null), ie = () => {
     var H;
     (H = Z.current) == null || H.call(Z), Z.current = null;
-  }, ae = pe(null), ve = pe(null), de = pe(null), De = pe(null), [be, _] = K(!1);
+  }, ae = ge(null), ve = ge(null), de = ge(null), De = ge(null), [be, _] = U(!1);
   he(() => {
     j.current && (j.current.scrollTop = 0), _(!1);
   }, [t == null ? void 0 : t.id]), he(() => {
-    var H, we;
-    be && ((we = (H = ae.current) == null ? void 0 : H.querySelector("input, select, button")) == null || we.focus({ preventScroll: !0 }));
+    var H, Ne;
+    be && ((Ne = (H = ae.current) == null ? void 0 : H.querySelector("input, select, button")) == null || Ne.focus({ preventScroll: !0 }));
   }, [be]);
   function ue() {
     _(!1), requestAnimationFrame(() => {
@@ -5345,7 +5352,7 @@ function Au({
     });
   }
   if (n.length > 1) {
-    const H = !n.some((w) => w.isDerived), we = e && m ? dc(h, n) : null, le = (we == null ? void 0 : we.map((w, F) => {
+    const H = !n.some((w) => w.isDerived), Ne = e && m ? uc(h, n) : null, le = (Ne == null ? void 0 : Ne.map((w, F) => {
       var I;
       const A = n[F];
       return {
@@ -5355,8 +5362,8 @@ function Au({
         slots: w
       };
     })) || [];
-    return r(Ao.Fragment, null, [
-      r(au, {
+    return r(Do.Fragment, null, [
+      r(lu, {
         key: "details",
         selectedGroups: o,
         selectedSegments: n,
@@ -5370,7 +5377,7 @@ function Au({
         slotButtonRef: x,
         saveMessage: i
       }),
-      U && H ? r("div", {
+      K && H ? r("div", {
         key: "multi-tag-dialog-overlay",
         className: "fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4",
         onMouseDown: (w) => {
@@ -5396,7 +5403,7 @@ function Au({
             "Choose one tag to apply across the complete selection."
           )
         ]),
-        r(mr, {
+        r(gr, {
           key: "tag",
           entityType: "tag",
           value: null,
@@ -5445,7 +5452,7 @@ function Au({
           ]),
           r("button", { key: "close", type: "button", onClick: ue, className: "rounded-md border border-border px-2 py-1 text-sm text-secondary hover:bg-muted/40", "aria-label": "Close performer slots" }, "×")
         ]),
-        r("div", { key: "body", className: "min-h-0 overflow-y-auto p-4" }, r(nu, {
+        r("div", { key: "body", className: "min-h-0 overflow-y-auto p-4" }, r(ou, {
           videoId: y.id,
           targets: le,
           performerCandidates: g.performerCandidates || [],
@@ -5476,9 +5483,9 @@ function Au({
   }, [
     r("div", { key: "selected-header", className: "min-w-0 space-y-1.5" }, [
       r("div", { key: "title-row", className: "flex min-w-0 items-center gap-1.5" }, [
-        e && t ? r(xn, { key: "state", state: t.reviewState, includeLabel: !1 }) : null,
-        t != null && t.isDerived ? r(no, { key: "derived" }) : null,
-        t && U ? r("div", {
+        e && t ? r(kn, { key: "state", state: t.reviewState, includeLabel: !1 }) : null,
+        t != null && t.isDerived ? r(ro, { key: "derived" }) : null,
+        t && K ? r("div", {
           key: "tag-editor",
           ref: N,
           className: "min-w-0 flex-1",
@@ -5486,16 +5493,16 @@ function Au({
             H.key === "Escape" && (H.preventDefault(), H.stopPropagation(), T());
           },
           onKeyDown: (H) => {
-            ac(H, t.tagName) && (H.preventDefault(), H.stopPropagation(), d(t.tagId));
+            lc(H, t.tagName) && (H.preventDefault(), H.stopPropagation(), d(t.tagId));
           }
-        }, r(mr, {
+        }, r(gr, {
           entityType: "tag",
           value: t.tagId,
           selectedDisplay: "input",
           selectedLabel: t.tagName,
-          onChange: (H, we) => H == null ? T() : d(H, we == null ? void 0 : we.label),
+          onChange: (H, Ne) => H == null ? T() : d(H, Ne == null ? void 0 : Ne.label),
           // Until lineage loads, the projection's derived flag says whether a rule sets the tag.
-          disabled: sd(s ? a ?? -1 : null, t.id, l) || (D.data ? D.data.tagReadOnly === !0 : t.isDerived === !0),
+          disabled: ld(s ? a ?? -1 : null, t.id, l) || (D.data ? D.data.tagReadOnly === !0 : t.isDerived === !0),
           placeholder: "Find a tag…",
           inputClassName: "w-full rounded-md border border-border bg-surface px-2 py-1 text-sm text-foreground",
           creatable: !1,
@@ -5503,30 +5510,30 @@ function Au({
         })) : t ? r("div", { key: "selected", className: "min-w-0 flex-1 truncate text-sm font-semibold text-foreground" }, t.tagName || "Tag segment") : r("div", { key: "none", className: "text-sm text-secondary" }, "No segment selected")
       ]),
       t ? r("div", { key: "timing-row", className: "flex items-center gap-2 font-mono text-xs text-secondary" }, [
-        r("span", { key: "start" }, Ge(t.startSec)),
+        r("span", { key: "start" }, Fe(t.startSec)),
         t.endSec == null ? null : r("span", { key: "time-separator" }, "–"),
-        t.endSec == null ? null : r("span", { key: "end" }, Ge(t.endSec))
+        t.endSec == null ? null : r("span", { key: "end" }, Fe(t.endSec))
       ]) : null,
-      e && t && (u === "empty" || u === "partial") ? r("div", { key: "slots-row" }, r(eu, { status: u })) : null,
-      t && m && f.length > 0 ? r("div", {
+      e && t && (u === "empty" || u === "partial") ? r("div", { key: "slots-row" }, r(nu, { status: u })) : null,
+      t && m && p.length > 0 ? r("div", {
         key: "slot-assignments",
         role: "group",
         "aria-label": "Performer slots",
         className: "rounded-md border border-border bg-surface p-2"
-      }, r(Za, {
-        assignments: f.map((H) => {
-          const we = gc(H);
+      }, r(es, {
+        assignments: p.map((H) => {
+          const Ne = pc(H);
           return {
             key: String(H.slotDefinitionId),
-            label: we.label,
-            performer: we.filled ? { id: Number(H.performerId), name: we.performer } : null,
-            title: we.title
+            label: Ne.label,
+            performer: Ne.filled ? { id: Number(H.performerId), name: Ne.performer } : null,
+            title: Ne.title
           };
         })
       })) : null,
       i ? r("span", { key: "save", role: "status", "aria-live": "polite", className: "block text-xs text-secondary" }, i) : null
     ]),
-    t ? r(iu, {
+    t ? r(su, {
       key: `provenance:${t.id}`,
       segment: t,
       provenance: k
@@ -5540,7 +5547,7 @@ function Au({
             { key: "summary" },
             `${D.data.derived ? "Derived segment" : "Root segment"} · ${D.data.componentSize} segment${D.data.componentSize === 1 ? "" : "s"} · ${D.data.integrityState}`
           ),
-          (fe = D.data.parents) != null && fe.length ? r("div", { key: "parents" }, [
+          (pe = D.data.parents) != null && pe.length ? r("div", { key: "parents" }, [
             r("span", { key: "label" }, "Parents: "),
             ...D.data.parents.map((H) => r("button", {
               key: H.nodeId,
@@ -5549,7 +5556,7 @@ function Au({
               className: "mr-1 underline decoration-dotted hover:text-foreground"
             }, `${H.ruleKey} ${H.ruleVersion}`))
           ]) : null,
-          (ke = D.data.children) != null && ke.length ? r("p", { key: "children" }, `Children: ${D.data.children.length}`) : null
+          (we = D.data.children) != null && we.length ? r("p", { key: "children" }, `Children: ${D.data.children.length}`) : null
         ]) : r("p", { key: "empty", className: "mt-1 text-xs text-secondary" }, "No lineage recorded.")
       ]),
       r("div", { key: "actions", className: "flex flex-wrap items-center gap-2" }, [
@@ -5558,11 +5565,11 @@ function Au({
           key: "slots",
           ref: x,
           type: "button",
-          disabled: a != null || !m || f.length === 0,
+          disabled: a != null || !m || p.length === 0,
           onClick: () => _(!0),
           className: "rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground hover:bg-muted/40 disabled:opacity-50",
-          title: m ? f.length === 0 ? "No performer slots are defined for this segment tag." : "Assign performers; candidates matching each slot's gender hints are ranked first." : "Performer slot details are unavailable for your current access."
-        }, f.length === 0 ? "No performer slots" : "Edit performer slots") : null,
+          title: m ? p.length === 0 ? "No performer slots are defined for this segment tag." : "Assign performers; candidates matching each slot's gender hints are ranked first." : "Performer slot details are unavailable for your current access."
+        }, p.length === 0 ? "No performer slots" : "Edit performer slots") : null,
         r("button", {
           key: "split",
           type: "button",
@@ -5586,7 +5593,7 @@ function Au({
         }, "Duplicate at playhead")
       ])
     ]) : null,
-    be && e && t && m && f.length > 0 ? r("div", {
+    be && e && t && m && p.length > 0 ? r("div", {
       key: "performer-slot-dialog-overlay",
       className: "fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4",
       onMouseDown: (H) => {
@@ -5621,28 +5628,28 @@ function Au({
         ]),
         r("button", { key: "close", type: "button", onClick: ue, className: "rounded-md border border-border px-2 py-1 text-sm text-secondary hover:bg-muted/40", "aria-label": "Close performer slots" }, "×")
       ]),
-      r("div", { key: "body", className: "min-h-0 overflow-y-auto p-4" }, r(tu, {
+      r("div", { key: "body", className: "min-h-0 overflow-y-auto p-4" }, r(ru, {
         key: `${t.id}:${g.performerSlotsRevision || g.slotRevision || ""}`,
         videoId: y.id,
         segmentId: t.nativeSegmentId,
         itemId: t.published ? null : t.itemId,
-        slots: f,
+        slots: p,
         revision: (Se = g.performerSlotRevisions) == null ? void 0 : Se[t.id],
         performerCandidates: g.performerCandidates || [],
         confirmRef: ve,
         shortcutRef: de,
         onOptimisticSave: (H) => {
-          const we = Q("slots", t.id);
-          if (!we)
+          const Ne = Q("slots", t.id);
+          if (!Ne)
             return E("Wait for the current save to finish before saving performer slots."), !1;
-          Z.current = we, p((le) => Gn(
+          Z.current = Ne, f((le) => Bn(
             le,
             t.id,
             H
           ), y.id), E("Saving performer slots…"), ue();
         },
-        onSaved: async (H, { beforeState: we, afterState: le }) => {
-          p((w) => Gn(
+        onSaved: async (H, { beforeState: Ne, afterState: le }) => {
+          f((w) => Bn(
             w,
             t.id,
             H.slots || [],
@@ -5652,25 +5659,25 @@ function Au({
             await P(
               "performer-slots.assign",
               "Assigned performers",
-              we,
+              Ne,
               le
             ), await V(H) || L([t]);
           } finally {
             ie();
           }
         },
-        onRollback: async (H, we) => {
-          L([t]), p((le) => {
+        onRollback: async (H, Ne) => {
+          L([t]), f((le) => {
             var w;
-            return Gn(
+            return Bn(
               le,
               t.id,
               H,
               (w = g.performerSlotRevisions) == null ? void 0 : w[t.id]
             );
-          }, y.id), E(we.message || "Unable to save performer slots.");
+          }, y.id), E(Ne.message || "Unable to save performer slots.");
           try {
-            we.status === 409 && await V();
+            Ne.status === 409 && await V();
           } finally {
             ie();
           }
@@ -5680,26 +5687,26 @@ function Au({
     ])) : null
   ]);
 }
-function Du({ segments: e, shotBoundaries: t = [], segmentGroups: n, performerSlots: o = [], collapsedGroupKeys: i = [], selectedGroupKey: a, selectedSegmentId: s, selectedSegmentIds: l = [], duration: d, currentTime: c, zoom: u, onZoomChange: m, onSelectGroup: f, onToggleGroup: h, onSelect: g, onSelectSegments: y, onSelectAll: x, onConfigureTag: N, onSeekTime: p, centerRef: E, showReviewState: Q = !0, swimlaneTitleWidth: V, onSwimlaneTitleWidthChange: P }) {
-  const L = pe(null), $ = pe(null), [S, k] = K(0), [D, B] = K({ scrollTop: 0, height: 320 }), [U, T] = K(null), q = qe(
-    () => vn(e, n, o),
+function Pu({ segments: e, shotBoundaries: t = [], segmentGroups: n, performerSlots: o = [], collapsedGroupKeys: i = [], selectedGroupKey: a, selectedSegmentId: s, selectedSegmentIds: l = [], duration: d, currentTime: c, zoom: u, onZoomChange: m, onSelectGroup: p, onToggleGroup: h, onSelect: g, onSelectSegments: y, onSelectAll: x, onConfigureTag: N, onSeekTime: f, centerRef: E, showReviewState: Q = !0, swimlaneTitleWidth: V, onSwimlaneTitleWidthChange: P }) {
+  const L = ge(null), $ = ge(null), [S, k] = U(0), [D, B] = U({ scrollTop: 0, height: 320 }), [K, T] = U(null), q = qe(
+    () => Sn(e, n, o),
     [e, n, o]
   ), Y = qe(
-    () => Ja(o),
+    () => Ya(o),
     [o]
-  ), j = qe(() => Ho(q), [q]), Z = qe(
-    () => hc(j, i, Ya(j)),
+  ), j = qe(() => qo(q), [q]), Z = qe(
+    () => Sc(j, i, Qa(j)),
     [j, i]
   ), ie = qe(
-    () => Qa(Z.rows, Math.max(0, D.scrollTop - 24), D.height),
+    () => Xa(Z.rows, Math.max(0, D.scrollTop - 24), D.height),
     [Z, D]
-  ), ae = Math.max(0, Number(d) || 0), ve = Tl(S), de = Gr(V, ve), De = de / 16, be = Cl(c, ae, De), _ = xl(ae), ue = kl(ae, Math.max(1, S - De * 16), u), fe = _.filter((I, b) => b === 0 || b % ue === 0), ke = qe(() => q.map((I) => `${I.key}:${I.trackCount}:${I.markers.map(({ segment: b, track: G }) => `${b.id}:${b.startSec}:${b.endSec ?? ""}:${G}`).join(",")}`).join("|"), [q]);
+  ), ae = Math.max(0, Number(d) || 0), ve = Rl(S), de = Br(V, ve), De = de / 16, be = $l(c, ae, De), _ = kl(ae), ue = wl(ae, Math.max(1, S - De * 16), u), pe = _.filter((I, b) => b === 0 || b % ue === 0), we = qe(() => q.map((I) => `${I.key}:${I.trackCount}:${I.markers.map(({ segment: b, track: G }) => `${b.id}:${b.startSec}:${b.endSec ?? ""}:${G}`).join(",")}`).join("|"), [q]);
   function Se() {
     const I = $.current;
     if (!I) return;
     const b = I.querySelector("[data-timeline-track]"), G = I.firstElementChild, O = b == null ? void 0 : b.getBoundingClientRect(), X = G == null ? void 0 : G.getBoundingClientRect(), C = O && X ? Math.max(0, O.left - X.left) : De * 16, ce = (X == null ? void 0 : X.width) ?? I.scrollWidth;
     I.scrollTo({
-      left: Il(c, ae, ce, I.clientWidth, C, ya),
+      left: Cl(c, ae, ce, I.clientWidth, C, ba),
       behavior: "smooth"
     });
   }
@@ -5709,7 +5716,7 @@ function Du({ segments: e, shotBoundaries: t = [], segmentGroups: n, performerSl
     Se();
   }, [u]);
   function H() {
-    const I = $.current, b = Z.rows.find((ce) => ce.kind === "lane" && ce.lane.markers.some(({ segment: Ne }) => Ne.id === s));
+    const I = $.current, b = Z.rows.find((ce) => ce.kind === "lane" && ce.lane.markers.some(({ segment: Ie }) => Ie.id === s));
     if (!I || !b) return;
     const G = 24, O = b.top + G, X = O + b.height;
     let C = I.scrollTop;
@@ -5717,7 +5724,7 @@ function Du({ segments: e, shotBoundaries: t = [], segmentGroups: n, performerSl
   }
   he(() => {
     H();
-  }, [s, ke, Z]), he(() => {
+  }, [s, we, Z]), he(() => {
     const I = $.current, b = Z.rows.find((ce) => ce.kind === "group" && ce.group.key === a);
     if (!I || !b) return;
     const G = 24, O = b.top + G, X = O + b.height;
@@ -5730,11 +5737,11 @@ function Du({ segments: e, shotBoundaries: t = [], segmentGroups: n, performerSl
       k(I.clientWidth), B({ scrollTop: I.scrollTop, height: I.clientHeight }), H();
     }, G = new ResizeObserver(b);
     return G.observe(I), b(), () => G.disconnect();
-  }, [s, ke, Z]);
-  function we(I) {
+  }, [s, we, Z]);
+  function Ne(I) {
     if (!(ae > 0)) return;
     const b = I.currentTarget.getBoundingClientRect(), G = Math.min(1, Math.max(0, (I.clientX - b.left) / b.width));
-    p(G * ae);
+    f(G * ae);
   }
   function le(I) {
     const b = {
@@ -5746,17 +5753,17 @@ function Du({ segments: e, shotBoundaries: t = [], segmentGroups: n, performerSl
       PageUp: 10
     };
     let G = null;
-    Object.hasOwn(b, I.key) && (G = c + b[I.key]), I.key === "Home" && (G = 0), I.key === "End" && (G = ae), G != null && (I.preventDefault(), I.stopPropagation(), p(Math.min(ae, Math.max(0, G))));
+    Object.hasOwn(b, I.key) && (G = c + b[I.key]), I.key === "Home" && (G = 0), I.key === "End" && (G = ae), G != null && (I.preventDefault(), I.stopPropagation(), f(Math.min(ae, Math.max(0, G))));
   }
   function w(I) {
     var G;
     const b = (G = L.current) == null ? void 0 : G.getBoundingClientRect();
-    b && P(Gr(I.clientX - b.left, ve));
+    b && P(Br(I.clientX - b.left, ve));
   }
   function F(I) {
     const b = I.shiftKey ? 40 : 16;
     let G = null;
-    I.key === "ArrowLeft" && (G = de - b), I.key === "ArrowRight" && (G = de + b), I.key === "Home" && (G = 160), I.key === "End" && (G = ve), G != null && (I.preventDefault(), I.stopPropagation(), P(Gr(G, ve)));
+    I.key === "ArrowLeft" && (G = de - b), I.key === "ArrowRight" && (G = de + b), I.key === "Home" && (G = 160), I.key === "End" && (G = ve), G != null && (I.preventDefault(), I.stopPropagation(), P(Br(G, ve)));
   }
   const A = "rounded-md border border-border bg-card px-2 py-1 text-xs font-medium text-foreground hover:bg-muted/40 disabled:opacity-50";
   return r("section", {
@@ -5778,9 +5785,9 @@ function Du({ segments: e, shotBoundaries: t = [], segmentGroups: n, performerSl
         "aria-label": "Swimlanes; Command or Control click, Enter, or Space selects every segment",
         className: "mr-auto text-xs font-semibold text-foreground hover:underline focus:outline-none focus:underline"
       }, "Swimlanes"),
-      r("button", { key: "out", type: "button", className: A, disabled: u <= 1, onClick: () => m(Hr(u - 0.5)), "aria-label": "Zoom out", title: "Zoom out (-)" }, "−"),
+      r("button", { key: "out", type: "button", className: A, disabled: u <= 1, onClick: () => m(qr(u - 0.5)), "aria-label": "Zoom out", title: "Zoom out (-)" }, "−"),
       r("button", { key: "fit", type: "button", className: A, disabled: u === 1, onClick: () => m(1), "aria-label": "Fit timeline", title: "Fit timeline (0)" }, `${Math.round(u * 100)}%`),
-      r("button", { key: "in", type: "button", className: A, disabled: u >= 8, onClick: () => m(Hr(u + 0.5)), "aria-label": "Zoom in", title: "Zoom in (+)" }, "+"),
+      r("button", { key: "in", type: "button", className: A, disabled: u >= 8, onClick: () => m(qr(u + 0.5)), "aria-label": "Zoom in", title: "Zoom in (+)" }, "+"),
       r("button", { key: "center", type: "button", className: A, onClick: Se, "aria-label": "Center playhead", title: "Center playhead (H)" }, "◎")
     ]),
     r("div", {
@@ -5813,7 +5820,7 @@ function Du({ segments: e, shotBoundaries: t = [], segmentGroups: n, performerSl
         height: I.currentTarget.clientHeight
       }),
       className: "min-h-0 flex-1 overflow-x-auto overflow-y-auto"
-    }, r("div", { style: $l(u) }, [
+    }, r("div", { style: Tl(u) }, [
       r("div", { key: "axis", "data-timeline-axis": "true", className: "sticky top-0 z-30 grid border-b border-border bg-surface", style: { gridTemplateColumns: `${De}rem minmax(0,1fr)`, height: "1.5rem" } }, [
         r("div", { key: "axis-label", "data-timeline-label-gutter": "true", "aria-hidden": "true", className: "sticky left-0 z-40 border-r border-border", style: { backgroundColor: "var(--color-surface)" } }),
         r("div", {
@@ -5826,26 +5833,26 @@ function Du({ segments: e, shotBoundaries: t = [], segmentGroups: n, performerSl
           "aria-valuemin": 0,
           "aria-valuemax": ae,
           "aria-valuenow": Math.min(ae, Math.max(0, c)),
-          "aria-valuetext": Ge(c),
+          "aria-valuetext": Fe(c),
           className: "relative cursor-pointer focus:outline-none focus:ring-2 focus:ring-accent",
-          onClick: we,
+          onClick: Ne,
           onKeyDown: le
-        }, fe.map((I, b) => r("span", {
+        }, pe.map((I, b) => r("span", {
           key: I,
-          className: `absolute top-0 ${wl(b, fe.length, ae > 0 ? I / ae * 100 : 0)} font-mono text-[10px] text-secondary`,
-          style: Nl(b, fe.length, ae > 0 ? I / ae * 100 : 0)
-        }, Ge(I))).concat(t.map((I) => {
+          className: `absolute top-0 ${Nl(b, pe.length, ae > 0 ? I / ae * 100 : 0)} font-mono text-[10px] text-secondary`,
+          style: Il(b, pe.length, ae > 0 ? I / ae * 100 : 0)
+        }, Fe(I))).concat(t.map((I) => {
           const b = ae > 0 ? I.startSec / ae * 100 : 0;
           return r("button", {
             key: `shot-boundary:${I.startSec}`,
             type: "button",
             "data-shot-boundary-marker": "true",
-            "aria-label": `Shot ${Ge(I.startSec)} – ${Ge(I.endSec)}`,
-            title: `Shot boundary · ${I.source || "manual"} · ${Ge(I.startSec)} – ${Ge(I.endSec)}`,
+            "aria-label": `Shot ${Fe(I.startSec)} – ${Fe(I.endSec)}`,
+            title: `Shot boundary · ${I.source || "manual"} · ${Fe(I.startSec)} – ${Fe(I.endSec)}`,
             className: "group absolute top-0 z-10 h-full cursor-pointer border-0 bg-transparent p-0",
             style: { left: `${b}%`, width: "2px" },
             onClick: (G) => {
-              G.stopPropagation(), p(I.startSec);
+              G.stopPropagation(), f(I.startSec);
             }
           }, [
             r("span", {
@@ -5865,7 +5872,7 @@ function Du({ segments: e, shotBoundaries: t = [], segmentGroups: n, performerSl
           "aria-hidden": "true",
           className: "pointer-events-none absolute top-0 z-20",
           style: {
-            ...$i(be),
+            ...Ti(be),
             width: "2px",
             height: "calc(100% + 2px)",
             backgroundColor: "var(--color-accent)"
@@ -5884,14 +5891,14 @@ function Du({ segments: e, shotBoundaries: t = [], segmentGroups: n, performerSl
           "aria-hidden": "true",
           className: "pointer-events-none absolute inset-y-0 z-30",
           style: {
-            ...$i(be, !0),
+            ...Ti(be, !0),
             width: "2px",
             backgroundColor: "var(--color-accent)"
           }
         }) : null,
         q.length === 0 ? r("p", { key: "empty", className: "px-3 py-4 text-xs text-secondary" }, "No segments match the current filter.") : ie.map((I) => {
           var te;
-          const b = I.group, G = i.includes(b.key), O = a === b.key, X = Xr(O, b.color);
+          const b = I.group, G = i.includes(b.key), O = a === b.key, X = Zr(O, b.color);
           if (I.kind === "group") return r("div", {
             key: I.key,
             "data-segment-group": b.key,
@@ -5912,14 +5919,14 @@ function Du({ segments: e, shotBoundaries: t = [], segmentGroups: n, performerSl
                   y(b.lanes.flatMap((R) => R.markers.map((ne) => ne.segment.id)));
                   return;
                 }
-                f(b.key), h(b.key);
+                p(b.key), h(b.key);
               },
               "aria-expanded": !G,
               "aria-current": O ? "true" : void 0,
               "data-selected-timeline-group": O ? "true" : "false",
               className: "sticky left-0 z-40 flex min-w-0 items-center gap-1.5 border-l-4 border-r border-border px-2 text-left hover:ring-1 hover:ring-inset hover:ring-accent/50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent",
               style: {
-                borderLeftColor: ec(b),
+                borderLeftColor: nc(b),
                 backgroundColor: X,
                 // Headers are tinted by their own group colors, so selection needs the accent to stand out.
                 // An outline leaves the box-shadow hover and focus rings free.
@@ -5939,11 +5946,11 @@ function Du({ segments: e, shotBoundaries: t = [], segmentGroups: n, performerSl
                   { key: "lanes", className: "truncate rounded-full bg-card px-2 py-0.5 text-[10px] text-secondary" },
                   `${b.lanes.length} swimlane${b.lanes.length === 1 ? "" : "s"} hidden`
                 ),
-                Q ? r(ln, { key: "states", counts: b.counts }) : null
+                Q ? r(dn, { key: "states", counts: b.counts }) : null
               ] : null
             )
           ]);
-          const C = I.lane, ce = Zd(I.laneIndex), Ne = C.markers.some(({ segment: v }) => v.id === s);
+          const C = I.lane, ce = tc(I.laneIndex), Ie = C.markers.some(({ segment: v }) => v.id === s);
           return r("div", {
             key: I.key,
             "data-grouped-swimlane": b.key,
@@ -5958,9 +5965,9 @@ function Du({ segments: e, shotBoundaries: t = [], segmentGroups: n, performerSl
             r("div", {
               key: "label",
               "data-timeline-label-gutter": "true",
-              "data-active-swimlane": Ne ? "true" : void 0,
+              "data-active-swimlane": Ie ? "true" : void 0,
               className: "sticky left-0 z-40 flex min-w-0 items-center gap-2 border-r border-border px-3 pl-5",
-              style: tc(Ne, ce, b.color),
+              style: rc(Ie, ce, b.color),
               title: `${pr(C)} · Cmd/Ctrl+click to toggle all segments`,
               "aria-label": pr(C),
               onClick: (v) => {
@@ -5978,41 +5985,41 @@ function Du({ segments: e, shotBoundaries: t = [], segmentGroups: n, performerSl
                 "aria-label": `Configure ${C.label}`,
                 title: "Configure tag",
                 className: "absolute left-0.5 flex items-center justify-center rounded text-secondary opacity-0 transition-opacity hover:bg-muted/60 hover:text-foreground focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-accent",
-                style: { width: "1.125rem", height: "1.125rem", fontSize: "1rem", lineHeight: 1, opacity: U === C.key ? 1 : void 0 }
+                style: { width: "1.125rem", height: "1.125rem", fontSize: "1rem", lineHeight: 1, opacity: K === C.key ? 1 : void 0 }
               }, "⚙") : null,
               r("span", { key: "name", className: "min-w-0 flex-1 truncate text-xs font-medium text-foreground" }, C.label),
-              (te = C.performers) != null && te.length ? r(eo, {
+              (te = C.performers) != null && te.length ? r(to, {
                 key: "performers",
                 performers: C.performers,
                 performerAssignments: C.performerAssignments
               }) : null,
-              Q ? r(ln, { key: "counts", counts: C.counts }) : null
+              Q ? r(dn, { key: "counts", counts: C.counts }) : null
             ]),
             r("div", { key: "track", className: "relative" }, C.markers.map(({ segment: v, track: R }) => {
               var gt;
-              const ne = vo(v.startSec, ae), se = v.endSec == null ? v.startSec : Math.max(v.startSec, v.endSec), J = Math.max(0, vo(se, ae) - ne), Fe = l.includes(v.id), Re = v.id === s, $e = zo(Y.get(v.id)), Pe = v.endSec == null ? Ge(v.startSec) : `${Ge(v.startSec)} – ${Ge(v.endSec)}`, ze = (gt = Wa[$e]) == null ? void 0 : gt.label;
+              const ne = So(v.startSec, ae), se = v.endSec == null ? v.startSec : Math.max(v.startSec, v.endSec), J = Math.max(0, So(se, ae) - ne), je = l.includes(v.id), Re = v.id === s, Te = Ho(Y.get(v.id)), Pe = v.endSec == null ? Fe(v.startSec) : `${Fe(v.startSec)} – ${Fe(v.endSec)}`, _e = (gt = Va[Te]) == null ? void 0 : gt.label;
               return r("button", {
                 key: v.id,
                 type: "button",
-                onClick: (Be) => {
-                  Be.stopPropagation(), g(v, {
-                    additive: Be.metaKey || Be.ctrlKey,
-                    rangeSegmentIds: Be.shiftKey ? C.markers.map((pt) => pt.segment.id) : null
+                onClick: (Ge) => {
+                  Ge.stopPropagation(), g(v, {
+                    additive: Ge.metaKey || Ge.ctrlKey,
+                    rangeSegmentIds: Ge.shiftKey ? C.markers.map((ft) => ft.segment.id) : null
                   });
                 },
-                "aria-pressed": Fe,
+                "aria-pressed": je,
                 "aria-current": Re ? "true" : void 0,
                 "data-selected-timeline-marker": Re ? "true" : void 0,
                 "data-selected-segment-shortcut-target": Re ? "true" : void 0,
-                "aria-label": Q ? `${v.tagName || "Tag segment"}${C.performerLabel ? `, ${C.performerLabel}` : ""}, ${v.reviewState}${ze ? `, ${ze}` : ""}, ${Pe}` : `${v.tagName || "Tag segment"}${C.performerLabel ? `, ${C.performerLabel}` : ""}, ${Pe}`,
-                title: Q ? `${v.tagName || "Tag segment"}${C.performerLabel ? ` · ${C.performerLabel}` : ""} · ${v.reviewState}${ze ? ` · ${ze}` : ""} · ${Pe}` : `${v.tagName || "Tag segment"}${C.performerLabel ? ` · ${C.performerLabel}` : ""} · ${Pe}`,
+                "aria-label": Q ? `${v.tagName || "Tag segment"}${C.performerLabel ? `, ${C.performerLabel}` : ""}, ${v.reviewState}${_e ? `, ${_e}` : ""}, ${Pe}` : `${v.tagName || "Tag segment"}${C.performerLabel ? `, ${C.performerLabel}` : ""}, ${Pe}`,
+                title: Q ? `${v.tagName || "Tag segment"}${C.performerLabel ? ` · ${C.performerLabel}` : ""} · ${v.reviewState}${_e ? ` · ${_e}` : ""} · ${Pe}` : `${v.tagName || "Tag segment"}${C.performerLabel ? ` · ${C.performerLabel}` : ""} · ${Pe}`,
                 className: "absolute rounded-sm border",
                 style: {
                   borderColor: "var(--color-border)",
-                  ...Q ? Yd(v.reviewState, Fe, $e, Re) : Qd(Fe, Re),
+                  ...Q ? Xd(v.reviewState, je, Te, Re) : Zd(je, Re),
                   left: `${ne}%`,
-                  top: `${nc(R)}rem`,
-                  width: Xd(v.endSec, J),
+                  top: `${oc(R)}rem`,
+                  width: ec(v.endSec, J),
                   height: "1rem"
                 }
               });
@@ -6023,14 +6030,14 @@ function Du({ segments: e, shotBoundaries: t = [], segmentGroups: n, performerSl
     ]))
   ]);
 }
-function Jo({
+function Yo({
   tagId: e,
   tagName: t,
   performerSlotsEnabled: n = !0,
   onSaved: o,
   onClose: i
 }) {
-  const [a, s] = K(null), [l, d] = K([]), [c, u] = K(null), [m, f] = K(""), [h, g] = K(!0), [y, x] = K(null), [N, p] = K(""), [E, Q] = K(!1), [V, P] = K(!1), L = pe(null), $ = pe(0);
+  const [a, s] = U(null), [l, d] = U([]), [c, u] = U(null), [m, p] = U(""), [h, g] = U(!0), [y, x] = U(null), [N, f] = U(""), [E, Q] = U(!1), [V, P] = U(!1), L = ge(null), $ = ge(0);
   he(() => {
     const q = requestAnimationFrame(() => {
       var Y;
@@ -6039,14 +6046,14 @@ function Jo({
     return () => cancelAnimationFrame(q);
   }, [e]), he(() => {
     const q = new AbortController();
-    return g(!0), p(""), Promise.all([
+    return g(!0), f(""), Promise.all([
       n ? re(`/slot-definitions/${e}`, { signal: q.signal }) : Promise.resolve(null),
       re("/segment-groups", { signal: q.signal })
     ]).then(([Y, j]) => {
       const Z = j.find((ie) => (ie.tags || []).some((ae) => Number(ae.tagId) === Number(e)));
-      s(Y), d(j), u((Z == null ? void 0 : Z.id) ?? null), f(Z == null ? "" : String(Z.id)), Q(!1), P(!1);
+      s(Y), d(j), u((Z == null ? void 0 : Z.id) ?? null), p(Z == null ? "" : String(Z.id)), Q(!1), P(!1);
     }).catch((Y) => {
-      Y.name !== "AbortError" && p(Y.message || "Unable to load tag configuration.");
+      Y.name !== "AbortError" && f(Y.message || "Unable to load tag configuration.");
     }).finally(() => {
       q.signal.aborted || g(!1);
     }), () => q.abort();
@@ -6079,7 +6086,7 @@ ${ie.map((ve) => `• ${ve}`).join(`
   }
   async function B() {
     var Y;
-    x("slots"), p("Saving performer slots…");
+    x("slots"), f("Saving performer slots…");
     let q;
     try {
       q = await re(`/slot-definitions/${e}`, {
@@ -6102,21 +6109,21 @@ ${ie.map((ve) => `• ${ve}`).join(`
         })
       }), s(q), Q(!1), P(!1);
     } catch (j) {
-      j.status === 409 ? (p("Performer slots changed elsewhere; current values were reloaded."), (Y = j.payload) != null && Y.current && (s(j.payload.current), Q(!1), P(!1))) : p(j.message || "Unable to save performer slots."), x(null);
+      j.status === 409 ? (f("Performer slots changed elsewhere; current values were reloaded."), (Y = j.payload) != null && Y.current && (s(j.payload.current), Q(!1), P(!1))) : f(j.message || "Unable to save performer slots."), x(null);
       return;
     }
     try {
-      await o(), p("Performer slots saved.");
+      await o(), f("Performer slots saved.");
     } catch {
-      p("Performer slots saved, but the editor could not be refreshed.");
+      f("Performer slots saved, but the editor could not be refreshed.");
     } finally {
       x(null);
     }
   }
-  async function U() {
+  async function K() {
     const q = m === "" ? null : Number(m);
     if (q !== c) {
-      x("group"), p("Saving tag group…");
+      x("group"), f("Saving tag group…");
       try {
         await re(`/segment-groups/tags/${e}`, {
           method: "PUT",
@@ -6124,7 +6131,7 @@ ${ie.map((ve) => `• ${ve}`).join(`
           body: JSON.stringify({ groupId: q })
         });
       } catch (Y) {
-        p(Y.message || "Unable to assign the tag group."), x(null);
+        f(Y.message || "Unable to assign the tag group."), x(null);
         return;
       }
       try {
@@ -6135,9 +6142,9 @@ ${ie.map((ve) => `• ${ve}`).join(`
         if (Y.status === "fulfilled") {
           d(Y.value);
           const Z = Y.value.find((ae) => (ae.tags || []).some((ve) => Number(ve.tagId) === Number(e))), ie = (Z == null ? void 0 : Z.id) ?? null;
-          u(ie), f(ie == null ? "" : String(ie));
+          u(ie), p(ie == null ? "" : String(ie));
         }
-        p(
+        f(
           Y.status === "fulfilled" && j.status === "fulfilled" ? "Tag group saved." : "Tag group saved, but the configuration could not be fully refreshed."
         );
       } finally {
@@ -6161,7 +6168,7 @@ ${ie.map((ve) => `• ${ve}`).join(`
     "aria-modal": "true",
     "aria-labelledby": "segment-studio-inline-tag-configuration-title",
     tabIndex: -1,
-    onKeyDownCapture: Jt,
+    onKeyDownCapture: Yt,
     className: "flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border border-border bg-card shadow-2xl"
   }, [
     r("header", { key: "header", className: "border-b border-border px-5 py-4" }, [
@@ -6192,7 +6199,7 @@ ${ie.map((ve) => `• ${ve}`).join(`
             key: "select",
             value: m,
             disabled: y != null,
-            onChange: (q) => f(q.target.value),
+            onChange: (q) => p(q.target.value),
             className: "w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground"
           }, [
             r("option", { key: "ungrouped", value: "" }, "Ungrouped"),
@@ -6203,7 +6210,7 @@ ${ie.map((ve) => `• ${ve}`).join(`
           key: "save",
           type: "button",
           disabled: y != null || (m === "" ? null : Number(m)) === c,
-          onClick: U,
+          onClick: K,
           className: "rounded-md border border-accent bg-accent/20 px-3 py-1.5 text-sm font-medium disabled:opacity-50"
         }, y === "group" ? "Saving…" : "Save tag group")
       ]),
@@ -6239,7 +6246,7 @@ ${ie.map((ve) => `• ${ve}`).join(`
             ]),
             r("fieldset", { key: "hints", className: "space-y-1 text-xs text-secondary" }, [
               r("legend", { key: "label" }, "Gender hints"),
-              r("div", { key: "choices", className: "flex flex-wrap gap-x-3 gap-y-1" }, bl.map((j) => r("label", { key: j, className: "inline-flex items-center gap-1" }, [
+              r("div", { key: "choices", className: "flex flex-wrap gap-x-3 gap-y-1" }, hl.map((j) => r("label", { key: j, className: "inline-flex items-center gap-1" }, [
                 r("input", {
                   key: "input",
                   type: "checkbox",
@@ -6249,7 +6256,7 @@ ${ie.map((ve) => `• ${ve}`).join(`
                     genderHints: Z.target.checked ? [.../* @__PURE__ */ new Set([...q.genderHints || [], j])] : (q.genderHints || []).filter((ie) => ie !== j)
                   })
                 }),
-                r("span", { key: "text" }, Zr(j))
+                r("span", { key: "text" }, eo(j))
               ])))
             ]),
             r("div", { key: "actions", className: "flex items-end gap-1" }, [
@@ -6300,53 +6307,53 @@ ${ie.map((ve) => `• ${ve}`).join(`
     )
   ]));
 }
-function Ou(e, t, n) {
+function Lu(e, t, n) {
   if (!(e != null && e.disabled) || !n) return !1;
   const o = (t == null ? void 0 : t.querySelector(`[data-action-id="${n}"]:not(:disabled)`)) || (t == null ? void 0 : t.querySelector("button:not(:disabled)"));
   return o ? (o.focus(), !0) : !1;
 }
-function Pu(e) {
-  const { acquireSaveLock: t, activeFilterCount: n, allSwimlanes: o, approvalFacetCounts: i, autoAssignCandidates: a, autoAssignError: s, autoAssignOpen: l, autoAssignPerformers: d, autoAssigning: c, cancelQueuedReviewsForSegments: u, canMoveSelectionToBin: m, captureTrainingExport: f, centerTimelineRef: h, closeEditorFilters: g, closeFirstSegmentTagDialog: y, closeMaterializeDialog: x, closeMergeConfirmation: N, closePublishApprovedDialog: p, closeTagEditing: E, collapsedSegmentGroups: Q, commonActionsRef: V, compatibilityMode: P, configuringTag: L, createSegment: $, creatingSegmentId: S, currentTime: k, deleteRejectedSegments: D, detail: B, detailPanelRef: U, detailWidth: T, duplicateSegment: q, editorFilters: Y, editorLayout: j, editorRef: Z, exportingExamples: ie, filtersButtonRef: ae, filtersOpen: ve, firstSegmentTagOpen: de, focusRowRef: De, handleSeparatorKeyDown: be, handleSeparatorPointerDown: _, handleSeparatorPointerMove: ue, hasNextUnreviewed: fe, hasPreviousUnreviewed: ke, hideDerivedSegments: Se, history: H, historyOpen: we, historySaving: le, horizontalLayoutSize: w, importNativeSegments: F, incorrectExamples: A, incorrectExamplesOpen: I, lineage: b, markerRailWidth: G, materializeButtonRef: O, materializeCancelButtonRef: X, materializeDerivedSegments: C, materializeError: ce, materializeLoading: Ne, materializeOpen: te, materializePreview: v, materializing: R, mediaStackRef: ne, mergeCancelButtonRef: se, mergeConfirmation: J, mergeSaving: Fe, mergeSelectedSwimlane: Re, nativeImportState: $e, onDetailChange: Pe, onNavigate: ze, onReload: gt, onSlotsChanged: Be, openPublishApprovedDialog: pt, panelSeparatorProps: ot, pendingInitialSeekRef: Le, performerSlots: rt, performerSlotsAvailable: xt, playbackControlsRef: lt, previewDerivedSegments: ht, provenance: Xe, provenanceSources: it, publishApprovedCancelButtonRef: z, publishApprovedDrafts: ee, publishApprovedError: me, publishApprovedOpen: ye, quickSearchOpen: ge, railScrollRef: Oe, railToggleRef: Me, recordHistoryAction: Qe, rejectedDeletionPreview: je, removeIncorrectExample: tt, removingExampleId: We, restoreHistoryTarget: Ae, runEditorAction: Te, saveMessage: Ze, saveTag: Ke, saveTiming: Ue, savingSegmentId: Ie, editorHeldByOtherWork: Bt, segmentCreationPending: He, selectionBusy: vt, seekRef: Dt, segmentGroups: nt, segmentRailLayout: Ee, segments: Ce, selectAllVideoSegments: dt, selectSegment: kt, selectSegmentCollection: bt, selectedGroups: qt, selectedPerformerSlots: St, selectedSegment: Ct, selectedSegmentGroupKey: en, selectedSegmentIds: cn, selectedSegments: tn, selectedSlotStatus: _n, setAutoAssignError: zn, setAutoAssignOpen: vr, setConfiguringTag: Sr, setCurrentTime: Hn, setEditorFilters: xr, setEditorLayout: qn, setFiltersOpen: un, setHideDerivedSegments: kn, setHistoryOpen: wn, setIncorrectExamplesOpen: kr, setQuickSearchOpen: Wn, setRailViewport: ro, setRejectedDeletionPreview: Vn, setSaveMessage: Jn, setSelectedSegmentGroupKey: Yn, setSelectedSegmentId: Nn, setShortcutsOpen: wr, setTimelineZoom: Nr, shotBoundaries: Qn, shortcutsOpen: mn, slotButtonRef: Xn, splitLayout: Ut, splitSegment: $t, stepVideoFrame: Zn, tagEditing: er, tagSearchRef: Ir, timelineDuration: Cr, timelineRatioBounds: In, timelineZoom: tr, toggleSegmentGroup: $r, toggleSegmentRail: oo, updateTimelineRatio: nr, video: at, videoPerformers: Cn, visibleCounts: st, visibleSegmentRailRows: wt, visibleSegments: Tr, wideLayout: gn, workspaceRef: Wt } = e;
-  Kd(at ? at.title || `Video ${at.id}` : null);
+function ju(e) {
+  const { acquireSaveLock: t, activeFilterCount: n, allSwimlanes: o, approvalFacetCounts: i, autoAssignCandidates: a, autoAssignError: s, autoAssignOpen: l, autoAssignPerformers: d, autoAssigning: c, cancelQueuedReviewsForSegments: u, canMoveSelectionToBin: m, captureTrainingExport: p, centerTimelineRef: h, closeEditorFilters: g, closeFirstSegmentTagDialog: y, closeMaterializeDialog: x, closeMergeConfirmation: N, closePublishApprovedDialog: f, closeTagEditing: E, collapsedSegmentGroups: Q, commonActionsRef: V, compatibilityMode: P, configuringTag: L, createSegment: $, creatingSegmentId: S, currentTime: k, deleteRejectedSegments: D, detail: B, detailPanelRef: K, detailWidth: T, duplicateSegment: q, editorFilters: Y, editorLayout: j, editorRef: Z, exportingExamples: ie, filtersButtonRef: ae, filtersOpen: ve, firstSegmentTagOpen: de, focusRowRef: De, handleSeparatorKeyDown: be, handleSeparatorPointerDown: _, handleSeparatorPointerMove: ue, hasNextUnreviewed: pe, hasPreviousUnreviewed: we, hideDerivedSegments: Se, history: H, historyOpen: Ne, historySaving: le, horizontalLayoutSize: w, importNativeSegments: F, incorrectExamples: A, incorrectExamplesOpen: I, lineage: b, markerRailWidth: G, materializeButtonRef: O, materializeCancelButtonRef: X, materializeDerivedSegments: C, materializeError: ce, materializeLoading: Ie, materializeOpen: te, materializePreview: v, materializing: R, mediaStackRef: ne, mergeCancelButtonRef: se, mergeConfirmation: J, mergeSaving: je, mergeSelectedSwimlane: Re, nativeImportState: Te, onDetailChange: Pe, onNavigate: _e, onReload: gt, onSlotsChanged: Ge, openPublishApprovedDialog: ft, panelSeparatorProps: ot, pendingInitialSeekRef: Le, performerSlots: rt, performerSlotsAvailable: xt, playbackControlsRef: lt, previewDerivedSegments: ht, provenance: Ze, provenanceSources: it, publishApprovedCancelButtonRef: z, publishApprovedDrafts: ee, publishApprovedError: me, publishApprovedOpen: ye, quickSearchOpen: fe, railScrollRef: Ae, railToggleRef: Me, recordHistoryAction: Xe, rejectedDeletionPreview: xe, removeIncorrectExample: He, removingExampleId: We, restoreHistoryTarget: Ve, runEditorAction: Oe, saveMessage: et, saveTag: Ke, saveTiming: Be, savingSegmentId: Ce, editorHeldByOtherWork: Bt, segmentCreationPending: ze, selectionBusy: vt, seekRef: Dt, segmentGroups: nt, segmentRailLayout: Ee, segments: $e, selectAllVideoSegments: dt, selectSegment: kt, selectSegmentCollection: bt, selectedGroups: qt, selectedPerformerSlots: St, selectedSegment: Ct, selectedSegmentGroupKey: tn, selectedSegmentIds: un, selectedSegments: nn, selectedSlotStatus: zn, setAutoAssignError: Hn, setAutoAssignOpen: Sr, setConfiguringTag: xr, setCurrentTime: qn, setEditorFilters: kr, setEditorLayout: Wn, setFiltersOpen: mn, setHideDerivedSegments: wn, setHistoryOpen: Nn, setIncorrectExamplesOpen: wr, setQuickSearchOpen: Vn, setRailViewport: oo, setRejectedDeletionPreview: Jn, setSaveMessage: Yn, setSelectedSegmentGroupKey: Qn, setSelectedSegmentId: In, setShortcutsOpen: Nr, setTimelineZoom: Ir, shotBoundaries: Xn, shortcutsOpen: gn, slotButtonRef: Zn, splitLayout: Kt, splitSegment: $t, stepVideoFrame: er, tagEditing: tr, tagSearchRef: Cr, timelineDuration: $r, timelineRatioBounds: Cn, timelineZoom: nr, toggleSegmentGroup: Tr, toggleSegmentRail: io, updateTimelineRatio: rr, video: at, videoPerformers: $n, visibleCounts: st, visibleSegmentRailRows: wt, visibleSegments: Rr, wideLayout: fn, workspaceRef: Wt } = e;
+  _d(at ? at.title || `Video ${at.id}` : null);
   const Tt = qe(
-    () => Ce.filter((W) => Qr(W)),
-    [Ce]
-  ), Rr = cl(Oo), pn = Tt.length, $n = pe(null), rr = qe(() => () => wn(!1), [wn]), Tn = v ? v.createCount + v.linkCount : null, fn = tn.length > 0, Rn = tn.length === 1, io = fn && tn.every((W) => W.reviewState === "approved"), ao = fn && tn.every((W) => W.reviewState === "rejected"), nn = [
+    () => $e.filter((W) => Xr(W)),
+    [$e]
+  ), Er = ul(Po), pn = Tt.length, Tn = ge(null), or = qe(() => () => Nn(!1), [Nn]), Rn = v ? v.createCount + v.linkCount : null, yn = nn.length > 0, En = nn.length === 1, ao = yn && nn.every((W) => W.reviewState === "approved"), so = yn && nn.every((W) => W.reviewState === "rejected"), rn = [
     // Segment edits queue behind saves of other segments; only saves of the selection, or work that
     // holds the whole editor, disable them.
     // A create already waiting would be repeated by a second press, so it waits for that one.
-    { id: "marker.create", label: "New segment", disabled: Bt || He },
+    { id: "marker.create", label: "New segment", disabled: Bt || ze },
     // Retagging several segments at once holds the whole editor, so it waits for every save.
-    { id: "marker.editTag", label: "Edit tag", disabled: vt || !fn || tn.length > 1 && Ie != null },
-    { id: "marker.setStart", label: "Set start", disabled: vt || !Rn },
-    { id: "marker.setEnd", label: "Set end", disabled: vt || !Rn },
-    { id: "marker.split", label: "Split", disabled: vt || !Rn },
+    { id: "marker.editTag", label: "Edit tag", disabled: vt || !yn || nn.length > 1 && Ce != null },
+    { id: "marker.setStart", label: "Set start", disabled: vt || !En },
+    { id: "marker.setEnd", label: "Set end", disabled: vt || !En },
+    { id: "marker.split", label: "Split", disabled: vt || !En },
     ...P ? [
-      { id: "navigation.previousUnreviewedGlobal", label: "Previous unreviewed", disabled: !ke, focusWhenDisabled: "navigation.nextUnreviewedGlobal" },
-      { id: "marker.confirm", label: io ? "Unapprove" : "Approve", disabled: vt || !fn, tone: "approve" },
-      { id: "marker.reject", label: ao ? "Unreject" : "Reject", disabled: vt || !fn, tone: "reject" },
-      { id: "navigation.nextUnreviewedGlobal", label: "Next unreviewed", disabled: !fe, focusWhenDisabled: "navigation.previousUnreviewedGlobal" }
+      { id: "navigation.previousUnreviewedGlobal", label: "Previous unreviewed", disabled: !we, focusWhenDisabled: "navigation.nextUnreviewedGlobal" },
+      { id: "marker.confirm", label: ao ? "Unapprove" : "Approve", disabled: vt || !yn, tone: "approve" },
+      { id: "marker.reject", label: so ? "Unreject" : "Reject", disabled: vt || !yn, tone: "reject" },
+      { id: "navigation.nextUnreviewedGlobal", label: "Next unreviewed", disabled: !pe, focusWhenDisabled: "navigation.previousUnreviewedGlobal" }
     ] : [],
     ...P ? [] : [
-      { id: "marker.moveToBin", label: "Move to bin", disabled: Ie != null || !m, tone: "reject" }
+      { id: "marker.moveToBin", label: "Move to bin", disabled: Ce != null || !m, tone: "reject" }
     ]
   ];
-  function Yt(W) {
-    const Ve = cn.includes(W.id), jt = W.id === (Ct == null ? void 0 : Ct.id), ct = W.endSec == null ? Ge(W.startSec) : `${Ge(W.startSec)} – ${Ge(W.endSec)}`, Rt = `${Ht(W.sourceKey)}${W.confidence != null ? ` · ${Math.round(W.confidence * 100)}%` : ""}`;
+  function Qt(W) {
+    const Je = un.includes(W.id), jt = W.id === (Ct == null ? void 0 : Ct.id), ct = W.endSec == null ? Fe(W.startSec) : `${Fe(W.startSec)} – ${Fe(W.endSec)}`, Rt = `${Ht(W.sourceKey)}${W.confidence != null ? ` · ${Math.round(W.confidence * 100)}%` : ""}`;
     return r("button", {
       key: W.id,
       type: "button",
       onClick: (Et) => kt(W, { additive: Et.metaKey || Et.ctrlKey }),
-      "aria-pressed": Ve,
+      "aria-pressed": Je,
       "aria-current": jt ? "true" : void 0,
       "data-selected-segment-shortcut-target": jt ? "true" : void 0,
       "aria-label": P ? `${W.tagName || "Tag segment"}, ${W.reviewState}${W.isDerived ? ", derived segment" : ""}, ${ct}` : `${W.tagName || "Tag segment"}${W.isDerived ? ", derived segment" : ""}, ${ct}`,
       className: "relative mb-1 w-full rounded-md border border-border bg-card px-2 py-1.5 text-left transition-colors hover:bg-muted/40 last:mb-0",
-      style: qa(Ve, jt)
+      style: Wa(Je, jt)
     }, [
       r("div", { key: "row", className: "flex min-w-0 items-center gap-1.5" }, [
-        P ? r(xn, { key: "review", state: W.reviewState, includeLabel: !1 }) : null,
-        W.isDerived ? r(no, { key: "derived" }) : null,
+        P ? r(kn, { key: "review", state: W.reviewState, includeLabel: !1 }) : null,
+        W.isDerived ? r(ro, { key: "derived" }) : null,
         r(
           "span",
           { key: "tag", className: "min-w-0 flex-1 truncate text-xs font-medium text-foreground" },
@@ -6361,12 +6368,12 @@ function Pu(e) {
       ])
     ]);
   }
-  const En = "inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-secondary hover:bg-muted/40 hover:text-foreground disabled:opacity-50", Mn = [...H.actions || []].reverse().find((W) => W.sequence <= H.cursorSequence);
+  const Mn = "inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-secondary hover:bg-muted/40 hover:text-foreground disabled:opacity-50", An = [...H.actions || []].reverse().find((W) => W.sequence <= H.cursorSequence);
   return r("section", {
     ref: Z,
     tabIndex: -1,
     "aria-label": "Segment Studio segment editor",
-    className: `${Ut ? "min-h-0 flex-1" : ""} flex flex-col gap-2 outline-none`
+    className: `${Kt ? "min-h-0 flex-1" : ""} flex flex-col gap-2 outline-none`
   }, [
     r("header", { key: "header", className: "relative flex shrink-0 flex-col items-stretch gap-2 rounded-md border border-border bg-surface px-3 py-2" }, [
       r("div", { key: "title-row", className: "flex min-w-0 items-center gap-3" }, [
@@ -6374,7 +6381,7 @@ function Pu(e) {
           r("a", {
             key: "exit",
             href: "/segment-studio",
-            onClick: (W) => ds(W, ze, { page: "segment-studio" }),
+            onClick: (W) => cs(W, _e, { page: "segment-studio" }),
             "aria-label": "Go back",
             title: "Go back",
             className: "shrink-0 px-1 text-lg leading-none text-secondary hover:text-foreground focus:outline-none focus:ring-2 focus:ring-accent"
@@ -6384,17 +6391,17 @@ function Pu(e) {
             className: "hover:underline focus:underline focus:outline-none",
             title: at.title || `Video ${at.id}`
           }, at.title || `Video ${at.id}`)),
-          ...Cn.map((W) => r(fr, {
+          ...$n.map((W) => r(yr, {
             key: yt(W),
             performer: { id: yt(W), name: W.name },
             compact: !0,
             tooltip: W.name
           })),
-          P ? r(ln, { key: "review-counts", counts: st }) : null
+          P ? r(dn, { key: "review-counts", counts: st }) : null
         ]),
         r("div", { key: "actions", className: "flex shrink-0 items-center gap-1.5" }, [
-          P ? null : r(ms, { key: "bin", onNavigate: ze, compact: !0 }),
-          r(gs, { key: "settings", onNavigate: ze, compact: !0 })
+          P ? null : r(gs, { key: "bin", onNavigate: _e, compact: !0 }),
+          r(fs, { key: "settings", onNavigate: _e, compact: !0 })
         ])
       ]),
       P && B.nativeImportCount > 0 ? r("div", {
@@ -6406,11 +6413,11 @@ function Pu(e) {
           { key: "message", className: "mr-auto text-amber-100" },
           `${B.nativeImportCount} Cove segment${B.nativeImportCount === 1 ? "" : "s"} ${B.nativeImportCount === 1 ? "is" : "are"} not in Segment Studio.`
         ),
-        $e.busy ? r("span", {
+        Te.busy ? r("span", {
           key: "progress",
           role: "status",
           className: "font-medium text-foreground"
-        }, $e.reviewState === "approved" ? "Importing as approved…" : "Importing for review…") : [
+        }, Te.reviewState === "approved" ? "Importing as approved…" : "Importing for review…") : [
           r("button", {
             key: "review",
             type: "button",
@@ -6424,11 +6431,11 @@ function Pu(e) {
             className: "rounded-md border border-emerald-400/60 bg-emerald-500/10 px-2.5 py-1 font-medium text-foreground hover:bg-emerald-500/20"
           }, "Import as approved")
         ],
-        $e.error ? r("span", {
+        Te.error ? r("span", {
           key: "error",
           role: "alert",
           className: "w-full text-red-300"
-        }, $e.error) : null
+        }, Te.error) : null
       ]) : null,
       r("div", { key: "toolbar", className: "flex flex-wrap items-center justify-between gap-2" }, [
         r("div", { key: "workflow", className: "flex flex-wrap items-center gap-1.5" }, [
@@ -6437,19 +6444,19 @@ function Pu(e) {
           // The host queues the run and returns at once. In Full mode,
           // useSegmentAnalysis reloads the editor when Segment Studio's review
           // results for the run arrive.
-          at != null && at.id ? r(Fd, {
+          at != null && at.id ? r(Gd, {
             key: "extension-actions",
             entityType: "video",
             entityId: at.id,
-            pageType: yl,
+            pageType: bl,
             renderMode: "toolbar"
           }) : null,
           P ? r("button", {
             key: "auto-assign-performers",
             type: "button",
-            disabled: Ie != null || a.length === 0,
+            disabled: Ce != null || a.length === 0,
             onClick: () => {
-              zn(""), vr(!0);
+              Hn(""), Sr(!0);
             },
             title: "Auto-assign performers to segments with one valid complete slot match",
             className: "rounded-md border border-violet-400/60 bg-violet-500/15 px-3 py-1.5 text-xs font-medium text-foreground hover:bg-violet-500/25 disabled:opacity-50"
@@ -6458,16 +6465,16 @@ function Pu(e) {
             key: "materialize-derived",
             ref: O,
             type: "button",
-            disabled: Ie != null || Ne || R || Tn === 0,
+            disabled: Ce != null || Ie || R || Rn === 0,
             onClick: ht,
             title: "Preview and materialize segments implied by derivation rules",
             className: "rounded-md border border-indigo-400/60 bg-indigo-500/15 px-3 py-1.5 text-xs font-medium text-foreground hover:bg-indigo-500/25 disabled:opacity-50"
-          }, Ne ? "Analyzing…" : `Auto-Materialize${Tn != null ? ` (${Tn})` : ""}`) : null,
+          }, Ie ? "Analyzing…" : `Auto-Materialize${Rn != null ? ` (${Rn})` : ""}`) : null,
           P ? r("button", {
             key: "complete-review",
             type: "button",
-            disabled: Ie != null || pn === 0,
-            onClick: (W) => pt(W.currentTarget),
+            disabled: Ce != null || pn === 0,
+            onClick: (W) => ft(W.currentTarget),
             "aria-haspopup": "dialog",
             "aria-expanded": ye,
             className: "rounded-md border border-emerald-500/60 bg-emerald-500/15 px-3 py-1.5 text-xs font-medium text-foreground hover:bg-emerald-500/25 disabled:opacity-50"
@@ -6476,7 +6483,7 @@ function Pu(e) {
             key: "feedback",
             type: "button",
             disabled: ie || We != null || A.length === 0,
-            onClick: () => kr(!0),
+            onClick: () => wr(!0),
             "aria-haspopup": "dialog",
             "aria-expanded": I,
             "aria-label": `Open AI feedback collection, ${A.length} example${A.length === 1 ? "" : "s"}`,
@@ -6489,113 +6496,113 @@ function Pu(e) {
             key: "filters",
             ref: ae,
             type: "button",
-            onClick: () => un(!0),
+            onClick: () => mn(!0),
             "aria-haspopup": "dialog",
             "aria-expanded": ve,
-            className: `${En} ${n ? "border-accent bg-accent/20 text-foreground" : ""}`
+            className: `${Mn} ${n ? "border-accent bg-accent/20 text-foreground" : ""}`
           }, [
-            r(Fr, { key: "icon", name: "filter" }),
+            r(Gr, { key: "icon", name: "filter" }),
             r("span", { key: "label" }, `Filter${n ? ` (${n})` : ""}`)
           ]),
           r("button", {
             key: "shortcuts",
             type: "button",
-            onClick: () => wr(!0),
-            className: En
-          }, [r(Fr, { key: "icon", name: "keyboard" }), r("span", { key: "label" }, "Shortcuts")]),
+            onClick: () => Nr(!0),
+            className: Mn
+          }, [r(Gr, { key: "icon", name: "keyboard" }), r("span", { key: "label" }, "Shortcuts")]),
           r("button", {
             key: "history",
-            ref: $n,
+            ref: Tn,
             type: "button",
-            disabled: (P ? H.actions.length === 0 : Mn == null) || Ie != null || le,
-            onClick: P ? () => wn((W) => !W) : () => Ae(
-              Mn.sequence - 1
+            disabled: (P ? H.actions.length === 0 : An == null) || Ce != null || le,
+            onClick: P ? () => Nn((W) => !W) : () => Ve(
+              An.sequence - 1
             ),
             "aria-controls": P ? ps : void 0,
-            "aria-expanded": P ? we : void 0,
-            className: En
+            "aria-expanded": P ? Ne : void 0,
+            className: Mn
           }, [
-            r(Fr, { key: "icon", name: "history" }),
-            r("span", { key: "label" }, P ? `History${H.actions.length ? ` (${H.actions.length})` : ""}` : Mn ? `Undo ${Mn.label}` : "Undo")
+            r(Gr, { key: "icon", name: "history" }),
+            r("span", { key: "label" }, P ? `History${H.actions.length ? ` (${H.actions.length})` : ""}` : An ? `Undo ${An.label}` : "Undo")
           ]),
           r("button", {
             key: "rail",
             ref: Me,
             type: "button",
-            onClick: oo,
+            onClick: io,
             "aria-controls": "segment-studio-segment-rail",
             "aria-expanded": j.markerRailOpen,
-            className: En
+            className: Mn
           }, [
-            r(Fr, { key: "icon", name: "list" }),
+            r(Gr, { key: "icon", name: "list" }),
             r("span", { key: "label" }, j.markerRailOpen ? "Hide segment rail" : "Show segment rail")
           ])
         ])
       ]),
-      P && we ? r(xu, {
+      P && Ne ? r(wu, {
         key: "history-popover",
         history: H,
         historySaving: le,
-        anchorRef: $n,
-        onRestore: Ae,
-        onClose: rr
+        anchorRef: Tn,
+        onRestore: Ve,
+        onClose: or
       }) : null
     ]),
-    ve ? r(Su, {
+    ve ? r(ku, {
       key: "editor-filters",
       filters: Y,
       hideDerivedSegments: Se,
-      performers: Cn,
+      performers: $n,
       provenanceSources: it,
       reviewCounts: i,
-      segments: Ce,
+      segments: $e,
       segmentGroups: nt,
       reviewMode: P,
-      onChange: xr,
-      onHideDerivedChange: kn,
+      onChange: kr,
+      onHideDerivedChange: wn,
       onClose: g
     }) : null,
-    de ? r(vu, {
+    de ? r(xu, {
       key: "first-segment-tag-dialog",
-      saving: Ie != null,
-      error: Ze,
-      onSelect: (W, Ve) => $(W, Ve),
+      saving: Ce != null,
+      error: et,
+      onSelect: (W, Je) => $(W, Je),
       onClose: y
     }) : null,
-    ge ? r(Nu, {
+    fe ? r(Cu, {
       key: "quick-search-dialog",
-      segments: Pd(o),
+      segments: Ld(o),
       onSelect: (W) => {
-        Wn(!1), kt(W, { focusEditor: !0, seekToSegment: !1 });
+        Vn(!1), kt(W, { focusEditor: !0, seekToSegment: !1 });
       },
       onClose: () => {
-        Wn(!1), requestAnimationFrame(() => {
+        Vn(!1), requestAnimationFrame(() => {
           var W;
           return (W = Z.current) == null ? void 0 : W.focus({ preventScroll: !0 });
         });
       }
     }) : null,
-    l ? r($u, {
+    l ? r(Ru, {
       key: "auto-assign-dialog",
       candidates: a,
       processing: c,
       error: s,
       onConfirm: d,
-      onClose: () => vr(!1)
+      onClose: () => Sr(!1)
     }) : null,
-    J ? r(Ru, {
+    J ? r(Mu, {
       key: "merge-selection-dialog",
       merge: J,
-      processing: Fe,
+      processing: je,
       undoable: !P,
       cancelButtonRef: se,
       onConfirm: (W) => Re(!0, W, J),
       onClose: N
     }) : null,
-    te ? r(Mu, {
+    te ? r(Du, {
       key: "materialize-derived-dialog",
       preview: v,
-      loading: Ne,
+      loading: Ie,
       processing: R,
       error: ce,
       cancelButtonRef: X,
@@ -6607,23 +6614,23 @@ function Pu(e) {
     r("div", {
       key: "workspace",
       ref: Wt,
-      className: `${Ut ? "min-h-0 flex-1" : ""} relative grid gap-2`
+      className: `${Kt ? "min-h-0 flex-1" : ""} relative grid gap-2`
     }, [
       j.markerRailOpen ? r("aside", {
         key: "segment-rail",
         id: "segment-studio-segment-rail",
         "aria-label": "Segment rail",
         className: "order-2 flex min-h-[24rem] flex-col overflow-hidden rounded-md border border-border bg-surface lg:min-h-0",
-        style: gn ? { position: "absolute", top: 0, right: 0, width: G, height: w.focusRowHeight || "16rem", zIndex: 1 } : { height: "32rem" }
+        style: fn ? { position: "absolute", top: 0, right: 0, width: G, height: w.focusRowHeight || "16rem", zIndex: 1 } : { height: "32rem" }
       }, [
-        Ce.length === 0 ? r("p", { key: "empty", className: "p-4 text-sm text-secondary" }, "This video has no ordinary tag segments.") : Tr.length === 0 ? r(
+        $e.length === 0 ? r("p", { key: "empty", className: "p-4 text-sm text-secondary" }, "This video has no ordinary tag segments.") : Rr.length === 0 ? r(
           "p",
           { key: "filtered-empty", className: "p-4 text-sm text-secondary" },
           "No segments match the current editor filters."
         ) : r("div", {
           key: "segments",
-          ref: Oe,
-          onScroll: (W) => ro({
+          ref: Ae,
+          onScroll: (W) => oo({
             scrollTop: W.currentTarget.scrollTop,
             height: W.currentTarget.clientHeight
           }),
@@ -6633,50 +6640,50 @@ function Pu(e) {
           style: { height: Ee.height }
         }, wt.map((W) => {
           var jt;
-          let Ve;
+          let Je;
           if (W.kind === "group") {
-            const ct = Q.includes(W.group.key), Rt = W.group.lanes.reduce((Et, et) => Et + et.markers.length, 0);
-            Ve = r("button", {
+            const ct = Q.includes(W.group.key), Rt = W.group.lanes.reduce((Et, tt) => Et + tt.markers.length, 0);
+            Je = r("button", {
               type: "button",
               onClick: () => {
-                Yn(W.group.key), $r(W.group.key);
+                Qn(W.group.key), Tr(W.group.key);
               },
               "aria-expanded": !ct,
-              "aria-current": en === W.group.key ? "true" : void 0,
+              "aria-current": tn === W.group.key ? "true" : void 0,
               "data-segment-rail-group": W.group.key,
-              className: `flex w-full items-center gap-2 rounded-md border px-2 py-1.5 text-left text-xs font-semibold text-foreground hover:bg-muted/50 ${en === W.group.key ? "border-accent bg-accent/15" : "border-border bg-muted/30"}`
+              className: `flex w-full items-center gap-2 rounded-md border px-2 py-1.5 text-left text-xs font-semibold text-foreground hover:bg-muted/50 ${tn === W.group.key ? "border-accent bg-accent/15" : "border-border bg-muted/30"}`
             }, [
               r("span", { key: "toggle", "aria-hidden": "true", className: "w-3 shrink-0 text-center" }, ct ? "▸" : "▾"),
               r("span", { key: "name", className: "min-w-0 flex-1 truncate", title: W.group.name }, W.group.name),
               r("span", { key: "count", className: "shrink-0 tabular-nums text-secondary" }, Rt),
-              P && ct ? r(ln, { key: "states", counts: W.group.counts }) : null
+              P && ct ? r(dn, { key: "states", counts: W.group.counts }) : null
             ]);
-          } else W.kind === "lane" ? Ve = r("div", {
+          } else W.kind === "lane" ? Je = r("div", {
             className: "flex min-w-0 items-center gap-2 rounded-md border border-border bg-muted/30 px-2 py-1.5",
             title: pr(W.lane),
             "aria-label": pr(W.lane)
           }, [
             r("span", { key: "name", className: "min-w-0 flex-1 truncate text-xs font-medium text-foreground" }, W.lane.label),
-            (jt = W.lane.performers) != null && jt.length ? r(eo, {
+            (jt = W.lane.performers) != null && jt.length ? r(to, {
               key: "performers",
               performers: W.lane.performers,
               performerAssignments: W.lane.performerAssignments
             }) : null,
-            P ? r(ln, { key: "states", counts: W.lane.counts }) : null
-          ]) : Ve = Yt(W.segment);
+            P ? r(dn, { key: "states", counts: W.lane.counts }) : null
+          ]) : Je = Qt(W.segment);
           return r("div", {
             key: W.key,
             className: "absolute left-0 right-0",
             style: { top: W.top, height: W.height }
-          }, Ve);
+          }, Je);
         })))
       ]) : null,
-      r("div", { key: "review-pane", className: `${Ut ? "min-h-0" : ""} order-1 flex min-w-0 flex-col gap-2 lg:order-1` }, [
+      r("div", { key: "review-pane", className: `${Kt ? "min-h-0" : ""} order-1 flex min-w-0 flex-col gap-2 lg:order-1` }, [
         r("div", {
           key: "media-stack",
           ref: ne,
-          className: `${Ut ? "min-h-0 flex-1" : ""} grid`,
-          style: Ut ? {
+          className: `${Kt ? "min-h-0 flex-1" : ""} grid`,
+          style: Kt ? {
             gridTemplateRows: `minmax(16rem, ${(1 - j.timelineRatio) * 100}fr) auto 0.5rem minmax(14rem, ${j.timelineRatio * 100}fr)`
           } : { rowGap: "0.5rem" }
         }, [
@@ -6684,24 +6691,24 @@ function Pu(e) {
             key: "focus-row",
             ref: De,
             className: "grid min-h-0 gap-2",
-            style: gn ? {
+            style: fn ? {
               gridTemplateColumns: j.markerRailOpen ? `${T}px 0.5rem minmax(0,1fr) 0.5rem ${G}px` : `${T}px 0.5rem minmax(0,1fr)`
             } : void 0
           }, [
-            r(Au, {
+            r(Ou, {
               key: "tools",
               compatibilityMode: P,
               selectedSegment: Ct,
-              selectedSegments: tn,
+              selectedSegments: nn,
               selectedGroups: qt,
-              saveMessage: Ze,
-              savingSegmentId: Ie,
+              saveMessage: et,
+              savingSegmentId: Ce,
               selectionBusy: vt,
               creatingSegmentId: S,
               acquireSaveLock: t,
-              setSaveMessage: Jn,
+              setSaveMessage: Yn,
               saveTag: Ke,
-              slotStatus: _n,
+              slotStatus: zn,
               performerSlotsAvailable: xt,
               selectedPerformerSlots: St,
               performerSlots: rt,
@@ -6709,30 +6716,30 @@ function Pu(e) {
               onDetailChange: Pe,
               onCancelQueuedReview: u,
               video: at,
-              slotButtonRef: Xn,
-              tagSearchRef: Ir,
-              tagEditing: er,
+              slotButtonRef: Zn,
+              tagSearchRef: Cr,
+              tagEditing: tr,
               onCancelTagEditing: E,
-              detailPanelRef: U,
+              detailPanelRef: K,
               onReduceSelection: (W) => {
                 kt(W), requestAnimationFrame(() => {
-                  var Ve;
-                  return (Ve = U.current) == null ? void 0 : Ve.focus({ preventScroll: !0 });
+                  var Je;
+                  return (Je = K.current) == null ? void 0 : Je.focus({ preventScroll: !0 });
                 });
               },
-              saveTiming: Ue,
-              onSlotsChanged: Be,
-              onRecordHistory: Qe,
+              saveTiming: Be,
+              onSlotsChanged: Ge,
+              onRecordHistory: Xe,
               splitSegment: $t,
               duplicateSegment: q,
-              provenance: Xe,
+              provenance: Ze,
               lineage: b,
               onNavigateLineageItem: (W) => {
-                const Ve = Ce.find((jt) => jt.itemId === W);
-                Ve && Nn(Ve.id);
+                const Je = $e.find((jt) => jt.itemId === W);
+                Je && In(Je.id);
               }
             }),
-            gn ? r(
+            fn ? r(
               "div",
               { key: "detail-separator", ...ot("detailWidth", "Resize segment details") },
               r("span", { className: "h-16 w-1 rounded-full bg-border" })
@@ -6740,7 +6747,7 @@ function Pu(e) {
             at.videoFile ? r(
               "div",
               { key: "player", "data-segment-player": "true", className: "flex min-h-0 items-center overflow-hidden rounded-md border border-border bg-black", style: { minHeight: "16rem" } },
-              r("div", { className: "h-full min-h-0 w-full" }, r(ia, {
+              r("div", { className: "h-full min-h-0 w-full" }, r(aa, {
                 streamUrl: `/api/stream/video/${at.id}`,
                 posterUrl: `/api/stream/video/${at.id}/screenshot?v=${encodeURIComponent(at.updatedAt || "")}`,
                 format: at.videoFile.format,
@@ -6749,20 +6756,20 @@ function Pu(e) {
                 videoId: at.id,
                 trackingEnabled: !1,
                 onSeekRegister: (W) => {
-                  Dt.current = W, Md(Le.current, Ce, W) && (Le.current = null);
+                  Dt.current = W, Ad(Le.current, $e, W) && (Le.current = null);
                 },
                 onPlaybackControlRegister: (W) => {
                   lt.current = W;
                 },
-                onTimeUpdate: Hn
+                onTimeUpdate: qn
               }))
             ) : r("p", { key: "no-player", className: "flex min-h-0 items-center justify-center rounded-md border border-dashed border-border p-4 text-sm text-secondary", style: { minHeight: "16rem" } }, "This video has no playable file."),
-            gn && j.markerRailOpen ? r(
+            fn && j.markerRailOpen ? r(
               "div",
               { key: "rail-separator", ...ot("markerRailWidth", "Resize segment rail") },
               r("span", { className: "h-16 w-1 rounded-full bg-border" })
             ) : null,
-            gn && j.markerRailOpen ? r("div", { key: "rail-placeholder", "aria-hidden": "true" }) : null
+            fn && j.markerRailOpen ? r("div", { key: "rail-placeholder", "aria-hidden": "true" }) : null
           ]),
           r("div", {
             key: "common-actions",
@@ -6771,9 +6778,9 @@ function Pu(e) {
             "aria-label": "Common segment actions",
             className: "flex flex-wrap items-center gap-1.5 rounded-md border border-border bg-surface px-2 py-1.5"
           }, [
-            ...nn.map((W) => {
+            ...rn.map((W) => {
               var ct;
-              const Ve = (ct = Rr[W.id]) == null ? void 0 : ct[0], jt = W.tone === "approve" ? "border-emerald-500/60 bg-emerald-500/10 hover:bg-emerald-500/20" : W.tone === "reject" ? "border-red-500/50 bg-red-500/10 hover:bg-red-500/20" : "border-border bg-card hover:bg-muted/50";
+              const Je = (ct = Er[W.id]) == null ? void 0 : ct[0], jt = W.tone === "approve" ? "border-emerald-500/60 bg-emerald-500/10 hover:bg-emerald-500/20" : W.tone === "reject" ? "border-red-500/50 bg-red-500/10 hover:bg-red-500/20" : "border-border bg-card hover:bg-muted/50";
               return r("button", {
                 key: W.id,
                 type: "button",
@@ -6781,18 +6788,18 @@ function Pu(e) {
                 "data-action-id": W.id,
                 onClick: (Rt) => {
                   const Et = Rt.currentTarget;
-                  Te(W.id, { target: Et, preserveFocus: !0 }), W.focusWhenDisabled && requestAnimationFrame(() => {
-                    Ou(Et, V.current, W.focusWhenDisabled);
+                  Oe(W.id, { target: Et, preserveFocus: !0 }), W.focusWhenDisabled && requestAnimationFrame(() => {
+                    Lu(Et, V.current, W.focusWhenDisabled);
                   });
                 },
-                title: Ve ? `${W.label} (${Ve})` : W.label,
+                title: Je ? `${W.label} (${Je})` : W.label,
                 className: `inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium text-foreground disabled:cursor-not-allowed disabled:opacity-40 ${jt}`
               }, [
                 r("span", { key: "label" }, W.label),
-                Ve ? r("kbd", {
+                Je ? r("kbd", {
                   key: "shortcut",
                   className: "rounded border border-border/70 bg-background/70 px-1 py-0.5 font-mono text-[10px] leading-none text-secondary"
-                }, Ve) : null
+                }, Je) : null
               ]);
             }),
             r("div", { key: "frame-actions", className: "ml-auto flex items-center gap-1" }, [
@@ -6800,72 +6807,72 @@ function Pu(e) {
                 key: "previous-frame",
                 type: "button",
                 disabled: !at.videoFile,
-                onClick: () => Zn(-1),
+                onClick: () => er(-1),
                 title: "Previous frame",
                 "aria-label": "Previous frame",
                 className: "inline-flex rounded-md border border-border bg-card p-1.5 text-foreground hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-40"
-              }, r(gl, { className: "h-4 w-4", "aria-hidden": !0 })),
+              }, r(fl, { className: "h-4 w-4", "aria-hidden": !0 })),
               r("button", {
                 key: "next-frame",
                 type: "button",
                 disabled: !at.videoFile,
-                onClick: () => Zn(1),
+                onClick: () => er(1),
                 title: "Next frame",
                 "aria-label": "Next frame",
                 className: "inline-flex rounded-md border border-border bg-card p-1.5 text-foreground hover:bg-muted/50 disabled:cursor-not-allowed disabled:opacity-40"
               }, r(pl, { className: "h-4 w-4", "aria-hidden": !0 }))
             ])
           ]),
-          Ut ? r("div", {
+          Kt ? r("div", {
             key: "separator",
             role: "separator",
             tabIndex: 0,
             "aria-label": "Resize player and swimlanes",
             "aria-orientation": "horizontal",
-            "aria-valuemin": Math.round(In.minimum * 100),
-            "aria-valuemax": Math.round(In.maximum * 100),
+            "aria-valuemin": Math.round(Cn.minimum * 100),
+            "aria-valuemax": Math.round(Cn.maximum * 100),
             "aria-valuenow": Math.round(j.timelineRatio * 100),
             "aria-valuetext": `Swimlanes use ${Math.round(j.timelineRatio * 100)} percent of the media area`,
             title: "Drag or use Up/Down to resize · Shift for larger steps · double-click to reset",
             onPointerDown: _,
             onPointerMove: ue,
             onKeyDown: be,
-            onDoubleClick: () => nr(Ot.timelineRatio),
+            onDoubleClick: () => rr(Ot.timelineRatio),
             className: "flex items-center justify-center rounded-sm hover:bg-muted/40 focus:outline-none focus:ring-2 focus:ring-accent",
             style: { touchAction: "none", cursor: "row-resize" }
           }, r("span", { className: "h-1 w-16 rounded-full bg-border" })) : null,
-          r("div", { key: "timeline", className: "min-h-0", style: Ut ? void 0 : { height: "20rem" } }, r(Du, {
-            segments: Tr,
-            shotBoundaries: Qn,
+          r("div", { key: "timeline", className: "min-h-0", style: Kt ? void 0 : { height: "20rem" } }, r(Pu, {
+            segments: Rr,
+            shotBoundaries: Xn,
             segmentGroups: nt,
             performerSlots: rt,
             collapsedGroupKeys: Q,
-            selectedGroupKey: en,
+            selectedGroupKey: tn,
             selectedSegmentId: Ct == null ? void 0 : Ct.id,
-            selectedSegmentIds: cn,
-            duration: Cr,
+            selectedSegmentIds: un,
+            duration: $r,
             currentTime: k,
-            zoom: tr,
-            onZoomChange: Nr,
-            onSelectGroup: Yn,
-            onToggleGroup: $r,
-            onSelect: (W, Ve) => kt(W, Ve),
+            zoom: nr,
+            onZoomChange: Ir,
+            onSelectGroup: Qn,
+            onToggleGroup: Tr,
+            onSelect: (W, Je) => kt(W, Je),
             onSelectSegments: bt,
             onSelectAll: dt,
-            onConfigureTag: (W) => Sr(W),
+            onConfigureTag: (W) => xr(W),
             onSeekTime: (W) => {
-              var Ve;
-              return (Ve = Dt.current) == null ? void 0 : Ve.call(Dt, W, !1);
+              var Je;
+              return (Je = Dt.current) == null ? void 0 : Je.call(Dt, W, !1);
             },
             centerRef: h,
             showReviewState: P,
             swimlaneTitleWidth: j.swimlaneTitleWidth,
-            onSwimlaneTitleWidthChange: (W) => qn((Ve) => ({ ...Ve, swimlaneTitleWidth: W }))
+            onSwimlaneTitleWidthChange: (W) => Wn((Je) => ({ ...Je, swimlaneTitleWidth: W }))
           }))
         ])
       ])
     ]),
-    L ? r(Jo, {
+    L ? r(Yo, {
       key: `configure-tag:${L.tagId}`,
       tagId: L.tagId,
       tagName: L.tagName,
@@ -6873,59 +6880,59 @@ function Pu(e) {
       onSaved: gt,
       onClose: () => {
         const W = L.trigger;
-        Sr(null), requestAnimationFrame(() => {
-          var Ve;
-          W != null && W.isConnected ? W.focus({ preventScroll: !0 }) : (Ve = Z.current) == null || Ve.focus({ preventScroll: !0 });
+        xr(null), requestAnimationFrame(() => {
+          var Je;
+          W != null && W.isConnected ? W.focus({ preventScroll: !0 }) : (Je = Z.current) == null || Je.focus({ preventScroll: !0 });
         });
       }
     }) : null,
-    ye ? r(Cu, {
+    ye ? r(Tu, {
       key: "publish-approved-dialog",
       drafts: Tt,
-      processing: Ie === -1,
+      processing: Ce === -1,
       error: me,
       cancelButtonRef: z,
       onConfirm: ee,
-      onClose: p
+      onClose: f
     }) : null,
-    je ? r(Tu, {
+    xe ? r(Eu, {
       key: "rejected-deletion-dialog",
-      preview: je,
+      preview: xe,
       onConfirm: () => {
-        D(je), requestAnimationFrame(() => {
+        D(xe), requestAnimationFrame(() => {
           var W;
           return (W = Z.current) == null ? void 0 : W.focus({ preventScroll: !0 });
         });
       },
       onClose: () => {
-        Vn(null), requestAnimationFrame(() => {
+        Jn(null), requestAnimationFrame(() => {
           var W;
           return (W = Z.current) == null ? void 0 : W.focus({ preventScroll: !0 });
         });
       }
     }) : null,
-    mn ? r(ku, {
+    gn ? r(Nu, {
       key: "shortcuts-dialog",
       reviewMode: P,
-      bindings: Rr,
-      onClose: () => wr(!1)
+      bindings: Er,
+      onClose: () => Nr(!1)
     }) : null,
-    I ? r(wu, {
+    I ? r(Iu, {
       key: "incorrect-examples-dialog",
       examples: A,
       exporting: ie,
       removingExampleId: We,
-      onExport: f,
-      onRemove: tt,
-      onClose: () => kr(!1)
+      onExport: p,
+      onRemove: He,
+      onClose: () => wr(!1)
     }) : null
   ]);
 }
-function Lu(e) {
-  const { allSwimlanes: t, editorRef: n, performerSlots: o, seekRef: i, segmentGroups: a, segments: s, selectedSegmentId: l, selectedSegmentIds: d, selectionAnchorIdRef: c, selectionRangeBaseIdsRef: u, setCollapsedSegmentGroups: m, setEditorFilters: f, setHideDerivedSegments: h, setSaveMessage: g, setSelectedSegmentGroupKey: y, setSelectedSegmentId: x, setSelectedSegmentIds: N } = e;
-  function p(L) {
+function Fu(e) {
+  const { allSwimlanes: t, editorRef: n, performerSlots: o, seekRef: i, segmentGroups: a, segments: s, selectedSegmentId: l, selectedSegmentIds: d, selectionAnchorIdRef: c, selectionRangeBaseIdsRef: u, setCollapsedSegmentGroups: m, setEditorFilters: p, setHideDerivedSegments: h, setSaveMessage: g, setSelectedSegmentGroupKey: y, setSelectedSegmentId: x, setSelectedSegmentIds: N } = e;
+  function f(L) {
     const $ = _t(t, L);
-    $ && m((S) => es(S, $));
+    $ && m((S) => ts(S, $));
   }
   function E(L) {
     x(L), N(L == null ? [] : [L]), c.current = L, u.current = [];
@@ -6936,14 +6943,14 @@ function Lu(e) {
     additive: k = !1,
     rangeSegmentIds: D = null
   } = {}) {
-    var U, T;
-    const B = _l({
+    var K, T;
+    const B = zl({
       selectedSegmentIds: d,
       activeSegmentId: l,
       anchorSegmentId: c.current,
       rangeBaseSegmentIds: u.current
     }, L.id, D, k);
-    N(B.selectedSegmentIds), x(B.activeSegmentId), c.current = B.anchorSegmentId, u.current = B.rangeBaseSegmentIds, B.activeSegmentId != null && y(_t(t, B.activeSegmentId)), p(L.id), $ && ((U = n.current) == null || U.focus({ preventScroll: !0 })), S && ((T = i.current) == null || T.call(i, L.startSec, !1));
+    N(B.selectedSegmentIds), x(B.activeSegmentId), c.current = B.anchorSegmentId, u.current = B.rangeBaseSegmentIds, B.activeSegmentId != null && y(_t(t, B.activeSegmentId)), f(L.id), $ && ((K = n.current) == null || K.focus({ preventScroll: !0 })), S && ((T = i.current) == null || T.call(i, L.startSec, !1));
   }
   function V(L) {
     const $ = Ul(
@@ -6951,21 +6958,21 @@ function Lu(e) {
       l,
       L
     );
-    N($.selectedSegmentIds), x($.activeSegmentId), c.current = $.activeSegmentId, u.current = [], $.activeSegmentId != null && (y(_t(t, $.activeSegmentId)), p($.activeSegmentId));
+    N($.selectedSegmentIds), x($.activeSegmentId), c.current = $.activeSegmentId, u.current = [], $.activeSegmentId != null && (y(_t(t, $.activeSegmentId)), f($.activeSegmentId));
   }
   function P() {
     var S;
-    const L = Hl(s), $ = L.includes(l) ? l : L[0] ?? null;
-    f(Gt({})), h(!1), N(L), x($), c.current = $, u.current = [], $ != null && y(_t(
-      vn(s, a, o),
+    const L = ql(s), $ = L.includes(l) ? l : L[0] ?? null;
+    p(Gt({})), h(!1), N(L), x($), c.current = $, u.current = [], $ != null && y(_t(
+      Sn(s, a, o),
       $
     )), g(L.length === 0 ? "There are no segments to select." : `${L.length} segments selected. Collapsed Segment groups keep their selected segments.`), (S = n.current) == null || S.focus({ preventScroll: !0 });
   }
-  return { revealSegmentGroupForSelection: p, replaceSegmentSelection: E, selectSegment: Q, selectSegmentCollection: V, selectAllVideoSegments: P };
+  return { revealSegmentGroupForSelection: f, replaceSegmentSelection: E, selectSegment: Q, selectSegmentCollection: V, selectAllVideoSegments: P };
 }
-function ju(e) {
-  const { acceptHistory: t, acquireSaveLock: n, compatibilityMode: o, detail: i, detailPanelRef: a, dispatchPendingChanges: s, enqueueSave: l, getSaveQueueSnapshot: d, pendingChanges: c, stableSaveIdentity: u, historyRef: m, onConflict: f, onDetailChange: h, onReload: g, recordHistoryAction: y, revealSegmentGroupForSelection: x, savingSegmentId: N, selectedGroups: p, selectedSegment: E, selectedSegmentIdRef: Q, selectedSegments: V, selectionAnchorIdRef: P, selectionRangeBaseIdsRef: L, setMergeConfirmation: $, setSaveMessage: S, setSelectedSegmentId: k, setSelectedSegmentIds: D, video: B } = e;
-  function U() {
+function Gu(e) {
+  const { acceptHistory: t, acquireSaveLock: n, compatibilityMode: o, detail: i, detailPanelRef: a, dispatchPendingChanges: s, enqueueSave: l, getSaveQueueSnapshot: d, pendingChanges: c, stableSaveIdentity: u, historyRef: m, onConflict: p, onDetailChange: h, onReload: g, recordHistoryAction: y, revealSegmentGroupForSelection: x, savingSegmentId: N, selectedGroups: f, selectedSegment: E, selectedSegmentIdRef: Q, selectedSegments: V, selectionAnchorIdRef: P, selectionRangeBaseIdsRef: L, setMergeConfirmation: $, setSaveMessage: S, setSelectedSegmentId: k, setSelectedSegmentIds: D, video: B } = e;
+  function K() {
     $(null), requestAnimationFrame(() => {
       var j;
       return (j = a.current) == null ? void 0 : j.focus({ preventScroll: !0 });
@@ -6973,135 +6980,135 @@ function ju(e) {
   }
   async function T(j = !1, Z = !1, ie = null) {
     if (N != null) return;
-    const ae = ie || Xa(
-      p,
+    const ae = ie || Za(
+      f,
       { nativeOnly: !o }
     );
     if (!ae) {
       S("Select at least two segments from one swimlane.");
       return;
     }
-    if (!j && va()) {
+    if (!j && Sa()) {
       $(ae);
       return;
     }
-    Z && Sa(!1);
-    const ve = ae.endSec == null ? "open end" : Ge(ae.endSec);
+    Z && xa(!1);
+    const ve = ae.endSec == null ? "open end" : Fe(ae.endSec);
     let de = ae.segments[0];
-    const De = o ? null : Ft(ae.segments, !1), be = o ? null : crypto.randomUUID(), _ = ae.segments.map((H) => H.id), ue = Dc(i, ae.segments).segments.find((H) => H.id === de.id), fe = {
+    const De = o ? null : Ft(ae.segments, !1), be = o ? null : Jt(), _ = ae.segments.map((H) => H.id), ue = Pc(i, ae.segments).segments.find((H) => H.id === de.id), pe = {
       startSec: ue.startSec,
       endSec: ue.endSec,
       sourceKey: ue.sourceKey,
       sourceRunId: ue.sourceRunId,
       confidence: ue.confidence,
       isDerived: ue.isDerived
-    }, ke = n("merge", ae.segments[0].id);
-    if (!ke) return;
-    U();
+    }, we = n("merge", ae.segments[0].id);
+    if (!we) return;
+    K();
     const Se = Mt();
     s({
       type: "add",
-      entry: { id: Se, op: "merge", targets: ae.segments.map(ft), values: fe }
+      entry: { id: Se, op: "merge", targets: ae.segments.map(pt), values: pe }
     }), D([de.id]), k(de.id), P.current = de.id, L.current = [];
     try {
       const H = ae.segments.slice(1);
       if (!o || de.nativeSegmentId != null) {
-        const we = H.map((w) => {
+        const Ne = H.map((w) => {
           const F = `merge-native-selection:${B.id}:${de.id}:${w.id}:${de.updatedAt}:${w.updatedAt}`;
-          return { key: F, operationId: Je(F), segmentId: w.id, expectedUpdatedAt: w.updatedAt };
+          return { key: F, operationId: Ye(F), segmentId: w.id, expectedUpdatedAt: w.updatedAt };
         }), le = await re(`/videos/${B.id}/segments/merge-selection`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             survivorSegmentId: de.id,
             expectedSurvivorUpdatedAt: de.updatedAt,
-            consumedSegments: we.map(({ key: w, ...F }) => F),
+            consumedSegments: Ne.map(({ key: w, ...F }) => F),
             historyReceiptId: be
           })
         });
-        de = le.survivor, h((w) => qi(w, le), B.id), s({ type: "confirm", key: Se, applied: !0 }), we.forEach(({ key: w }) => Ye(w));
+        de = le.survivor, h((w) => Wi(w, le), B.id), s({ type: "confirm", key: Se, applied: !0 }), Ne.forEach(({ key: w }) => Qe(w));
       } else {
-        const we = H.map((w) => {
+        const Ne = H.map((w) => {
           const F = `merge-draft-selection:${B.id}:${de.itemId}:${w.itemId}:${de.revision}:${w.revision}`;
-          return { key: F, operationId: Je(F), itemId: w.itemId, expectedRevision: w.revision };
+          return { key: F, operationId: Ye(F), itemId: w.itemId, expectedRevision: w.revision };
         }), le = await re(`/videos/${B.id}/drafts/merge-selection`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             survivorItemId: de.itemId,
             expectedSurvivorRevision: de.revision,
-            consumedDrafts: we.map(({ key: w, ...F }) => F)
+            consumedDrafts: Ne.map(({ key: w, ...F }) => F)
           })
         });
-        de = le.survivor, h((w) => qi(w, le), B.id), s({ type: "confirm", key: Se, applied: !0 }), we.forEach(({ key: w }) => Ye(w));
+        de = le.survivor, h((w) => Wi(w, le), B.id), s({ type: "confirm", key: Se, applied: !0 }), Ne.forEach(({ key: w }) => Qe(w));
       }
-      D([de.id]), k(de.id), P.current = de.id, L.current = [], o ? t(Xt) : await y(
+      D([de.id]), k(de.id), P.current = de.id, L.current = [], o ? t(Zt) : await y(
         "segments.merge",
         `Merged ${ae.segments.length} segments`,
         De,
         Ft([de], !1),
         be
-      ), x(de.id), S(`${ae.segments.length} segments merged into ${Ge(ae.startSec)} – ${ve}.`);
+      ), x(de.id), S(`${ae.segments.length} segments merged into ${Fe(ae.startSec)} – ${ve}.`);
     } catch (H) {
-      s({ type: "discard", key: Se }), D(_), k((E == null ? void 0 : E.id) ?? _[0] ?? null), P.current = (E == null ? void 0 : E.id) ?? _[0] ?? null, L.current = [], H.status === 409 ? await f() : S(H.message || "Unable to merge selected segments.");
+      s({ type: "discard", key: Se }), D(_), k((E == null ? void 0 : E.id) ?? _[0] ?? null), P.current = (E == null ? void 0 : E.id) ?? _[0] ?? null, L.current = [], H.status === 409 ? await p() : S(H.message || "Unable to merge selected segments.");
     } finally {
-      ke();
+      we();
     }
   }
   function q(j, Z = V, ie = E) {
     if (Z.length === 0) return Promise.resolve(null);
-    const ae = nd(j, Z, ie), ve = Math.max(0, ae.identities.indexOf(ae.activeIdentity)), de = d(), De = ns(de) != null || de.queued.some((H) => to(H.targets, ae.identities.map(u))), be = Wo(Z, (c || []).filter((H) => H.op !== "insert")), _ = Oi(be, j), ue = be.filter((H) => H.reviewState !== _).map(ft), fe = ue.length > 0 ? Mt() : null;
-    fe && s({
+    const ae = rd(j, Z, ie), ve = Math.max(0, ae.identities.indexOf(ae.activeIdentity)), de = d(), De = rs(de) != null || de.queued.some((H) => no(H.targets, ae.identities.map(u))), be = Vo(Z, (c || []).filter((H) => H.op !== "insert")), _ = Pi(be, j), ue = be.filter((H) => H.reviewState !== _).map(pt), pe = ue.length > 0 ? Mt() : null;
+    pe && s({
       type: "add",
-      entry: { id: fe, op: "patch", targets: ue, values: { reviewState: _ } }
+      entry: { id: pe, op: "patch", targets: ue, values: { reviewState: _ } }
     });
-    const ke = () => {
-      fe && s({ type: "discard", key: fe });
+    const we = () => {
+      pe && s({ type: "discard", key: pe });
     }, Se = l({
       kind: "review",
       lockId: ae.activeIdentity.id,
       targets: ae.identities,
       whenBusy: "enqueue",
       // The queue may retarget identities (a created segment receiving its saved id), so read them when the task runs.
-      run: (H) => (ke(), Y(H, {
+      run: (H) => (we(), Y(H, {
         ...ae,
         identities: H.targets,
         activeIdentity: H.targets[ve]
       }))
     });
-    return Se ? (De && S(`${j === "approved" ? "Approval" : "Rejection"} queued…`), Se.done.then((H) => (H.status !== "fulfilled" && ke(), H))) : (ke(), S("Wait for the history restore to finish."), Promise.resolve(null));
+    return Se ? (De && S(`${j === "approved" ? "Approval" : "Rejection"} queued…`), Se.done.then((H) => (H.status !== "fulfilled" && we(), H))) : (we(), S("Wait for the history restore to finish."), Promise.resolve(null));
   }
   async function Y({ detail: j, segments: Z, onConflict: ie, onReload: ae }, ve) {
     var le;
-    const de = rd(ve, Z);
+    const de = od(ve, Z);
     if (!de) {
       S("The queued review could not find its segment after refreshing.");
       return;
     }
-    const { requestedState: De, selectedSegments: be, selectedSegment: _ } = de, ue = Oi(be, De), fe = be.filter((w) => w.reviewState !== ue);
-    if (fe.length === 0) return;
-    const ke = be.map((w) => ({
+    const { requestedState: De, selectedSegments: be, selectedSegment: _ } = de, ue = Pi(be, De), pe = be.filter((w) => w.reviewState !== ue);
+    if (pe.length === 0) return;
+    const we = be.map((w) => ({
       id: w.id,
       itemId: w.itemId,
       nativeSegmentId: w.nativeSegmentId
-    })), Se = ke.find((w) => w.id === (_ == null ? void 0 : _.id)) || ke[0], H = (w, F = !1) => {
-      if (!(w != null && w.segments) || !F && !wo(Q.current, Se.id))
+    })), Se = we.find((w) => w.id === (_ == null ? void 0 : _.id)) || we[0], H = (w, F = !1) => {
+      if (!(w != null && w.segments) || !F && !No(Q.current, Se.id))
         return;
-      const A = ke.map((b) => mt(w == null ? void 0 : w.segments, b)).filter(Boolean), I = mt(w == null ? void 0 : w.segments, Se) || A[0] || null;
+      const A = we.map((b) => mt(w == null ? void 0 : w.segments, b)).filter(Boolean), I = mt(w == null ? void 0 : w.segments, Se) || A[0] || null;
       D(A.map((b) => b.id)), k((I == null ? void 0 : I.id) ?? null), P.current = (I == null ? void 0 : I.id) ?? null, L.current = [];
     };
-    S(`Updating ${fe.length} selected segment${fe.length === 1 ? "" : "s"}…`);
-    const we = Mt();
+    S(`Updating ${pe.length} selected segment${pe.length === 1 ? "" : "s"}…`);
+    const Ne = Mt();
     s({
       type: "add",
-      entry: { id: we, op: "patch", targets: fe.map(ft), values: { reviewState: ue } }
+      entry: { id: Ne, op: "patch", targets: pe.map(pt), values: { reviewState: ue } }
     });
     try {
       const w = await re(`/videos/${B.id}/segments/review-state`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          operationId: crypto.randomUUID(),
+          operationId: Jt(),
           expectedHistoryRevision: m.current.revision,
           reviewState: ue,
           segments: be.map((b) => b.published ? {
@@ -7116,15 +7123,15 @@ function ju(e) {
         b.requestedNativeSegmentId != null ? `native:${b.requestedNativeSegmentId}` : `item:${b.requestedItemId}`,
         b
       ]));
-      if (ke.forEach((b) => {
+      if (we.forEach((b) => {
         const G = F.get(b.nativeSegmentId != null ? `native:${b.nativeSegmentId}` : `item:${b.itemId}`);
         G && (b.nativeSegmentId = G.nativeSegmentId, b.itemId = G.itemId);
       }), w.history && t(w.history), ue === "rejected" && !w.editorDelta || (w.items || []).some((b) => b.requestedNativeSegmentId != null && b.nativeSegmentId !== b.requestedNativeSegmentId)) {
         const b = await ae();
-        s({ type: "confirm", key: we, applied: b != null }), H(b), S(`${w.updatedCount} selected segment${w.updatedCount === 1 ? "" : "s"} ${ue === "rejected" ? "rejected" : "reset to unreviewed"}.`);
+        s({ type: "confirm", key: Ne, applied: b != null }), H(b), S(`${w.updatedCount} selected segment${w.updatedCount === 1 ? "" : "s"} ${ue === "rejected" ? "rejected" : "reset to unreviewed"}.`);
         return;
       }
-      const I = w.editorDelta ? (b) => sn(b, w.editorDelta) : (b) => ({
+      const I = w.editorDelta ? (b) => ln(b, w.editorDelta) : (b) => ({
         ...b,
         approvedSetVersion: w.approvedSetVersion || b.approvedSetVersion,
         segments: (b.segments || []).map((G) => {
@@ -7141,54 +7148,54 @@ function ju(e) {
           } : G;
         })
       });
-      h(I, B.id), s({ type: "confirm", key: we, applied: !0 }), H(I(j)), S(`${w.updatedCount} selected segment${w.updatedCount === 1 ? "" : "s"} ${ue === "approved" ? "approved" : ue === "rejected" ? "rejected" : "reset to unreviewed"}.`);
+      h(I, B.id), s({ type: "confirm", key: Ne, applied: !0 }), H(I(j)), S(`${w.updatedCount} selected segment${w.updatedCount === 1 ? "" : "s"} ${ue === "approved" ? "approved" : ue === "rejected" ? "rejected" : "reset to unreviewed"}.`);
     } catch (w) {
-      s({ type: "discard", key: we }), w.status === 409 && ((le = w.payload) != null && le.currentHistory) && t(w.payload.currentHistory);
+      s({ type: "discard", key: Ne }), w.status === 409 && ((le = w.payload) != null && le.currentHistory) && t(w.payload.currentHistory);
       const F = w.status === 409 ? await ie() : j;
       H(F, !0), S(w.message || "Unable to update the selected segments.");
     }
   }
-  return { closeMergeConfirmation: U, mergeSelectedSwimlane: T, saveSelectedReviewState: q };
+  return { closeMergeConfirmation: K, mergeSelectedSwimlane: T, saveSelectedReviewState: q };
 }
-function Fu(e) {
-  const { acceptHistory: t, acquireSaveLock: n, allSwimlanes: o, autoAssignCandidates: i, autoAssigning: a, binEmptyingRef: s, canMoveSelectionToBin: l, closeTagEditing: d, compatibilityMode: c, creatingSegmentId: u, detail: m, displayedSelectedSegment: f, editorFilters: h, editorRef: g, cancelSaveTasks: y, dispatchPendingChanges: x, enqueueSave: N, stableSaveIdentity: p, exportingExamples: E, hideDerivedSegments: Q, incorrectExamples: V, lineage: P, materializeButtonRef: L, materializePreview: $, materializeRestoreFocusRef: S, materializing: k, mutateSegment: D, runSegmentMutation: B, pendingChanges: U, onConflict: T, onDetailChange: q, onReload: Y, performerSlots: j, recordHistoryAction: Z, refreshMaterializationPreview: ie, removingExampleId: ae, revealSegmentGroupForSelection: ve, savingSegmentId: de, segmentGroups: De, segments: be, selectedSegment: _, selectedSegmentIdRef: ue, selectedSegments: fe, selectionAnchorIdRef: ke, selectionRangeBaseIdsRef: Se, setAutoAssignError: H, setAutoAssignOpen: we, setAutoAssigning: le, setEditorFilters: w, setExportingExamples: F, setHideDerivedSegments: A, setIncorrectExamples: I, setMaterializeError: b, setMaterializeLoading: G, setMaterializeOpen: O, setMaterializePreview: X, setMaterializing: C, setRejectedDeletionPreview: ce, setRemovingExampleId: Ne, setSaveMessage: te, setSelectedSegmentGroupKey: v, setSelectedSegmentId: R, setSelectedSegmentIds: ne, swimlanes: se, video: J } = e;
-  async function Fe() {
-    var Ae, Te, Ze;
-    if (fe.length === 0 || !_ || de != null) return;
-    const z = $c(fe, V), ee = z.segments;
+function Bu(e) {
+  const { acceptHistory: t, acquireSaveLock: n, allSwimlanes: o, autoAssignCandidates: i, autoAssigning: a, binEmptyingRef: s, canMoveSelectionToBin: l, closeTagEditing: d, compatibilityMode: c, creatingSegmentId: u, detail: m, displayedSelectedSegment: p, editorFilters: h, editorRef: g, cancelSaveTasks: y, dispatchPendingChanges: x, enqueueSave: N, stableSaveIdentity: f, exportingExamples: E, hideDerivedSegments: Q, incorrectExamples: V, lineage: P, materializeButtonRef: L, materializePreview: $, materializeRestoreFocusRef: S, materializing: k, mutateSegment: D, runSegmentMutation: B, pendingChanges: K, onConflict: T, onDetailChange: q, onReload: Y, performerSlots: j, recordHistoryAction: Z, refreshMaterializationPreview: ie, removingExampleId: ae, revealSegmentGroupForSelection: ve, savingSegmentId: de, segmentGroups: De, segments: be, selectedSegment: _, selectedSegmentIdRef: ue, selectedSegments: pe, selectionAnchorIdRef: we, selectionRangeBaseIdsRef: Se, setAutoAssignError: H, setAutoAssignOpen: Ne, setAutoAssigning: le, setEditorFilters: w, setExportingExamples: F, setHideDerivedSegments: A, setIncorrectExamples: I, setMaterializeError: b, setMaterializeLoading: G, setMaterializeOpen: O, setMaterializePreview: X, setMaterializing: C, setRejectedDeletionPreview: ce, setRemovingExampleId: Ie, setSaveMessage: te, setSelectedSegmentGroupKey: v, setSelectedSegmentId: R, setSelectedSegmentIds: ne, swimlanes: se, video: J } = e;
+  async function je() {
+    var Ve, Oe, et;
+    if (pe.length === 0 || !_ || de != null) return;
+    const z = Rc(pe, V), ee = z.segments;
     if (ee.length === 0) return;
-    const me = fe.map((Ke) => ({
+    const me = pe.map((Ke) => ({
       id: Ke.id,
       itemId: Ke.itemId,
       nativeSegmentId: Ke.nativeSegmentId
-    })), ye = me.find((Ke) => Ke.id === _.id) || me[0], ge = [], Oe = [];
-    let Me = !1, Qe = m, je = !1;
-    const tt = [], We = n("feedback", ye.id);
+    })), ye = me.find((Ke) => Ke.id === _.id) || me[0], fe = [], Ae = [];
+    let Me = !1, Xe = m, xe = !1;
+    const He = [], We = n("feedback", ye.id);
     if (We) {
       te(z.action === "remove" ? `Removing ${ee.length} selected incorrect example${ee.length === 1 ? "" : "s"}…` : `Collecting ${ee.length} selected segment${ee.length === 1 ? "" : "s"} as incorrect AI feedback…`);
       try {
-        const Ke = async (Ee, Ce) => {
-          const dt = Ee.nativeSegmentId != null, kt = z.action === "remove" ? `incorrect-example-remove:${J.id}:${Ce == null ? void 0 : Ce.id}:${Ce == null ? void 0 : Ce.revision}:${Ce == null ? void 0 : Ce.representationRevision}` : `incorrect-example-collect:${J.id}:${dt ? `native:${Ee.nativeSegmentId}:${Ee.updatedAt}` : `item:${Ee.itemId}:${Ee.revision}`}`;
-          if (z.action === "remove" && !Ce)
+        const Ke = async (Ee, $e) => {
+          const dt = Ee.nativeSegmentId != null, kt = z.action === "remove" ? `incorrect-example-remove:${J.id}:${$e == null ? void 0 : $e.id}:${$e == null ? void 0 : $e.revision}:${$e == null ? void 0 : $e.representationRevision}` : `incorrect-example-collect:${J.id}:${dt ? `native:${Ee.nativeSegmentId}:${Ee.updatedAt}` : `item:${Ee.itemId}:${Ee.revision}`}`;
+          if (z.action === "remove" && !$e)
             throw new Error("The incorrect-example collection changed. Reload and try again.");
           let bt;
           try {
             bt = z.action === "remove" ? await re(
-              `/videos/${J.id}/incorrect-examples/${Ce.id}/remove`,
+              `/videos/${J.id}/incorrect-examples/${$e.id}/remove`,
               {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                  operationId: Je(kt),
-                  expectedExampleRevision: Ce.revision,
-                  expectedRepresentationRevision: Ce.representationRevision
+                  operationId: Ye(kt),
+                  expectedExampleRevision: $e.revision,
+                  expectedRepresentationRevision: $e.representationRevision
                 })
               }
             ) : await re(`/videos/${J.id}/incorrect-examples/collect`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
-                operationId: Je(kt),
+                operationId: Ye(kt),
                 nativeSegmentId: dt ? Ee.nativeSegmentId : null,
                 itemId: dt ? null : Ee.itemId,
                 expectedUpdatedAt: dt ? Ee.updatedAt : null,
@@ -7198,96 +7205,96 @@ function Fu(e) {
           } catch (qt) {
             throw qt.operationKey = kt, qt;
           }
-          if (!Tc(z.action, bt))
+          if (!Ec(z.action, bt))
             throw new Error("The server returned an unexpected incorrect-example state. Reload and try again.");
-          return Ye(kt), bt;
+          return Qe(kt), bt;
         };
         for (const Ee of ee) {
-          const Ce = z.action === "remove" ? V.find((dt) => dt.itemId != null && dt.itemId === Ee.itemId) : null;
+          const $e = z.action === "remove" ? V.find((dt) => dt.itemId != null && dt.itemId === Ee.itemId) : null;
           try {
             const dt = me.find((St) => St.id === Ee.id);
             let kt = mt(
-              Qe == null ? void 0 : Qe.segments,
+              Xe == null ? void 0 : Xe.segments,
               dt
             ) || Ee, bt;
             try {
-              bt = await Ke(kt, Ce);
+              bt = await Ke(kt, $e);
             } catch (St) {
-              if (St.status === 409 && ((Te = (Ae = St.payload) == null ? void 0 : Ae.result) == null ? void 0 : Te.code) === "OPERATION_REPLAYED")
-                Qe = await re(
+              if (St.status === 409 && ((Oe = (Ve = St.payload) == null ? void 0 : Ve.result) == null ? void 0 : Oe.code) === "OPERATION_REPLAYED")
+                Xe = await re(
                   `/videos/${J.id}/editor`
-                ), je = !0, tt.length = 0, Ye(St.operationKey), bt = St.payload.result;
+                ), xe = !0, He.length = 0, Qe(St.operationKey), bt = St.payload.result;
               else {
                 if (z.action !== "collect" || St.status !== 409) throw St;
                 const Ct = await re(
                   `/videos/${J.id}/editor`
                 );
-                Qe = Ct, je = !0, tt.length = 0;
-                const en = mt(
+                Xe = Ct, xe = !0, He.length = 0;
+                const tn = mt(
                   Ct == null ? void 0 : Ct.segments,
                   dt
                 );
-                if (!en) throw St;
-                kt = en, bt = await Ke(kt, null);
+                if (!tn) throw St;
+                kt = tn, bt = await Ke(kt, null);
               }
             }
-            dt && bt.itemId != null && (dt.itemId = bt.itemId), Qe = sn(
-              Qe,
+            dt && bt.itemId != null && (dt.itemId = bt.itemId), Xe = ln(
+              Xe,
               bt.editorDelta
-            ), tt.push(bt.editorDelta);
-            const qt = { segment: Ee, result: bt, example: Ce };
-            ge.push(qt);
+            ), He.push(bt.editorDelta);
+            const qt = { segment: Ee, result: bt, example: $e };
+            fe.push(qt);
           } catch (dt) {
-            if (Oe.push(dt), ![400, 404, 409].includes(dt.status)) break;
+            if (Ae.push(dt), ![400, 404, 409].includes(dt.status)) break;
           }
         }
-        if (c && ge.length > 0) {
-          const Ee = z.action === "remove", Ce = ge.length;
+        if (c && fe.length > 0) {
+          const Ee = z.action === "remove", $e = fe.length;
           await Z(
             Ee ? "feedback.remove" : "feedback.collect",
-            Ee ? `Removed ${Ce} incorrect AI example${Ce === 1 ? "" : "s"}` : `Collected ${Ce} incorrect AI example${Ce === 1 ? "" : "s"}`,
-            Pr(ge, Ee),
-            Pr(ge, !Ee)
+            Ee ? `Removed ${$e} incorrect AI example${$e === 1 ? "" : "s"}` : `Collected ${$e} incorrect AI example${$e === 1 ? "" : "s"}`,
+            Lr(fe, Ee),
+            Lr(fe, !Ee)
           ) || (Me = !0);
         }
-        ge.some(({ result: Ee }) => Ee.representation === "basicNativeBin") && cr();
-        const Ue = wo(
+        fe.some(({ result: Ee }) => Ee.representation === "basicNativeBin") && ur();
+        const Be = No(
           ue.current,
           ye.id
-        ), Ie = z.action === "collect" && ge.some(({ segment: Ee }) => Ee.id === ye.id), Bt = ge.map(({ segment: Ee }) => Ee.id), He = Ie ? Ur(
+        ), Ce = z.action === "collect" && fe.some(({ segment: Ee }) => Ee.id === ye.id), Bt = fe.map(({ segment: Ee }) => Ee.id), ze = Ce ? Ur(
           se,
-          Br(o, ye.id),
+          Kr(o, ye.id),
           { removedIds: Bt }
-        ) : null, vt = Ie ? (He == null ? void 0 : He.id) ?? null : ye.id;
-        Ue && Ie && (ne(He ? [He.id] : []), R((He == null ? void 0 : He.id) ?? Ln), ke.current = (He == null ? void 0 : He.id) ?? null, Se.current = []);
+        ) : null, vt = Ce ? (ze == null ? void 0 : ze.id) ?? null : ye.id;
+        Be && Ce && (ne(ze ? [ze.id] : []), R((ze == null ? void 0 : ze.id) ?? jn), we.current = (ze == null ? void 0 : ze.id) ?? null, Se.current = []);
         const Dt = await re(`/videos/${J.id}/incorrect-examples`);
         I(Dt);
-        const nt = Qe;
-        if (q(je ? nt : (Ee) => tt.reduce(sn, Ee), J.id), Ue && wo(
+        const nt = Xe;
+        if (q(xe ? nt : (Ee) => He.reduce(ln, Ee), J.id), Be && No(
           ue.current,
           vt
         )) {
-          let Ee, Ce;
-          Ie ? (Ce = He ? mt(nt == null ? void 0 : nt.segments, {
-            id: He.id,
-            itemId: He.itemId,
-            nativeSegmentId: He.nativeSegmentId
-          }) : null, Ee = Ce ? [Ce] : []) : (Ee = me.map((dt) => mt(nt == null ? void 0 : nt.segments, dt)).filter(Boolean), Ce = mt(nt == null ? void 0 : nt.segments, ye) || Ee[0] || null), ne(Ee.map((dt) => dt.id)), R((Ce == null ? void 0 : Ce.id) ?? (Ie ? Ln : null)), ke.current = (Ce == null ? void 0 : Ce.id) ?? null, Se.current = [], v(Ce ? _t(o, Ce.id) : null), Ce && ve(Ce.id);
+          let Ee, $e;
+          Ce ? ($e = ze ? mt(nt == null ? void 0 : nt.segments, {
+            id: ze.id,
+            itemId: ze.itemId,
+            nativeSegmentId: ze.nativeSegmentId
+          }) : null, Ee = $e ? [$e] : []) : (Ee = me.map((dt) => mt(nt == null ? void 0 : nt.segments, dt)).filter(Boolean), $e = mt(nt == null ? void 0 : nt.segments, ye) || Ee[0] || null), ne(Ee.map((dt) => dt.id)), R(($e == null ? void 0 : $e.id) ?? (Ce ? jn : null)), we.current = ($e == null ? void 0 : $e.id) ?? null, Se.current = [], v($e ? _t(o, $e.id) : null), $e && ve($e.id);
         }
-        if (Oe.length > 0) {
-          const Ee = ((Ze = Oe[0]) == null ? void 0 : Ze.message) || "Only segments with registered AI provenance can be collected.";
-          ge.length === 0 ? te(Ee) : z.action === "remove" ? te(
-            `Partially removed ${ge.length} of ${ee.length} selected incorrect examples. ${Ee}`
+        if (Ae.length > 0) {
+          const Ee = ((et = Ae[0]) == null ? void 0 : et.message) || "Only segments with registered AI provenance can be collected.";
+          fe.length === 0 ? te(Ee) : z.action === "remove" ? te(
+            `Partially removed ${fe.length} of ${ee.length} selected incorrect examples. ${Ee}`
           ) : te(
-            `Partially collected ${ge.length} of ${ee.length} selected segments. ${Ee}`
+            `Partially collected ${fe.length} of ${ee.length} selected segments. ${Ee}`
           );
         } else if (z.action === "remove")
           te(
-            `${ge.length} incorrect example${ge.length === 1 ? "" : "s"} removed and ${ge.length === 1 ? "segment returned" : "segments returned"} to unreviewed.`
+            `${fe.length} incorrect example${fe.length === 1 ? "" : "s"} removed and ${fe.length === 1 ? "segment returned" : "segments returned"} to unreviewed.`
           );
         else {
-          const Ee = ge.filter(({ result: Ce }) => Ce.representation === "basicNativeBin").length;
-          te(Ee === ge.length ? `${ge.length} incorrect AI example${ge.length === 1 ? "" : "s"} collected and moved to the recycling bin.` : `${ge.length} incorrect AI example${ge.length === 1 ? "" : "s"} collected and ${ge.length === 1 ? "segment rejected" : "segments rejected"}.`);
+          const Ee = fe.filter(({ result: $e }) => $e.representation === "basicNativeBin").length;
+          te(Ee === fe.length ? `${fe.length} incorrect AI example${fe.length === 1 ? "" : "s"} collected and moved to the recycling bin.` : `${fe.length} incorrect AI example${fe.length === 1 ? "" : "s"} collected and ${fe.length === 1 ? "segment rejected" : "segments rejected"}.`);
         }
         Me && te("The change saved, but editor history could not be updated.");
       } catch (Ke) {
@@ -7305,39 +7312,39 @@ function Fu(e) {
       return;
     }
     try {
-      await $e(z);
+      await Te(z);
     } finally {
       ee();
     }
   }
-  async function $e(z) {
+  async function Te(z) {
     var me, ye;
-    Ne(z.id);
+    Ie(z.id);
     const ee = `incorrect-example-remove:${J.id}:${z.id}:${z.revision}:${z.representationRevision}`;
     try {
-      let ge, Oe = !1;
+      let fe, Ae = !1;
       try {
-        ge = await re(
+        fe = await re(
           `/videos/${J.id}/incorrect-examples/${z.id}/remove`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              operationId: Je(ee),
+              operationId: Ye(ee),
               expectedExampleRevision: z.revision,
               expectedRepresentationRevision: z.representationRevision
             })
           }
         );
-      } catch (je) {
-        if (je.status !== 409 || ((ye = (me = je.payload) == null ? void 0 : me.result) == null ? void 0 : ye.code) !== "OPERATION_REPLAYED")
-          throw je;
-        ge = je.payload.result, Oe = !0;
+      } catch (xe) {
+        if (xe.status !== 409 || ((ye = (me = xe.payload) == null ? void 0 : me.result) == null ? void 0 : ye.code) !== "OPERATION_REPLAYED")
+          throw xe;
+        fe = xe.payload.result, Ae = !0;
       }
-      Ye(ee);
+      Qe(ee);
       let Me = !0;
       if (c) {
-        const tt = [{ segment: mt(m.segments, {
+        const He = [{ segment: mt(m.segments, {
           itemId: z.itemId
         }) || {
           id: z.itemId == null ? null : -z.itemId,
@@ -7345,25 +7352,25 @@ function Fu(e) {
           nativeSegmentId: null,
           published: !1,
           revision: z.representationRevision
-        }, result: ge, example: z }];
+        }, result: fe, example: z }];
         Me = await Z(
           "feedback.remove",
           "Removed 1 incorrect AI example",
-          Pr(tt, !0),
-          Pr(tt, !1)
+          Lr(He, !0),
+          Lr(He, !1)
         );
       }
-      const Qe = await re(
+      const Xe = await re(
         `/videos/${J.id}/incorrect-examples`
       );
-      I(Qe), Oe ? await Y() : q(
-        (je) => sn(je, ge.editorDelta),
+      I(Xe), Ae ? await Y() : q(
+        (xe) => ln(xe, fe.editorDelta),
         J.id
-      ), z.representation === "basicNativeBin" && cr(), te(Me ? Oe ? c ? "Incorrect example removal was already applied and added to history." : "Incorrect example removal was already applied." : z.representation === "basicNativeBin" ? "Incorrect example removed and its native segment restored." : "Incorrect example removed and segment returned to unreviewed." : "The change saved, but editor history could not be updated.");
-    } catch (ge) {
-      ge.status === 409 && await T(), te(ge.message || "Unable to remove the incorrect example.");
+      ), z.representation === "basicNativeBin" && ur(), te(Me ? Ae ? c ? "Incorrect example removal was already applied and added to history." : "Incorrect example removal was already applied." : z.representation === "basicNativeBin" ? "Incorrect example removed and its native segment restored." : "Incorrect example removed and segment returned to unreviewed." : "The change saved, but editor history could not be updated.");
+    } catch (fe) {
+      fe.status === 409 && await T(), te(fe.message || "Unable to remove the incorrect example.");
     } finally {
-      Ne(null);
+      Ie(null);
     }
   }
   async function Pe() {
@@ -7371,29 +7378,29 @@ function Fu(e) {
     F(!0);
     const z = `incorrect-example-export:${J.id}:${V.map((ee) => `${ee.id}:${ee.revision}:${ee.representationRevision}`).join(",")}`;
     try {
-      const ee = await Ec(
+      const ee = await Ac(
         J.id,
         V
       ), me = new FormData();
       me.append("metadata", JSON.stringify({
-        operationId: Je(z),
+        operationId: Ye(z),
         examples: ee.captures
       }));
-      for (const je of ee.files)
-        me.append(je.fieldName, je.file);
+      for (const xe of ee.files)
+        me.append(xe.fieldName, xe.file);
       const ye = await re(
         `/videos/${J.id}/incorrect-examples/export`,
         { method: "POST", body: me }
-      ), ge = await qd(ye.downloadUrl), Oe = URL.createObjectURL(ge.blob), Me = document.createElement("a");
-      Me.href = Oe, Me.download = ge.fileName, Me.click(), setTimeout(() => URL.revokeObjectURL(Oe), 1e3);
-      const Qe = await re(
+      ), fe = await Vd(ye.downloadUrl), Ae = URL.createObjectURL(fe.blob), Me = document.createElement("a");
+      Me.href = Ae, Me.download = fe.fileName, Me.click(), setTimeout(() => URL.revokeObjectURL(Ae), 1e3);
+      const Xe = await re(
         `/training-exports/${ye.id}/complete`,
         { method: "POST" }
       );
-      Ye(z), I(await re(
+      Qe(z), I(await re(
         `/videos/${J.id}/incorrect-examples`
       )), te(
-        `Downloaded ${ye.exampleCount} incorrect example${ye.exampleCount === 1 ? "" : "s"} in an AI Feedback ZIP and cleared ${Qe.clearedExampleCount} from the working collection.`
+        `Downloaded ${ye.exampleCount} incorrect example${ye.exampleCount === 1 ? "" : "s"} in an AI Feedback ZIP and cleared ${Xe.clearedExampleCount} from the working collection.`
       );
     } catch (ee) {
       te(ee.message || "Unable to capture and download the training export. The working collection was kept.");
@@ -7401,61 +7408,61 @@ function Fu(e) {
       F(!1);
     }
   }
-  async function ze(z = null) {
-    const ee = be.filter((Te) => Te.reviewState === "rejected"), me = ee.length, ye = V.some((Te) => Te.representation === "fullItem");
+  async function _e(z = null) {
+    const ee = be.filter((Oe) => Oe.reviewState === "rejected"), me = ee.length, ye = V.some((Oe) => Oe.representation === "fullItem");
     if (z == null && me === 0 && !ye) {
       te("There are no rejected segments to delete.");
       return;
     }
     if (z == null) {
-      const Te = n("delete-rejected", -1);
-      if (!Te) return;
+      const Oe = n("delete-rejected", -1);
+      if (!Oe) return;
       te("Preparing deletion summary…");
       try {
-        const Ze = await re(`/videos/${J.id}/rejected/deletion/preview`, { method: "POST" }), Ke = Number(Ze.deletedSegmentCount) || 0, Ue = Number(Ze.deferredRejectedSegmentCount) || 0, Ie = Number(Ze.protectedIncorrectExampleCount) || 0;
+        const et = await re(`/videos/${J.id}/rejected/deletion/preview`, { method: "POST" }), Ke = Number(et.deletedSegmentCount) || 0, Be = Number(et.deferredRejectedSegmentCount) || 0, Ce = Number(et.protectedIncorrectExampleCount) || 0;
         if (Ke === 0) {
-          Ue > 0 ? te(
-            `${Ue} feedback-protected rejected segment${Ue === 1 ? "" : "s"} kept. ${Ie} AI feedback example${Ie === 1 ? "" : "s"} must be exported before ${Ue === 1 ? "this segment can" : "these segments can"} be deleted.`
+          Be > 0 ? te(
+            `${Be} feedback-protected rejected segment${Be === 1 ? "" : "s"} kept. ${Ce} AI feedback example${Ce === 1 ? "" : "s"} must be exported before ${Be === 1 ? "this segment can" : "these segments can"} be deleted.`
           ) : te("There are no rejected segments to delete.");
           return;
         }
-        if (!Ka(Ze, te)) return;
-        ce(Ze), te("");
-      } catch (Ze) {
-        te(Ze.message || "Unable to prepare rejected segment deletion.");
+        if (!_a(et, te)) return;
+        ce(et), te("");
+      } catch (et) {
+        te(et.message || "Unable to prepare rejected segment deletion.");
       } finally {
-        Te();
+        Oe();
       }
       return;
     }
-    const ge = z, Oe = Number(ge.deferredRejectedSegmentCount) || 0, Me = ue.current, Qe = ee.map((Te) => Te.id), je = Oe === 0 && Qe.includes(Me), tt = je ? Ur(
+    const fe = z, Ae = Number(fe.deferredRejectedSegmentCount) || 0, Me = ue.current, Xe = ee.map((Oe) => Oe.id), xe = Ae === 0 && Xe.includes(Me), He = xe ? Ur(
       se,
-      Br(o, Me),
-      { removedIds: Qe }
+      Kr(o, Me),
+      { removedIds: Xe }
     ) : null, We = n("delete-rejected", -1);
     if (!We) return;
     ce(null), te("Deleting rejected segments…");
-    const Ae = Oe === 0 ? Mt() : null;
-    Ae && x({
+    const Ve = Ae === 0 ? Mt() : null;
+    Ve && x({
       type: "add",
-      entry: { id: Ae, op: "remove", targets: ee.map(ft) }
-    }), je && (ne(tt ? [tt.id] : []), R((tt == null ? void 0 : tt.id) ?? Ln), ke.current = (tt == null ? void 0 : tt.id) ?? null, Se.current = []);
+      entry: { id: Ve, op: "remove", targets: ee.map(pt) }
+    }), xe && (ne(He ? [He.id] : []), R((He == null ? void 0 : He.id) ?? jn), we.current = (He == null ? void 0 : He.id) ?? null, Se.current = []);
     try {
-      const Te = `rejected-dependency-delete:${J.id}:${ge.fingerprint}`, Ze = await re(`/videos/${J.id}/rejected/deletion/execute`, {
+      const Oe = `rejected-dependency-delete:${J.id}:${fe.fingerprint}`, et = await re(`/videos/${J.id}/rejected/deletion/execute`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          operationId: Je(Te),
-          fingerprint: ge.fingerprint
+          operationId: Ye(Oe),
+          fingerprint: fe.fingerprint
         })
       });
-      Ye(Te);
+      Qe(Oe);
       const Ke = await Y();
-      Ae && x({ type: "confirm", key: Ae, applied: Ke != null }), Ze.deletedSegmentCount > 0 && t(Xt);
-      const Ue = Oe > 0 ? ` ${Oe} feedback-protected rejected segment${Oe === 1 ? " was" : "s were"} kept for a later post-export batch.` : "";
-      te(`${Ze.deletedSegmentCount} segment${Ze.deletedSegmentCount === 1 ? "" : "s"} permanently deleted.${Ue}`);
-    } catch (Te) {
-      Ae && x({ type: "discard", key: Ae }), je && (ne(Me == null ? [] : [Me]), R(Me), ke.current = Me, Se.current = []), te(Te.message || "Unable to delete rejected segments.");
+      Ve && x({ type: "confirm", key: Ve, applied: Ke != null }), et.deletedSegmentCount > 0 && t(Zt);
+      const Be = Ae > 0 ? ` ${Ae} feedback-protected rejected segment${Ae === 1 ? " was" : "s were"} kept for a later post-export batch.` : "";
+      te(`${et.deletedSegmentCount} segment${et.deletedSegmentCount === 1 ? "" : "s"} permanently deleted.${Be}`);
+    } catch (Oe) {
+      Ve && x({ type: "discard", key: Ve }), xe && (ne(Me == null ? [] : [Me]), R(Me), we.current = Me, Se.current = []), te(Oe.message || "Unable to delete rejected segments.");
     } finally {
       We();
     }
@@ -7468,12 +7475,12 @@ function Fu(e) {
       return;
     }
     try {
-      await Be(z);
+      await Ge(z);
     } finally {
       ee();
     }
   }
-  async function Be(z) {
+  async function Ge(z) {
     le(!0), H("");
     try {
       const ee = await re(`/videos/${J.id}/segments/auto-assign-performer-slots`, {
@@ -7484,14 +7491,14 @@ function Fu(e) {
           itemIds: z.flatMap((me) => me.published || me.itemId == null ? [] : [me.itemId])
         })
       });
-      we(!1), await Y(), te(`${ee.assignedSegmentCount} segment${ee.assignedSegmentCount === 1 ? "" : "s"} received ${ee.assignedSlotCount} performer-slot assignment${ee.assignedSlotCount === 1 ? "" : "s"}.`);
+      Ne(!1), await Y(), te(`${ee.assignedSegmentCount} segment${ee.assignedSegmentCount === 1 ? "" : "s"} received ${ee.assignedSlotCount} performer-slot assignment${ee.assignedSlotCount === 1 ? "" : "s"}.`);
     } catch (ee) {
       H(ee.message || "Unable to auto-assign performers.");
     } finally {
       le(!1);
     }
   }
-  async function pt() {
+  async function ft() {
     O(!0), b(""), !$ && (G(!0), ie());
   }
   function ot() {
@@ -7523,11 +7530,11 @@ function Fu(e) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          operationId: Je(ee),
+          operationId: Ye(ee),
           fingerprint: $.fingerprint,
           maxDepth: 3
         })
-      }), Ye(ee);
+      }), Qe(ee);
     } catch (ee) {
       ee.status === 409 && X(null), b(ee.message || "Unable to materialize derived segments."), C(!1);
       return;
@@ -7543,41 +7550,41 @@ function Fu(e) {
     C(!1);
   }
   async function xt(z, ee = null) {
-    var Me, Qe, je, tt;
+    var Me, Xe, xe, He;
     const me = {
       tagId: z,
       ...ee ? { tagName: ee } : {},
       // The previous tag's sort name would misplace the destination lane until the reload.
       tagSortName: null
     };
-    if (fe.length > 1) {
-      const We = fe.filter((Ie) => Ie.tagId !== z);
+    if (pe.length > 1) {
+      const We = pe.filter((Ce) => Ce.tagId !== z);
       if (We.length === 0) {
         d();
         return;
       }
-      const Ae = fe.map((Ie) => ({
-        id: Ie.id,
-        itemId: Ie.itemId,
-        nativeSegmentId: Ie.nativeSegmentId
-      })), Te = fe.map((Ie) => !c || Ie.nativeSegmentId != null ? `native:${Ie.nativeSegmentId}:${Ie.updatedAt}` : `item:${Ie.itemId}:${Ie.revision}`).sort().join(","), Ze = `bulk-tag:${J.id}:${z}:${Te}`, Ke = n("tag", (_ == null ? void 0 : _.id) ?? We[0].id);
+      const Ve = pe.map((Ce) => ({
+        id: Ce.id,
+        itemId: Ce.itemId,
+        nativeSegmentId: Ce.nativeSegmentId
+      })), Oe = pe.map((Ce) => !c || Ce.nativeSegmentId != null ? `native:${Ce.nativeSegmentId}:${Ce.updatedAt}` : `item:${Ce.itemId}:${Ce.revision}`).sort().join(","), et = `bulk-tag:${J.id}:${z}:${Oe}`, Ke = n("tag", (_ == null ? void 0 : _.id) ?? We[0].id);
       if (!Ke) return;
       te(`Changing tag for ${We.length} selected segment${We.length === 1 ? "" : "s"}…`);
-      const Ue = Mt();
+      const Be = Mt();
       x({
         type: "add",
-        entry: { id: Ue, op: "patch", targets: We.map(ft), values: me }
+        entry: { id: Be, op: "patch", targets: We.map(pt), values: me }
       }), d();
       try {
-        const Ie = c ? null : crypto.randomUUID();
+        const Ce = c ? null : Jt();
         await re(`/videos/${J.id}/segments/tag`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            operationId: Je(Ze),
+            operationId: Ye(et),
             tagId: z,
-            historyReceiptId: Ie,
-            segments: fe.map((nt) => {
+            historyReceiptId: Ce,
+            segments: pe.map((nt) => {
               const Ee = !c || nt.nativeSegmentId != null;
               return {
                 nativeSegmentId: Ee ? nt.nativeSegmentId : null,
@@ -7587,55 +7594,55 @@ function Fu(e) {
               };
             })
           })
-        }), Ye(Ze);
+        }), Qe(et);
         const Bt = Ft(
-          fe,
+          pe,
           c
-        ), He = await Y();
-        x({ type: "confirm", key: Ue, applied: He != null });
-        const vt = Ae.map((nt) => mt(He == null ? void 0 : He.segments, nt)).filter(Boolean);
+        ), ze = await Y();
+        x({ type: "confirm", key: Be, applied: ze != null });
+        const vt = Ve.map((nt) => mt(ze == null ? void 0 : ze.segments, nt)).filter(Boolean);
         await Z(
           "segments.tag",
           `Changed tag for ${We.length} segment${We.length === 1 ? "" : "s"}`,
           Bt,
           Ft(vt, c),
-          Ie
+          Ce
         );
-        const Dt = Ae.map((nt) => mt(He == null ? void 0 : He.segments, nt)).filter(Boolean);
-        ne(Dt.map((nt) => nt.id)), R(((Me = Dt.find((nt) => nt.id === (_ == null ? void 0 : _.id))) == null ? void 0 : Me.id) ?? ((Qe = Dt[0]) == null ? void 0 : Qe.id) ?? null), d(), te(`${We.length} selected segment${We.length === 1 ? "" : "s"} retagged.`);
-      } catch (Ie) {
-        x({ type: "discard", key: Ue });
-        const Bt = Ae.map((vt) => mt(m.segments, vt)).filter(Boolean), He = mt(m.segments, {
+        const Dt = Ve.map((nt) => mt(ze == null ? void 0 : ze.segments, nt)).filter(Boolean);
+        ne(Dt.map((nt) => nt.id)), R(((Me = Dt.find((nt) => nt.id === (_ == null ? void 0 : _.id))) == null ? void 0 : Me.id) ?? ((Xe = Dt[0]) == null ? void 0 : Xe.id) ?? null), d(), te(`${We.length} selected segment${We.length === 1 ? "" : "s"} retagged.`);
+      } catch (Ce) {
+        x({ type: "discard", key: Be });
+        const Bt = Ve.map((vt) => mt(m.segments, vt)).filter(Boolean), ze = mt(m.segments, {
           id: _ == null ? void 0 : _.id,
           itemId: _ == null ? void 0 : _.itemId,
           nativeSegmentId: _ == null ? void 0 : _.nativeSegmentId
         }) || Bt[0] || null;
-        ne(Bt.map((vt) => vt.id)), R((He == null ? void 0 : He.id) ?? null), ke.current = (He == null ? void 0 : He.id) ?? null, Se.current = [], Ie.status === 409 && await T(), te(Ie.message || "Unable to change the selected segment tags.");
+        ne(Bt.map((vt) => vt.id)), R((ze == null ? void 0 : ze.id) ?? null), we.current = (ze == null ? void 0 : ze.id) ?? null, Se.current = [], Ce.status === 409 && await T(), te(Ce.message || "Unable to change the selected segment tags.");
       } finally {
         Ke();
       }
       return;
     }
-    if (fe.length !== 1 || !_) return;
-    const ye = rs(U, _);
+    if (pe.length !== 1 || !_) return;
+    const ye = os(K, _);
     if (_.id === u || ye) {
-      const We = ye ? { segmentId: _.id, tagId: ye.values.tagId, tagName: ye.meta.tagName } : null, Ae = ld(We, _, z, ee);
-      if (Ae && !lt(_, Ae)) {
+      const We = ye ? { segmentId: _.id, tagId: ye.values.tagId, tagName: ye.meta.tagName } : null, Ve = dd(We, _, z, ee);
+      if (Ve && !lt(_, Ve)) {
         d();
         return;
       }
-      if (ye && (y((Te) => {
-        var Ze;
-        return ((Ze = Te.meta) == null ? void 0 : Ze.pendingChangeId) === ye.id;
-      }), x({ type: "discard", key: ye.id })), Ae) {
-        const Te = xa(
-          { ..._, tagId: Ae.tagId },
+      if (ye && (y((Oe) => {
+        var et;
+        return ((et = Oe.meta) == null ? void 0 : et.pendingChangeId) === ye.id;
+      }), x({ type: "discard", key: ye.id })), Ve) {
+        const Oe = ka(
+          { ..._, tagId: Ve.tagId },
           j,
           h,
           Q,
           De
         );
-        w(Te.filters), A(Te.hideDerivedSegments), te("Tag change queued…");
+        w(Oe.filters), A(Oe.hideDerivedSegments), te("Tag change queued…");
       } else ye && te("");
       d();
       return;
@@ -7644,69 +7651,69 @@ function Fu(e) {
       d();
       return;
     }
-    let ge = ((je = P.data) == null ? void 0 : je.children) ?? null;
-    if (ge == null && P.loading && _.itemId != null) {
+    let fe = ((xe = P.data) == null ? void 0 : xe.children) ?? null;
+    if (fe == null && P.loading && _.itemId != null) {
       d();
       try {
         const We = await re(`/videos/${J.id}/items/${_.itemId}/metadata`);
-        ge = ((tt = We == null ? void 0 : We.lineage) == null ? void 0 : tt.children) ?? null;
+        fe = ((He = We == null ? void 0 : We.lineage) == null ? void 0 : He.children) ?? null;
       } catch {
       }
     }
-    if (_.itemId != null && (ge == null ? void 0 : ge.length) > 0) {
+    if (_.itemId != null && (fe == null ? void 0 : fe.length) > 0) {
       const We = n("lineage-tag", _.id);
       if (!We) {
         te("Wait for the current save to finish, then choose the tag again.");
         return;
       }
       te("Checking lineage impact…");
-      let Ae = null;
+      let Ve = null;
       try {
-        const Te = await re(`/items/${_.itemId}/tag-change/preview`, {
+        const Oe = await re(`/items/${_.itemId}/tag-change/preview`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ expectedRevision: _.revision, tagId: z })
-        }), Ze = Te.deletedItemIds.length > 0 || Te.removedEdgeIds.length > 0;
-        if (Ze && !window.confirm(
-          `Changing this tag removes ${Te.removedEdgeIds.length} lineage edge${Te.removedEdgeIds.length === 1 ? "" : "s"} and permanently deletes ${Te.deletedItemIds.length} derived segment${Te.deletedItemIds.length === 1 ? "" : "s"}. Continue?`
+        }), et = Oe.deletedItemIds.length > 0 || Oe.removedEdgeIds.length > 0;
+        if (et && !window.confirm(
+          `Changing this tag removes ${Oe.removedEdgeIds.length} lineage edge${Oe.removedEdgeIds.length === 1 ? "" : "s"} and permanently deletes ${Oe.deletedItemIds.length} derived segment${Oe.deletedItemIds.length === 1 ? "" : "s"}. Continue?`
         )) {
           te("Tag change canceled.");
           return;
         }
-        Ae = Mt(), x({
+        Ve = Mt(), x({
           type: "add",
-          entry: { id: Ae, op: "patch", targets: [ft(_)], values: me }
+          entry: { id: Ve, op: "patch", targets: [pt(_)], values: me }
         }), d();
-        const Ke = `tag-change:${_.itemId}:${_.revision}:${Te.componentFingerprint}:${z}`;
+        const Ke = `tag-change:${_.itemId}:${_.revision}:${Oe.componentFingerprint}:${z}`;
         await re(`/items/${_.itemId}/tag-change/execute`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            operationId: Je(Ke),
+            operationId: Ye(Ke),
             expectedRevision: _.revision,
-            componentFingerprint: Te.componentFingerprint,
+            componentFingerprint: Oe.componentFingerprint,
             tagId: z
           })
-        }), Ye(Ke);
-        const Ue = await Y();
-        x({ type: "confirm", key: Ae, applied: Ue != null }), d(), te(Ze ? "Tag changed and lineage reconciled." : "Tag changed.");
-      } catch (Te) {
-        Ae && x({ type: "discard", key: Ae }), ne([_.id]), R(_.id), ke.current = _.id, Se.current = [], Te.status === 409 ? (te("Lineage changed — loading the latest segments…"), await T()) : te(Te.message || "Unable to reconcile the lineage.");
+        }), Qe(Ke);
+        const Be = await Y();
+        x({ type: "confirm", key: Ve, applied: Be != null }), d(), te(et ? "Tag changed and lineage reconciled." : "Tag changed.");
+      } catch (Oe) {
+        Ve && x({ type: "discard", key: Ve }), ne([_.id]), R(_.id), we.current = _.id, Se.current = [], Oe.status === 409 ? (te("Lineage changed — loading the latest segments…"), await T()) : te(Oe.message || "Unable to reconcile the lineage.");
       } finally {
         We();
       }
       return;
     }
     d();
-    const Oe = (f == null ? void 0 : f.id) === _.id ? f : _;
+    const Ae = (p == null ? void 0 : p.id) === _.id ? p : _;
     await D(_, {
-      startSec: Oe.startSec,
-      endSec: Oe.endSec,
+      startSec: Ae.startSec,
+      endSec: Ae.endSec,
       tagId: z
     }, !0, null, !0, me);
   }
   function lt(z, ee) {
-    const me = Mt(), ye = p(ft(z));
+    const me = Mt(), ye = f(pt(z));
     x({
       type: "add",
       entry: {
@@ -7717,16 +7724,16 @@ function Fu(e) {
         meta: { kind: "held-tag", tagName: ee.tagName }
       }
     });
-    const ge = U.find((Me) => Me.op === "insert" && Me.segment.id === z.id);
+    const fe = K.find((Me) => Me.op === "insert" && Me.segment.id === z.id);
     return N({
       kind: "held-tag",
       whenBusy: "enqueue",
       targets: [ye],
-      dependsOn: (ge == null ? void 0 : ge.taskId) ?? null,
+      dependsOn: (fe == null ? void 0 : fe.taskId) ?? null,
       meta: { pendingChangeId: me },
-      ready: (Me, Qe) => {
-        const je = ts(Me.segments, Qe.targets[0]);
-        return !je || dd(Me, je.id);
+      ready: (Me, Xe) => {
+        const xe = ns(Me.segments, Xe.targets[0]);
+        return !xe || cd(Me, xe.id);
       },
       run: (Me) => ht(Me, me, ee)
     }) ? !0 : (x({ type: "discard", key: me }), te("Wait for the history restore to finish."), !1);
@@ -7752,86 +7759,86 @@ function Fu(e) {
       onConflict: z.onConflict
     }) || te(`The new segment was not retagged${me.tagName ? ` to ${me.tagName}` : ""}. Choose its tag again.`);
   }
-  async function Xe() {
-    var Qe, je, tt, We;
+  async function Ze() {
+    var fe, Ae, Me, Xe;
     if (!l || !_ || de != null) return;
-    const z = [...fe].sort((Ae, Te) => Number(Ae.nativeSegmentId ?? Ae.id) - Number(Te.nativeSegmentId ?? Te.id)), ee = new Set(z.map((Ae) => Ae.id)), me = z.map((Ae) => `${Ae.nativeSegmentId ?? Ae.id}:${Ae.updatedAt}`).join("|"), ye = n("bin", _.id);
-    if (!ye) return;
-    te(`Moving ${z.length} segment${z.length === 1 ? "" : "s"} to recycling bin…`);
-    const ge = `bulk-move:${J.id}:${me}`, Oe = Je(ge), Me = c ? null : crypto.randomUUID();
-    try {
-      const Ae = (Ue = !1) => re(`/videos/${J.id}/segments/move-to-bin`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          operationId: Oe,
-          segments: z.map((Ie) => ({
-            segmentId: Ie.nativeSegmentId ?? Ie.id,
-            expectedUpdatedAt: Ie.updatedAt
-          })),
-          discardMissingImage: Ue,
-          ...c ? { reviewState: "rejected" } : {},
-          historyReceiptId: Me
-        })
-      });
-      let Te;
+    const z = [...pe].sort((xe, He) => Number(xe.nativeSegmentId ?? xe.id) - Number(He.nativeSegmentId ?? He.id)), ee = new Set(z.map((xe) => xe.id)), me = z.map((xe) => `${xe.nativeSegmentId ?? xe.id}:${xe.updatedAt}`).join("|"), ye = n("bin", _.id);
+    if (ye) {
+      te(`Moving ${z.length} segment${z.length === 1 ? "" : "s"} to recycling bin…`);
       try {
-        Te = await Ae(
-          Go(ge)
-        );
-      } catch (Ue) {
-        if (((Qe = Ue.payload) == null ? void 0 : Qe.code) !== "missing-image" || !window.confirm(`${Ue.message}
-
-Continue and discard the missing image reference?`)) throw Ue;
-        Bo(ge), Te = await Ae(!0);
-      }
-      Ye(ge), cr();
-      const Ze = new Map((Te.items || []).map((Ue) => [
-        Number(Ue.segmentId),
-        Ue
-      ]));
-      await Z(
-        "segments.moveToBin",
-        `Moved ${z.length} segment${z.length === 1 ? "" : "s"} to recycling bin`,
-        Ft(z, !1),
-        Ft(z.map((Ue) => {
-          const Ie = Ze.get(
-            Number(Ue.nativeSegmentId ?? Ue.id)
+        const xe = `bulk-move:${J.id}:${me}`, He = Ye(xe), We = c ? null : Jt(), Ve = (Be = !1) => re(`/videos/${J.id}/segments/move-to-bin`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            operationId: He,
+            segments: z.map((Ce) => ({
+              segmentId: Ce.nativeSegmentId ?? Ce.id,
+              expectedUpdatedAt: Ce.updatedAt
+            })),
+            discardMissingImage: Be,
+            ...c ? { reviewState: "rejected" } : {},
+            historyReceiptId: We
+          })
+        });
+        let Oe;
+        try {
+          Oe = await Ve(
+            Bo(xe)
           );
-          return {
-            ...Ue,
-            recycleBinItemId: (Ie == null ? void 0 : Ie.itemId) ?? null,
-            nativeSegmentId: null,
-            published: !1,
-            revision: (Ie == null ? void 0 : Ie.revision) ?? null
-          };
-        }), !1),
-        Me
-      );
-      const Ke = Ur(
-        se,
-        Br(o, _.id),
-        { removedIds: [...ee] }
-      );
-      q((Ue) => ({
-        ...Ue,
-        segments: (Ue.segments || []).filter((Ie) => !ee.has(Ie.id))
-      }), J.id), ne(Ke ? [Ke.id] : []), R((Ke == null ? void 0 : Ke.id) ?? Ln), ke.current = (Ke == null ? void 0 : Ke.id) ?? null, Se.current = [], Ke && (v(_t(o, Ke.id)), ve(Ke.id)), requestAnimationFrame(() => {
-        var Ue;
-        return (Ue = g.current) == null ? void 0 : Ue.focus({ preventScroll: !0 });
-      }), te(`Moved ${z.length} segment${z.length === 1 ? "" : "s"} to recycling bin.`);
-    } catch (Ae) {
-      const Te = ((je = Ae.payload) == null ? void 0 : je.code) || ((We = (tt = Ae.payload) == null ? void 0 : tt.result) == null ? void 0 : We.code);
-      Ae.status === 409 && Te === "CANONICAL_SEGMENT_CHANGED" ? await T() : te(Ae.message || "Unable to move the selected segments to the recycling bin.");
-    } finally {
-      ye();
+        } catch (Be) {
+          if (((fe = Be.payload) == null ? void 0 : fe.code) !== "missing-image" || !window.confirm(`${Be.message}
+
+Continue and discard the missing image reference?`)) throw Be;
+          Ko(xe), Oe = await Ve(!0);
+        }
+        Qe(xe), ur();
+        const et = new Map((Oe.items || []).map((Be) => [
+          Number(Be.segmentId),
+          Be
+        ]));
+        await Z(
+          "segments.moveToBin",
+          `Moved ${z.length} segment${z.length === 1 ? "" : "s"} to recycling bin`,
+          Ft(z, !1),
+          Ft(z.map((Be) => {
+            const Ce = et.get(
+              Number(Be.nativeSegmentId ?? Be.id)
+            );
+            return {
+              ...Be,
+              recycleBinItemId: (Ce == null ? void 0 : Ce.itemId) ?? null,
+              nativeSegmentId: null,
+              published: !1,
+              revision: (Ce == null ? void 0 : Ce.revision) ?? null
+            };
+          }), !1),
+          We
+        );
+        const Ke = Ur(
+          se,
+          Kr(o, _.id),
+          { removedIds: [...ee] }
+        );
+        q((Be) => ({
+          ...Be,
+          segments: (Be.segments || []).filter((Ce) => !ee.has(Ce.id))
+        }), J.id), ne(Ke ? [Ke.id] : []), R((Ke == null ? void 0 : Ke.id) ?? jn), we.current = (Ke == null ? void 0 : Ke.id) ?? null, Se.current = [], Ke && (v(_t(o, Ke.id)), ve(Ke.id)), requestAnimationFrame(() => {
+          var Be;
+          return (Be = g.current) == null ? void 0 : Be.focus({ preventScroll: !0 });
+        }), te(`Moved ${z.length} segment${z.length === 1 ? "" : "s"} to recycling bin.`);
+      } catch (xe) {
+        const He = ((Ae = xe.payload) == null ? void 0 : Ae.code) || ((Xe = (Me = xe.payload) == null ? void 0 : Me.result) == null ? void 0 : Xe.code);
+        xe.status === 409 && He === "CANONICAL_SEGMENT_CHANGED" ? await T() : te(xe.message || "Unable to move the selected segments to the recycling bin.");
+      } finally {
+        ye();
+      }
     }
   }
   async function it() {
     if (!(c || s.current || de != null)) {
       s.current = !0, te("Checking the recycling bin…");
       try {
-        const z = await re("/bin"), ee = await za(z, () => te("Emptying the recycling bin…"));
+        const z = await re("/bin"), ee = await Ha(z, () => te("Emptying the recycling bin…"));
         if (ee.status === "empty") {
           te("The recycling bin is empty.");
           return;
@@ -7848,80 +7855,80 @@ Continue and discard the missing image reference?`)) throw Ue;
       }
     }
   }
-  return { toggleIncorrectExample: Fe, removeIncorrectExample: Re, captureTrainingExport: Pe, deleteRejectedSegments: ze, autoAssignPerformers: gt, previewDerivedSegments: pt, closeMaterializeDialog: ot, materializeDerivedSegments: Le, saveTag: xt, moveToBin: Xe, emptyRecyclingBin: it };
+  return { toggleIncorrectExample: je, removeIncorrectExample: Re, captureTrainingExport: Pe, deleteRejectedSegments: _e, autoAssignPerformers: gt, previewDerivedSegments: ft, closeMaterializeDialog: ot, materializeDerivedSegments: Le, saveTag: xt, moveToBin: Ze, emptyRecyclingBin: it };
 }
-function Gu(e) {
-  const { acceptHistory: t, acquireSaveLock: n, enqueueSave: o, getSaveQueueSnapshot: i, commonActionsRef: a, compatibilityMode: s, currentTime: l, detail: d, editorLayout: c, focusRowRef: u, history: m, historyRef: f, historySaving: h, horizontalLayoutSize: g, mediaStackHeight: y, mediaStackRef: x, onDetailChange: N, onReload: p, railToggleRef: E, recordHistoryAction: Q, savingSegmentId: V, setCollapsedSegmentGroups: P, setEditorLayout: L, setHistorySaving: $, setIncorrectExamples: S, setSaveMessage: k, shotBoundaries: D, timelineDuration: B, video: U, workspaceRef: T } = e;
+function Ku(e) {
+  const { acceptHistory: t, acquireSaveLock: n, enqueueSave: o, getSaveQueueSnapshot: i, commonActionsRef: a, compatibilityMode: s, currentTime: l, detail: d, editorLayout: c, focusRowRef: u, history: m, historyRef: p, historySaving: h, horizontalLayoutSize: g, mediaStackHeight: y, mediaStackRef: x, onDetailChange: N, onReload: f, railToggleRef: E, recordHistoryAction: Q, savingSegmentId: V, setCollapsedSegmentGroups: P, setEditorLayout: L, setHistorySaving: $, setIncorrectExamples: S, setSaveMessage: k, shotBoundaries: D, timelineDuration: B, video: K, workspaceRef: T } = e;
   async function q(F, A, I) {
-    var X, C, ce, Ne;
+    var X, C, ce, Ie;
     const b = F.type === "segment" ? [F] : F.segments || [], G = (A == null ? void 0 : A.type) === "segment" ? [A] : (A == null ? void 0 : A.segments) || [];
     let O = I;
     for (const [te, v] of b.entries()) {
-      const R = G[te], ne = ((X = v.identity) == null ? void 0 : X.nativeSegmentId) != null || ((C = v.identity) == null ? void 0 : C.published) === !0, se = ((ce = R == null ? void 0 : R.identity) == null ? void 0 : ce.recycleBinItemId) ?? ((Ne = R == null ? void 0 : R.identity) == null ? void 0 : Ne.itemId);
+      const R = G[te], ne = ((X = v.identity) == null ? void 0 : X.nativeSegmentId) != null || ((C = v.identity) == null ? void 0 : C.published) === !0, se = ((ce = R == null ? void 0 : R.identity) == null ? void 0 : ce.recycleBinItemId) ?? ((Ie = R == null ? void 0 : R.identity) == null ? void 0 : Ie.itemId);
       let J = mt(O.segments, R == null ? void 0 : R.identity) || mt(O.segments, v.identity);
       if (!J && ne && se != null && R.identity.revision != null) {
-        const $e = `history-restore:${U.id}:${se}:${R.identity.revision}`;
+        const Te = `history-restore:${K.id}:${se}:${R.identity.revision}`;
         await re(`/bin/${se}/restore`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            operationId: Je($e),
+            operationId: Ye(Te),
             expectedRevision: R.identity.revision
           })
-        }), Ye($e), O = await p(), J = O.segments.find((Pe) => Pe.tagId === v.values.tagId && Pe.startSec === v.values.startSec && Pe.endSec === v.values.endSec);
+        }), Qe(Te), O = await f(), J = O.segments.find((Pe) => Pe.tagId === v.values.tagId && Pe.startSec === v.values.startSec && Pe.endSec === v.values.endSec);
       }
       if (!J)
         throw new Error("A segment in this history state no longer exists.");
       if ((J.nativeSegmentId != null || J.published === !0) !== ne) {
         if (ne) {
-          const $e = J.recycleBinItemId ?? J.itemId ?? se;
-          if ($e == null)
+          const Te = J.recycleBinItemId ?? J.itemId ?? se;
+          if (Te == null)
             throw new Error("This recycled segment can no longer be restored.");
-          const Pe = `history-restore:${U.id}:${$e}:${J.revision}:${v.values.reviewState ?? "native"}`;
-          await re(`/bin/${$e}/restore`, {
+          const Pe = `history-restore:${K.id}:${Te}:${J.revision}:${v.values.reviewState ?? "native"}`;
+          await re(`/bin/${Te}/restore`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              operationId: Je(Pe),
+              operationId: Ye(Pe),
               expectedRevision: J.revision
             })
-          }), Ye(Pe);
+          }), Qe(Pe);
         } else {
-          const $e = `history-bin:${U.id}:${J.nativeSegmentId}:${J.updatedAt}:${v.values.reviewState}`;
-          await re(`/videos/${U.id}/segments/${J.nativeSegmentId}/move-to-bin`, {
+          const Te = `history-bin:${K.id}:${J.nativeSegmentId}:${J.updatedAt}:${v.values.reviewState}`;
+          await re(`/videos/${K.id}/segments/${J.nativeSegmentId}/move-to-bin`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              operationId: Je($e),
+              operationId: Ye(Te),
               expectedUpdatedAt: J.updatedAt,
               reviewState: v.values.reviewState
             })
-          }), Ye($e);
+          }), Qe(Te);
         }
-        if (O = await p(), !ne)
+        if (O = await f(), !ne)
           continue;
-        if (J = mt(O.segments, v.identity) || O.segments.find(($e) => $e.tagId === v.values.tagId && $e.startSec === v.values.startSec && $e.endSec === v.values.endSec), !J)
+        if (J = mt(O.segments, v.identity) || O.segments.find((Te) => Te.tagId === v.values.tagId && Te.startSec === v.values.startSec && Te.endSec === v.values.endSec), !J)
           throw new Error("The restored segment could not be found.");
       }
       const Re = v.values;
       if (J.nativeSegmentId == null && J.itemId != null) {
-        const $e = `history-draft-update:${U.id}:${J.itemId}:${J.revision}:${Re.tagId}:${Re.startSec}:${Re.endSec ?? "open"}:${Re.reviewState}`;
-        await re(`/videos/${U.id}/drafts/${J.itemId}`, {
+        const Te = `history-draft-update:${K.id}:${J.itemId}:${J.revision}:${Re.tagId}:${Re.startSec}:${Re.endSec ?? "open"}:${Re.reviewState}`;
+        await re(`/videos/${K.id}/drafts/${J.itemId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            operationId: Je($e),
+            operationId: Ye(Te),
             expectedRevision: J.revision,
             ...Re
           })
-        }), Ye($e);
+        }), Qe(Te);
       } else
-        await re(`/videos/${U.id}/segments/${J.id}`, {
+        await re(`/videos/${K.id}/segments/${J.id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ...Re, expectedUpdatedAt: J.updatedAt })
         });
-      O = await p();
+      O = await f();
     }
     return O;
   }
@@ -7932,29 +7939,29 @@ function Gu(e) {
       if (!G)
         throw new Error("A segment in this performer-assignment history no longer exists.");
       const O = (I = A.performerSlotRevisions) == null ? void 0 : I[G.id];
-      await re(G.published ? `/videos/${U.id}/segments/${G.nativeSegmentId}/slots` : `/videos/${U.id}/drafts/${G.itemId}/slots`, {
+      await re(G.published ? `/videos/${K.id}/segments/${G.nativeSegmentId}/slots` : `/videos/${K.id}/drafts/${G.itemId}/slots`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           revision: O,
           assignments: b.assignments
         })
-      }), A = await p();
+      }), A = await f();
     }
     return A;
   }
   async function j(F, A, I) {
     if (!s)
       throw new Error("AI feedback history is only available in Full mode.");
-    let b = A, G = await re(`/videos/${U.id}/incorrect-examples`);
+    let b = A, G = await re(`/videos/${K.id}/incorrect-examples`);
     const O = (X) => G.find((C) => {
       var ce;
       return C.id === X.exampleId || ((ce = X.collectedIdentity) == null ? void 0 : ce.itemId) != null && C.itemId === X.collectedIdentity.itemId;
     });
     for (const [X, C] of (F.entries || []).entries()) {
-      const ce = `history-feedback:${U.id}:${I.action.sequence}:${I.direction}:${X}`, Ne = O(C);
-      if (F.collected && Ne) {
-        Ye(ce);
+      const ce = `history-feedback:${K.id}:${I.action.sequence}:${I.direction}:${X}`, Ie = O(C);
+      if (F.collected && Ie) {
+        Qe(ce);
         continue;
       }
       let te;
@@ -7969,11 +7976,11 @@ function Gu(e) {
         if (!v)
           throw new Error("A segment in this AI feedback history no longer exists.");
         const R = v.nativeSegmentId != null;
-        te = await re(`/videos/${U.id}/incorrect-examples/collect`, {
+        te = await re(`/videos/${K.id}/incorrect-examples/collect`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            operationId: Je(ce),
+            operationId: Ye(ce),
             nativeSegmentId: R ? v.nativeSegmentId : null,
             itemId: R ? null : v.itemId,
             expectedUpdatedAt: R ? v.updatedAt : null,
@@ -7981,28 +7988,28 @@ function Gu(e) {
           })
         });
       } else {
-        if (!Ne) {
-          Ye(ce);
+        if (!Ie) {
+          Qe(ce);
           continue;
         }
         te = await re(
-          `/videos/${U.id}/incorrect-examples/${Ne.id}/remove`,
+          `/videos/${K.id}/incorrect-examples/${Ie.id}/remove`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              operationId: Je(ce),
-              expectedExampleRevision: Ne.revision,
-              expectedRepresentationRevision: Ne.representationRevision
+              operationId: Ye(ce),
+              expectedExampleRevision: Ie.revision,
+              expectedRepresentationRevision: Ie.representationRevision
             })
           }
         );
       }
-      Ye(ce), b = sn(
+      Qe(ce), b = ln(
         b,
         te.editorDelta
       ), G = await re(
-        `/videos/${U.id}/incorrect-examples`
+        `/videos/${K.id}/incorrect-examples`
       );
     }
     return S(G), b;
@@ -8010,31 +8017,31 @@ function Gu(e) {
   async function Z(F, A, I = []) {
     const b = F.state;
     if (!s && ((b == null ? void 0 : b.type) === "segment" || (b == null ? void 0 : b.type) === "segments")) {
-      const O = `basic-history:${U.id}:${f.current.revision}:${F.action.sequence}:${F.direction}`, X = await re(`/videos/${U.id}/history/native-state`, {
+      const O = `basic-history:${K.id}:${p.current.revision}:${F.action.sequence}:${F.direction}`, X = await re(`/videos/${K.id}/history/native-state`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          operationId: Je(O),
-          expectedHistoryRevision: f.current.revision,
+          operationId: Ye(O),
+          expectedHistoryRevision: p.current.revision,
           actionSequence: F.action.sequence,
           direction: F.direction
         })
       });
-      return t(X.history), I.push(O), p();
+      return t(X.history), I.push(O), f();
     }
     const G = F.direction === "backward" ? F.action.afterState : F.action.beforeState;
     if ((b == null ? void 0 : b.type) === "composite") {
       let O = A;
       const X = (G == null ? void 0 : G.type) === "composite" ? G.states || [] : [];
       for (const [C, ce] of (b.states || []).entries()) {
-        const Ne = X[C];
+        const Ie = X[C];
         O = await Z({
           ...F,
           state: ce,
           action: {
             ...F.action,
-            beforeState: F.direction === "backward" ? ce : Ne,
-            afterState: F.direction === "backward" ? Ne : ce
+            beforeState: F.direction === "backward" ? ce : Ie,
+            afterState: F.direction === "backward" ? Ie : ce
           }
         }, O, I);
       }
@@ -8051,11 +8058,11 @@ function Gu(e) {
     if ((b == null ? void 0 : b.type) === "incorrectExamples")
       return j(b, A, F);
     if ((b == null ? void 0 : b.type) === "shots") {
-      const O = fo(A.shotBoundaries || []), X = await re(`/videos/${U.id}/shot-boundaries/restore`, {
+      const O = yo(A.shotBoundaries || []), X = await re(`/videos/${K.id}/shot-boundaries/restore`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          operationId: Je(`history-shots:${U.id}:${O}:${b.fingerprint}`),
+          operationId: Ye(`history-shots:${K.id}:${O}:${b.fingerprint}`),
           expectedFingerprint: O,
           boundaries: b.boundaries
         })
@@ -8070,7 +8077,7 @@ function Gu(e) {
       k("Finish the pending saves before restoring history.");
       return;
     }
-    if (zi(m, F).length === 0) return;
+    if (Hi(m, F).length === 0) return;
     const I = o({
       kind: "history",
       lockId: -1,
@@ -8085,7 +8092,7 @@ function Gu(e) {
   }
   async function ae(F, A) {
     var b;
-    const I = zi(f.current, A);
+    const I = Hi(p.current, A);
     if (I.length !== 0) {
       $(!0), k(`Restoring ${I.length} history ${I.length === 1 ? "action" : "actions"}…`);
       try {
@@ -8097,32 +8104,32 @@ function Gu(e) {
             G,
             O
           );
-        const X = s ? await re(`/videos/${U.id}/history/cursor`, {
+        const X = s ? await re(`/videos/${K.id}/history/cursor`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            operationId: crypto.randomUUID(),
-            expectedRevision: f.current.revision,
+            operationId: Jt(),
+            expectedRevision: p.current.revision,
             targetSequence: A
           })
-        }) : f.current;
-        O.forEach(Ye), t(X), await p(), k("History restored.");
+        }) : p.current;
+        O.forEach(Qe), t(X), await f(), k("History restored.");
       } catch (G) {
-        G.status === 409 && ((b = G.payload) != null && b.current) && t(G.payload.current), await p(), k(G.message || "Unable to restore editor history.");
+        G.status === 409 && ((b = G.payload) != null && b.current) && t(G.payload.current), await f(), k(G.message || "Unable to restore editor history.");
       } finally {
         $(!1);
       }
     }
   }
   function ve(F) {
-    L((A) => ({ ...A, timelineRatio: jo(F, y) }));
+    L((A) => ({ ...A, timelineRatio: Fo(F, y) }));
   }
   function de(F) {
     var b, G;
     const A = (b = x.current) == null ? void 0 : b.getBoundingClientRect();
     if (!A) return;
     const I = ((G = a.current) == null ? void 0 : G.offsetHeight) || 0;
-    ve(El(
+    ve(Ml(
       F.clientY,
       A.top + I,
       Math.max(0, A.height - I)
@@ -8138,23 +8145,23 @@ function Gu(e) {
     const A = F.shiftKey ? 0.1 : 0.05;
     let I = null;
     F.key === "ArrowUp" && (I = c.timelineRatio + A), F.key === "ArrowDown" && (I = c.timelineRatio - A);
-    const b = Lo(y);
+    const b = jo(y);
     F.key === "Home" && (I = b.minimum), F.key === "End" && (I = b.maximum), I != null && (F.preventDefault(), F.stopPropagation(), ve(I));
   }
   function ue(F) {
-    const A = F === "detailWidth" ? g.focusRow : g.workspace, I = g.workspace > 0 ? So(g.workspace, 600) : 560, b = bn(c.markerRailWidth, I), G = F === "detailWidth" ? 344 + (c.markerRailOpen ? b + 24 : 0) : 600;
-    return A > 0 ? So(A, G) : 560;
+    const A = F === "detailWidth" ? g.focusRow : g.workspace, I = g.workspace > 0 ? xo(g.workspace, 600) : 560, b = hn(c.markerRailWidth, I), G = F === "detailWidth" ? 344 + (c.markerRailOpen ? b + 24 : 0) : 600;
+    return A > 0 ? xo(A, G) : 560;
   }
-  function fe(F, A) {
-    L((I) => ({ ...I, [F]: bn(A, ue(F)) }));
+  function pe(F, A) {
+    L((I) => ({ ...I, [F]: hn(A, ue(F)) }));
   }
-  function ke(F, A) {
+  function we(F, A) {
     var b, G;
     const I = A === "detailWidth" ? (b = u.current) == null ? void 0 : b.getBoundingClientRect() : (G = T.current) == null ? void 0 : G.getBoundingClientRect();
-    I && fe(A, A === "detailWidth" ? F.clientX - I.left : I.right - F.clientX);
+    I && pe(A, A === "detailWidth" ? F.clientX - I.left : I.right - F.clientX);
   }
   function Se(F, A) {
-    const I = ue(F), b = bn(c[F], I);
+    const I = ue(F), b = hn(c[F], I);
     return {
       role: "separator",
       tabIndex: 0,
@@ -8166,19 +8173,19 @@ function Gu(e) {
       "aria-valuetext": `${Math.round(b)} pixels wide`,
       title: "Drag or use Left/Right to resize · Shift for larger steps · double-click to reset",
       onPointerDown: (G) => {
-        G.currentTarget.setPointerCapture(G.pointerId), ke(G, F);
+        G.currentTarget.setPointerCapture(G.pointerId), we(G, F);
       },
       onPointerMove: (G) => {
-        G.currentTarget.hasPointerCapture(G.pointerId) && ke(G, F);
+        G.currentTarget.hasPointerCapture(G.pointerId) && we(G, F);
       },
       onKeyDown: (G) => {
         const O = G.shiftKey ? 40 : 16;
         let X = null;
         G.key === "ArrowLeft" && (X = F === "detailWidth" ? -O : O), G.key === "ArrowRight" && (X = F === "detailWidth" ? O : -O);
         let C = X == null ? null : b + X;
-        G.key === "Home" && (C = 240), G.key === "End" && (C = I), C != null && (G.preventDefault(), G.stopPropagation(), fe(F, C));
+        G.key === "Home" && (C = 240), G.key === "End" && (C = I), C != null && (G.preventDefault(), G.stopPropagation(), pe(F, C));
       },
-      onDoubleClick: () => fe(F, Ot[F]),
+      onDoubleClick: () => pe(F, Ot[F]),
       className: "hidden items-center justify-center rounded-sm hover:bg-muted/40 focus:outline-none focus:ring-2 focus:ring-accent lg:flex",
       style: { touchAction: "none", cursor: "col-resize" }
     };
@@ -8189,8 +8196,8 @@ function Gu(e) {
       return (F = E.current) == null ? void 0 : F.focus({ preventScroll: !0 });
     });
   }
-  function we(F) {
-    P((A) => A.includes(F) ? A.filter((I) => I !== F) : dn([...A, F]));
+  function Ne(F) {
+    P((A) => A.includes(F) ? A.filter((I) => I !== F) : cn([...A, F]));
   }
   function le(F, A = !0, I = l) {
     const b = i().running != null, G = o({
@@ -8203,15 +8210,15 @@ function Gu(e) {
   }
   async function w(F, A, I, b) {
     var ce;
-    const G = (F == null ? void 0 : F.shotBoundaries) || [], O = Number((ce = U.videoFile) == null ? void 0 : ce.duration) || B, X = fo(G), C = `shot-${A}:${U.id}:${b.toFixed(3)}:${O.toFixed(3)}:${X}`;
+    const G = (F == null ? void 0 : F.shotBoundaries) || [], O = Number((ce = K.videoFile) == null ? void 0 : ce.duration) || B, X = yo(G), C = `shot-${A}:${K.id}:${b.toFixed(3)}:${O.toFixed(3)}:${X}`;
     k(A === "split" ? "Adding shot boundary…" : "Merging shots…");
     try {
-      const Ne = await re(`/videos/${U.id}/shot-boundaries/${A}`, {
+      const Ie = await re(`/videos/${K.id}/shot-boundaries/${A}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ operationId: Je(C), timeSec: b })
+        body: JSON.stringify({ operationId: Ye(C), timeSec: b })
       });
-      return Ye(C), N((te) => ({ ...te, shotBoundaries: Ne }), U.id), I && await Q(
+      return Qe(C), N((te) => ({ ...te, shotBoundaries: Ie }), K.id), I && await Q(
         "shots.update",
         A === "split" ? "Added shot boundary" : "Merged shots",
         {
@@ -8221,24 +8228,24 @@ function Gu(e) {
         },
         {
           type: "shots",
-          boundaries: Ne,
-          fingerprint: fo(Ne)
+          boundaries: Ie,
+          fingerprint: yo(Ie)
         }
-      ), k(A === "split" ? "Shot boundary added." : "Shots merged."), Ne;
-    } catch (Ne) {
-      return k(Ne.message || "Unable to edit shot boundaries."), null;
+      ), k(A === "split" ? "Shot boundary added." : "Shots merged."), Ie;
+    } catch (Ie) {
+      return k(Ie.message || "Unable to edit shot boundaries."), null;
     }
   }
-  return { applySegmentHistoryState: q, applyPerformerSlotHistoryState: Y, applyHistoryState: Z, restoreHistoryTarget: ie, updateTimelineRatio: ve, updateTimelineRatioFromPointer: de, handleSeparatorPointerDown: De, handleSeparatorPointerMove: be, handleSeparatorKeyDown: _, panelWidthMaximum: ue, updatePanelWidth: fe, handlePanelSeparatorPointer: ke, panelSeparatorProps: Se, toggleSegmentRail: H, toggleSegmentGroup: we, mutateShotBoundary: le };
+  return { applySegmentHistoryState: q, applyPerformerSlotHistoryState: Y, applyHistoryState: Z, restoreHistoryTarget: ie, updateTimelineRatio: ve, updateTimelineRatioFromPointer: de, handleSeparatorPointerDown: De, handleSeparatorPointerMove: be, handleSeparatorKeyDown: _, panelWidthMaximum: ue, updatePanelWidth: pe, handlePanelSeparatorPointer: we, panelSeparatorProps: Se, toggleSegmentRail: H, toggleSegmentGroup: Ne, mutateShotBoundary: le };
 }
-function Bu(e) {
-  const { allSwimlanes: t, applyShortcutTiming: n, centerTimelineRef: o, compatibilityMode: i, createSegment: a, currentTime: s, deleteRejectedSegments: l, displayedSelectedSegment: d, duplicateSegment: c, editorLayout: u, editorRef: m, emptyRecyclingBin: f, lineage: h, mediaDuration: g, mergeSelectedSwimlane: y, moveToBin: x, mutateShotBoundary: N, openPublishApprovedDialog: p, playbackControlsRef: E, playbackShortcutConfig: Q, saveSelectedReviewState: V, seekRef: P, segmentGroupKeys: L, selectSegment: $, selectedSegment: S, selectedSegmentGroupForSegment: k, selectedSegmentGroupKey: D, selectedSegments: B, setCollapsedSegmentGroups: U, setIncorrectExamplesOpen: T, setQuickSearchOpen: q, setSaveMessage: Y, setSelectedSegmentGroupKey: j, setTagEditing: Z, setTimelineZoom: ie, shotBoundaries: ae, slotButtonRef: ve, splitSegment: de, swimlanes: De, timelineDuration: be, toggleIncorrectExample: _, toggleSegmentGroup: ue, updateTimelineRatio: fe, videoFrameRate: ke, visibleSegments: Se } = e;
+function Uu(e) {
+  const { allSwimlanes: t, applyShortcutTiming: n, centerTimelineRef: o, compatibilityMode: i, createSegment: a, currentTime: s, deleteRejectedSegments: l, displayedSelectedSegment: d, duplicateSegment: c, editorLayout: u, editorRef: m, emptyRecyclingBin: p, lineage: h, mediaDuration: g, mergeSelectedSwimlane: y, moveToBin: x, mutateShotBoundary: N, openPublishApprovedDialog: f, playbackControlsRef: E, playbackShortcutConfig: Q, saveSelectedReviewState: V, seekRef: P, segmentGroupKeys: L, selectSegment: $, selectedSegment: S, selectedSegmentGroupForSegment: k, selectedSegmentGroupKey: D, selectedSegments: B, setCollapsedSegmentGroups: K, setIncorrectExamplesOpen: T, setQuickSearchOpen: q, setSaveMessage: Y, setSelectedSegmentGroupKey: j, setTagEditing: Z, setTimelineZoom: ie, shotBoundaries: ae, slotButtonRef: ve, splitSegment: de, swimlanes: De, timelineDuration: be, toggleIncorrectExample: _, toggleSegmentGroup: ue, updateTimelineRatio: pe, videoFrameRate: we, visibleSegments: Se } = e;
   function H(w) {
     var F, A;
-    (F = E.current) == null || F.pause(), (A = E.current) == null || A.seekBy(md(w, ke));
+    (F = E.current) == null || F.pause(), (A = E.current) == null || A.seekBy(gd(w, we));
   }
-  function we(w, F) {
-    if (B.length > 1 && Ql(w.id))
+  function Ne(w, F) {
+    if (B.length > 1 && Xl(w.id))
       return;
     let A = null;
     w.id === "video.playPause" && (A = () => {
@@ -8270,7 +8277,7 @@ function Bu(e) {
       });
     }), (w.id === "video.playPreviousSegment" || w.id === "video.playNextSegment") && (A = () => {
       var G;
-      const b = $o(
+      const b = To(
         De,
         S == null ? void 0 : S.id,
         w.id === "video.playPreviousSegment" ? "left" : "right"
@@ -8279,7 +8286,7 @@ function Bu(e) {
     }), w.id.startsWith("video.seekPercent") && (A = () => {
       var G;
       const b = Number(w.id.slice(17)) / 10;
-      (G = P.current) == null || G.call(P, Wl(g ?? be, b), !1);
+      (G = P.current) == null || G.call(P, Vl(g ?? be, b), !1);
     }), w.id === "video.jumpToSegmentStart" && S && (A = () => {
       var b;
       return (b = P.current) == null ? void 0 : b.call(P, S.startSec, !1);
@@ -8296,10 +8303,10 @@ function Bu(e) {
       const b = w.id.includes("Small") ? "small" : w.id.includes("Medium") ? "medium" : "long", G = Q[`${b}FrameStep`] * (w.id.endsWith("Backward") ? -1 : 1);
       H(G);
     }), w.id.startsWith("navigation.swimlane") && (A = () => {
-      const b = w.id.slice(19).toLowerCase(), G = $o(De, S == null ? void 0 : S.id, b, s);
+      const b = w.id.slice(19).toLowerCase(), G = To(De, S == null ? void 0 : S.id, b, s);
       G && $(G, { focusEditor: !0, seekToSegment: !1 });
     }), (w.id === "navigation.extendSwimlaneLeft" || w.id === "navigation.extendSwimlaneRight") && (A = () => {
-      const b = wc(
+      const b = Ic(
         t,
         S == null ? void 0 : S.id,
         w.id.endsWith("Left") ? "left" : "right"
@@ -8310,24 +8317,24 @@ function Bu(e) {
         rangeSegmentIds: b.segmentIds
       });
     }), (w.id === "navigation.segmentGroupUp" || w.id === "navigation.segmentGroupDown") && (A = () => {
-      const b = Nc(
+      const b = Cc(
         L,
         D ?? k,
         w.id.endsWith("Up") ? -1 : 1
       );
       b && j(b);
     }), (w.id === "navigation.previousAtPlayhead" || w.id === "navigation.nextAtPlayhead") && (A = () => {
-      const b = Ml(Se, s, w.id === "navigation.previousAtPlayhead" ? -1 : 1, S == null ? void 0 : S.id);
+      const b = Al(Se, s, w.id === "navigation.previousAtPlayhead" ? -1 : 1, S == null ? void 0 : S.id);
       b && $(b, { focusEditor: !0, seekToSegment: !1 });
     }), w.id === "navigation.nearestInCurrentSwimlane" && (A = () => {
-      const b = Sl(
+      const b = xl(
         De,
         S == null ? void 0 : S.id,
         s
       );
       b && $(b, { focusEditor: !0, seekToSegment: !1 });
     }), w.id.includes("Unreviewed") && (A = () => {
-      const b = zr(
+      const b = Hr(
         De,
         S == null ? void 0 : S.id,
         w.id.startsWith("navigation.previous") ? -1 : 1,
@@ -8335,11 +8342,11 @@ function Bu(e) {
       );
       b && $(b, { focusEditor: !F.preserveFocus, seekToSegment: !1 });
     }), (w.id === "navigation.nextTouchingPlayhead" || w.id === "navigation.previousTouchingPlayhead") && (A = () => {
-      const b = vl(De, s, w.id === "navigation.previousTouchingPlayhead" ? -1 : 1, S == null ? void 0 : S.id);
+      const b = Sl(De, s, w.id === "navigation.previousTouchingPlayhead" ? -1 : 1, S == null ? void 0 : S.id);
       b && $(b, { focusEditor: !0, seekToSegment: !1 });
     }), w.id === "navigation.quickSearch" && (A = () => q(!0)), (w.id === "navigation.previousShot" || w.id === "navigation.nextShot") && (A = () => {
       var G;
-      const b = ud(ae, s, w.id === "navigation.previousShot" ? -1 : 1);
+      const b = md(ae, s, w.id === "navigation.previousShot" ? -1 : 1);
       b && ((G = P.current) == null || G.call(P, b.startSec, !1));
     }), w.id === "shot.split" && (A = () => N("split")), w.id === "shot.merge" && (A = () => N("merge")), w.id === "marker.create" && (A = () => a()), w.id === "marker.duplicate" && (A = () => c(!1)), w.id === "marker.duplicateAtPlayhead" && (A = () => c(!0)), w.id === "marker.split" && (A = () => de()), w.id === "marker.editTag" && (A = () => {
       if (B.length > 1 && B.some((b) => b.isDerived)) {
@@ -8354,36 +8361,36 @@ function Bu(e) {
     });
     const I = (d == null ? void 0 : d.id) === (S == null ? void 0 : S.id) ? d : S;
     w.id === "marker.setStart" && S && (A = () => n(s, I.endSec)), w.id === "marker.setEnd" && S && (A = () => n(I.startSec, s)), w.id === "marker.copyTiming" && S && (A = () => {
-      Y(Zc(S) ? "Segment timing copied." : "Unable to copy segment timing.");
+      Y(tu(S) ? "Segment timing copied." : "Unable to copy segment timing.");
     }), w.id === "marker.pasteTiming" && S && (A = () => {
-      const b = Xc();
+      const b = eu();
       if (!b) {
         Y("No copied segment timing is available.");
         return;
       }
       n(b.startSec, b.endSec);
-    }), w.id === "marker.mergeSelection" && (A = () => y()), w.id === "marker.moveToBin" && (A = () => x()), w.id === "marker.toggleIncorrectExample" && S && (A = () => _()), w.id === "marker.openIncorrectExamples" && (A = () => T(!0)), w.id === "markerGroup.toggleCollapse" && D && (A = () => ue(D)), w.id === "markerGroup.toggleAll" && (A = () => U((b) => kc(b, L))), w.id === "marker.assignSlots" && (A = () => {
+    }), w.id === "marker.mergeSelection" && (A = () => y()), w.id === "marker.moveToBin" && (A = () => x()), w.id === "marker.toggleIncorrectExample" && S && (A = () => _()), w.id === "marker.openIncorrectExamples" && (A = () => T(!0)), w.id === "markerGroup.toggleCollapse" && D && (A = () => ue(D)), w.id === "markerGroup.toggleAll" && (A = () => K((b) => Nc(b, L))), w.id === "marker.assignSlots" && (A = () => {
       var b;
       return (b = ve.current) == null ? void 0 : b.click();
-    }), w.id === "navigation.zoomIn" && (A = () => ie((b) => Hr(b + 0.5))), w.id === "navigation.zoomOut" && (A = () => ie((b) => Hr(b - 0.5))), w.id === "navigation.resetZoom" && (A = () => ie(1)), w.id === "navigation.centerPlayhead" && (A = () => {
+    }), w.id === "navigation.zoomIn" && (A = () => ie((b) => qr(b + 0.5))), w.id === "navigation.zoomOut" && (A = () => ie((b) => qr(b - 0.5))), w.id === "navigation.resetZoom" && (A = () => ie(1)), w.id === "navigation.centerPlayhead" && (A = () => {
       var b;
       return (b = o.current) == null ? void 0 : b.call(o);
-    }), w.id === "layout.growSwimlanes" && (A = () => fe(u.timelineRatio + 0.05)), w.id === "layout.shrinkSwimlanes" && (A = () => fe(u.timelineRatio - 0.05)), w.id === "marker.confirm" && S && (A = () => V("approved")), w.id === "system.publishApproved" && (A = () => p(F.target)), w.id === "marker.reject" && S && (A = () => V("rejected")), w.id === "system.emptyBin" && (A = () => f()), w.id === "system.deleteRejected" && (A = () => l()), A && A();
+    }), w.id === "layout.growSwimlanes" && (A = () => pe(u.timelineRatio + 0.05)), w.id === "layout.shrinkSwimlanes" && (A = () => pe(u.timelineRatio - 0.05)), w.id === "marker.confirm" && S && (A = () => V("approved")), w.id === "system.publishApproved" && (A = () => f(F.target)), w.id === "marker.reject" && S && (A = () => V("rejected")), w.id === "system.emptyBin" && (A = () => p()), w.id === "system.deleteRejected" && (A = () => l()), A && A();
   }
   function le(w, F) {
-    const A = yr.find((I) => I.id === w);
-    A && Bn(A, i) && we(A, F);
+    const A = br.find((I) => I.id === w);
+    A && Kn(A, i) && Ne(A, F);
   }
   return {
     executeShortcutById: le,
     stepVideoFrame: (w) => H(w < 0 ? -1 : 1)
   };
 }
-const Uu = 3e4;
-function Ku(e) {
+const _u = 3e4;
+function zu(e) {
   return e === !0;
 }
-function _u() {
+function Hu() {
   const e = new AbortController();
   let t = !0;
   return {
@@ -8394,14 +8401,14 @@ function _u() {
     }
   };
 }
-function zu({
+function qu({
   fetchRuns: e,
   onCompletedRun: t,
   windowTarget: n,
   documentTarget: o,
-  intervalMs: i = Uu
+  intervalMs: i = _u
 }) {
-  const a = _u();
+  const a = Hu();
   let s = null, l = !1, d = null;
   const c = () => o.visibilityState !== "hidden";
   async function u() {
@@ -8429,23 +8436,23 @@ function zu({
       d = null, await u(), m();
     }, i));
   }
-  function f() {
+  function p() {
     u();
   }
   function h() {
     c() ? (u(), m()) : (clearTimeout(d), d = null);
   }
-  return u(), m(), n.addEventListener("focus", f), o.addEventListener("visibilitychange", h), function() {
-    a.dispose(), clearTimeout(d), d = null, n.removeEventListener("focus", f), o.removeEventListener("visibilitychange", h);
+  return u(), m(), n.addEventListener("focus", p), o.addEventListener("visibilitychange", h), function() {
+    a.dispose(), clearTimeout(d), d = null, n.removeEventListener("focus", p), o.removeEventListener("visibilitychange", h);
   };
 }
-function Hu(e, t, n, o = !1, i = () => () => {
+function Wu(e, t, n, o = !1, i = () => () => {
 }) {
-  const [a, s] = K({
+  const [a, s] = U({
     busy: !1,
     reviewState: null,
     error: ""
-  }), l = pe(n);
+  }), l = ge(n);
   he(() => {
     l.current = n;
   }, [n]);
@@ -8460,7 +8467,7 @@ function Hu(e, t, n, o = !1, i = () => () => {
       await re(`/videos/${e}/native-segments/import`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ operationId: Co(), reviewState: c })
+        body: JSON.stringify({ operationId: $o(), reviewState: c })
       }), await t(), s({ busy: !1, reviewState: null, error: "" });
     } catch (m) {
       s({
@@ -8473,8 +8480,8 @@ function Hu(e, t, n, o = !1, i = () => () => {
     }
   }
   return he(() => {
-    if (Ku(o))
-      return zu({
+    if (zu(o))
+      return qu({
         fetchRuns: (c) => re(`/videos/${e}/analysis-runs`, { signal: c }),
         onCompletedRun: () => l.current(),
         windowTarget: window,
@@ -8485,61 +8492,61 @@ function Hu(e, t, n, o = !1, i = () => () => {
     nativeImportState: a
   };
 }
-const sr = Object.freeze([]);
-function qu(e, t) {
+const lr = Object.freeze([]);
+function Vu(e, t) {
   var o;
   const n = e != null && e.isConnected && e.disabled !== !0 && e.tagName !== "BODY" && typeof e.focus == "function" ? e : t;
   (o = n == null ? void 0 : n.focus) == null || o.call(n, { preventScroll: !0 });
 }
-function Wu({ detail: e, onDetailChange: t, onConflict: n, onReload: o, onAnalysisCompleted: i, onSlotsChanged: a, splitLayout: s, initialSegmentId: l, compatibilityMode: d = !1, profile: c, onNavigate: u }) {
-  var bi, hi, vi, Si, xi;
-  const m = pe(null), f = pe(/* @__PURE__ */ new Map()), [h, g] = K(0), y = pe(null);
+function Ju({ detail: e, onDetailChange: t, onConflict: n, onReload: o, onAnalysisCompleted: i, onSlotsChanged: a, splitLayout: s, initialSegmentId: l, compatibilityMode: d = !1, profile: c, onNavigate: u }) {
+  var hi, vi, Si, xi, ki;
+  const m = ge(null), p = ge(/* @__PURE__ */ new Map()), [h, g] = U(0), y = ge(null);
   y.current = { onReloadProjection: o, onConflictProjection: n };
-  const [{ onReload: x, onConflict: N }] = K(() => {
+  const [{ onReload: x, onConflict: N }] = U(() => {
     const M = () => {
-      f.current.clear(), g((oe) => oe + 1);
+      p.current.clear(), g((oe) => oe + 1);
     };
     return {
       onReload: (...oe) => (M(), y.current.onReloadProjection(...oe)),
       onConflict: (...oe) => (M(), y.current.onConflictProjection(...oe))
     };
-  }), [p, E] = K(null), [Q, V] = K([]), P = pe(null), L = pe(null), $ = pe([]), S = pe(null), [k, D] = K(() => Gt({})), [B, U] = K(!1), [T, q] = K(Vl), [Y, j] = K(0), Z = pe(null), [ie] = K(() => jc({
+  }), [f, E] = U(null), [Q, V] = U([]), P = ge(null), L = ge(null), $ = ge([]), S = ge(null), [k, D] = U(() => Gt({})), [B, K] = U(!1), [T, q] = U(Jl), [Y, j] = U(0), Z = ge(null), [ie] = U(() => Gc({
     getContext: () => Z.current,
     drainAfterSettle: !1
-  })), ae = Bd(ie.subscribe, ie.getSnapshot), ve = ns(ae), de = (M, oe) => ie.acquire({ kind: M, lockId: oe }), De = (M) => ie.enqueue(M), be = (M) => ie.stableIdentity(M), _ = pe(!1);
+  })), ae = Kd(ie.subscribe, ie.getSnapshot), ve = rs(ae), de = (M, oe) => ie.acquire({ kind: M, lockId: oe }), De = (M) => ie.enqueue(M), be = (M) => ie.stableIdentity(M), _ = ge(!1);
   he(() => (_.current = !0, () => {
     _.current = !1, queueMicrotask(() => {
       _.current || ie.dispose();
     });
   }), []);
-  const ue = (M) => ie.cancel(M), fe = (M, oe) => ie.retarget(M, oe), ke = ie.getSnapshot, [Se, H] = Gd(zc, []), [we, le] = K(""), [w, F] = K(""), [A, I] = K(""), [b, G] = K(1), [O, X] = K(Vc), [C, ce] = K(0), [Ne, te] = K({ workspace: 0, focusRow: 0, focusRowHeight: 0 }), [v, R] = K(Xt), ne = pe(Xt), [se, J] = K(!1), [Fe, Re] = K(!1), [$e, Pe] = K(!1), ze = pe(!1);
-  ze.current = $e;
-  const [gt, Be] = K(null), [pt, ot] = K(!1), [Le, rt] = K(null), [xt, lt] = K(null), ht = pe(null), [Xe, it] = K(!1), [z, ee] = K(""), me = pe(null), ye = pe(null), ge = pe(!1), [Oe, Me] = K(Jc), [Qe, je] = K(null), [tt, We] = K(!1), [Ae, Te] = K(!1), [Ze, Ke] = K(!1), [Ue, Ie] = K(!1), [Bt, He] = K(!1), [vt, Dt] = K(""), {
+  const ue = (M) => ie.cancel(M), pe = (M, oe) => ie.retarget(M, oe), we = ie.getSnapshot, [Se, H] = Bd(qc, []), [Ne, le] = U(""), [w, F] = U(""), [A, I] = U(""), [b, G] = U(1), [O, X] = U(Yc), [C, ce] = U(0), [Ie, te] = U({ workspace: 0, focusRow: 0, focusRowHeight: 0 }), [v, R] = U(Zt), ne = ge(Zt), [se, J] = U(!1), [je, Re] = U(!1), [Te, Pe] = U(!1), _e = ge(!1);
+  _e.current = Te;
+  const [gt, Ge] = U(null), [ft, ot] = U(!1), [Le, rt] = U(null), [xt, lt] = U(null), ht = ge(null), [Ze, it] = U(!1), [z, ee] = U(""), me = ge(null), ye = ge(null), fe = ge(!1), [Ae, Me] = U(Qc), [Xe, xe] = U(null), [He, We] = U(!1), [Ve, Oe] = U(!1), [et, Ke] = U(!1), [Be, Ce] = U(!1), [Bt, ze] = U(!1), [vt, Dt] = U(""), {
     importNativeSegments: nt,
     nativeImportState: Ee
-  } = Hu(
+  } = Wu(
     e.video.id,
     x,
     i,
     d,
     (M, oe) => ie.acquire({ kind: M, lockId: oe })
-  ), [Ce, dt] = K(!1), [kt, bt] = K(null), [qt, St] = K(d), [Ct, en] = K(0), [cn, tn] = K(!1), [_n, zn] = K(""), [vr, Sr] = K(null), Hn = pe(null), xr = pe(null), qn = pe(!1), [un, kn] = K([]), [wn, kr] = K(!1), [Wn, ro] = K(null), Vn = qc(), Jn = pe(null), Yn = pe(null), Nn = pe(null), wr = pe(l), Nr = pe(null), Qn = pe(null), mn = pe(null), Xn = pe(null), Ut = pe(null), $t = pe(null), Zn = pe(null), er = pe(null), Ir = pe(null), Cr = pe(null), In = pe(null), tr = pe(null), $r = pe(-1e12), oo = pe(null), nr = pe(null), [at, Cn] = K({ scrollTop: 0, height: 512 });
+  ), [$e, dt] = U(!1), [kt, bt] = U(null), [qt, St] = U(d), [Ct, tn] = U(0), [un, nn] = U(!1), [zn, Hn] = U(""), [Sr, xr] = U(null), qn = ge(null), kr = ge(null), Wn = ge(!1), [mn, wn] = U([]), [Nn, wr] = U(!1), [Vn, oo] = U(null), Jn = Vc(), Yn = ge(null), Qn = ge(null), In = ge(null), Nr = ge(l), Ir = ge(null), Xn = ge(null), gn = ge(null), Zn = ge(null), Kt = ge(null), $t = ge(null), er = ge(null), tr = ge(null), Cr = ge(null), $r = ge(null), Cn = ge(null), nr = ge(null), Tr = ge(-1e12), io = ge(null), rr = ge(null), [at, $n] = U({ scrollTop: 0, height: 512 });
   he(() => {
-    if (!Ce || cn || !_n) return;
+    if (!$e || un || !zn) return;
     const M = requestAnimationFrame(() => {
       var oe;
-      return (oe = xr.current) == null ? void 0 : oe.focus({ preventScroll: !0 });
+      return (oe = kr.current) == null ? void 0 : oe.focus({ preventScroll: !0 });
     });
     return () => cancelAnimationFrame(M);
-  }, [Ce, cn, _n]), he(() => {
-    if (!qn.current || Ce || qt) return;
+  }, [$e, un, zn]), he(() => {
+    if (!Wn.current || $e || qt) return;
     const M = requestAnimationFrame(() => {
       var oe;
-      (oe = Hn.current) == null || oe.focus({ preventScroll: !0 }), qn.current = !1;
+      (oe = qn.current) == null || oe.focus({ preventScroll: !0 }), Wn.current = !1;
     });
     return () => cancelAnimationFrame(M);
-  }, [Ce, qt]);
-  const st = e.video, wt = e.segments || sr, Tr = qe(() => JSON.stringify({
+  }, [$e, qt]);
+  const st = e.video, wt = e.segments || lr, Rr = qe(() => JSON.stringify({
     segments: wt.map((M) => [
       M.id,
       M.itemId,
@@ -8555,7 +8562,7 @@ function Wu({ detail: e, onDetailChange: t, onConflict: n, onReload: o, onAnalys
       M.revision,
       M.updatedAt
     ]),
-    performerSlots: (e.performerSlots || sr).map((M) => [
+    performerSlots: (e.performerSlots || lr).map((M) => [
       M.segmentId,
       M.slotDefinitionId,
       M.performerId,
@@ -8578,10 +8585,10 @@ function Wu({ detail: e, onDetailChange: t, onConflict: n, onReload: o, onAnalys
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ maxDepth: 3 })
-      }).then((_e) => {
-        M && (bt(_e), zn(""));
-      }).catch((_e) => {
-        M && (bt(null), zn(_e.message || "Unable to preview derived segments."));
+      }).then((Ue) => {
+        M && (bt(Ue), Hn(""));
+      }).catch((Ue) => {
+        M && (bt(null), Hn(Ue.message || "Unable to preview derived segments."));
       }).finally(() => {
         M && St(!1);
       });
@@ -8589,59 +8596,59 @@ function Wu({ detail: e, onDetailChange: t, onConflict: n, onReload: o, onAnalys
     return () => {
       M = !1, clearTimeout(oe);
     };
-  }, [d, st.id, Tr, Ct, ve]);
-  const gn = () => en((M) => M + 1), Wt = e.segmentGroups || sr, Tt = e.performerSlots || sr, Rr = d && e.performerSlotsAvailable !== !1, pn = qe(
+  }, [d, st.id, Rr, Ct, ve]);
+  const fn = () => tn((M) => M + 1), Wt = e.segmentGroups || lr, Tt = e.performerSlots || lr, Er = d && e.performerSlotsAvailable !== !1, pn = qe(
     () => (e.performerCandidates || []).filter((M) => M.isVideoPerformer),
     [e.performerCandidates]
-  ), $n = e.shotBoundaries || sr, rr = qe(
-    () => Ja(Tt),
+  ), Tn = e.shotBoundaries || lr, or = qe(
+    () => Ya(Tt),
     [Tt]
-  ), Tn = qe(
+  ), Rn = qe(
     () => wt.map((M) => {
-      const oe = rr.get(M.id) || [];
+      const oe = or.get(M.id) || [];
       return {
         ...M,
         slots: oe,
-        assignment: oe.every((_e) => _e.performerId == null) ? Ad(oe, pn) : null
+        assignment: oe.every((Ue) => Ue.performerId == null) ? Dd(oe, pn) : null
       };
     }).filter((M) => M.slots.length > 0 && M.assignment != null),
-    [wt, rr, pn]
-  ), fn = Number((bi = st.videoFile) == null ? void 0 : bi.frameRate) > 0 ? Number(st.videoFile.frameRate) : 30;
-  function Rn() {
-    const M = ze.current;
+    [wt, or, pn]
+  ), yn = Number((hi = st.videoFile) == null ? void 0 : hi.frameRate) > 0 ? Number(st.videoFile.frameRate) : 30;
+  function En() {
+    const M = _e.current;
     Pe(!1), M && requestAnimationFrame(() => {
       var oe;
       return (oe = $t.current) == null ? void 0 : oe.focus({ preventScroll: !0 });
     });
   }
-  function io() {
-    ve == null && (tr.current = null, ot(!1), le(""), requestAnimationFrame(() => {
+  function ao() {
+    ve == null && (nr.current = null, ot(!1), le(""), requestAnimationFrame(() => {
       var M;
       return (M = $t.current) == null ? void 0 : M.focus({ preventScroll: !0 });
     }));
   }
-  function ao() {
-    U(!1), requestAnimationFrame(() => {
+  function so() {
+    K(!1), requestAnimationFrame(() => {
       var M, oe;
-      (M = er.current) != null && M.isConnected ? er.current.focus({ preventScroll: !0 }) : (oe = $t.current) == null || oe.focus({ preventScroll: !0 });
+      (M = tr.current) != null && M.isConnected ? tr.current.focus({ preventScroll: !0 }) : (oe = $t.current) == null || oe.focus({ preventScroll: !0 });
     });
   }
   he(() => {
-    In.current === p ? (In.current = null, Pe(!0)) : Pe(!1);
-  }, [p]), he(() => {
+    Cn.current === f ? (Cn.current = null, Pe(!0)) : Pe(!1);
+  }, [f]), he(() => {
     var oe;
-    if (!$e) return;
-    const M = (oe = Cr.current) == null ? void 0 : oe.querySelector("input");
+    if (!Te) return;
+    const M = (oe = $r.current) == null ? void 0 : oe.querySelector("input");
     document.activeElement !== M && (M == null || M.focus({ preventScroll: !0 }), M == null || M.select());
-  }, [$e, p]), he(() => {
+  }, [Te, f]), he(() => {
     var oe;
-    if ($e) return;
+    if (Te) return;
     const M = (oe = $t.current) == null ? void 0 : oe.ownerDocument;
     M && M.activeElement === M.body && $t.current.focus({ preventScroll: !0 });
-  }, [$e]), he(() => {
-    var _e, ut, Nt;
-    const M = vn(
-      go(
+  }, [Te]), he(() => {
+    var Ue, ut, Nt;
+    const M = Sn(
+      fo(
         e.segments,
         e.performerSlots || [],
         Gt({}),
@@ -8650,100 +8657,100 @@ function Wu({ detail: e, onDetailChange: t, onConflict: n, onReload: o, onAnalys
       ),
       e.segmentGroups || [],
       e.performerSlots || []
-    ), oe = ((_e = e.segments.find((On) => On.id === l)) == null ? void 0 : _e.id) ?? ((ut = ba(M)) == null ? void 0 : ut.id) ?? null;
-    E(oe), V(oe == null ? [] : [oe]), L.current = oe, $.current = [], je(_t(M, oe)), D(Gt({})), U(!1), tr.current = null, ot(!1), G(1), le(""), R(Xt), ne.current = Xt, J(!1), (Nt = $t.current) == null || Nt.focus({ preventScroll: !0 });
+    ), oe = ((Ue = e.segments.find((Pn) => Pn.id === l)) == null ? void 0 : Ue.id) ?? ((ut = ha(M)) == null ? void 0 : ut.id) ?? null;
+    E(oe), V(oe == null ? [] : [oe]), L.current = oe, $.current = [], xe(_t(M, oe)), D(Gt({})), K(!1), nr.current = null, ot(!1), G(1), le(""), R(Zt), ne.current = Zt, J(!1), (Nt = $t.current) == null || Nt.focus({ preventScroll: !0 });
   }, [st.id, l]), he(() => {
     const M = new AbortController();
-    return re(`/videos/${st.id}/incorrect-examples`, { signal: M.signal }).then(kn).catch((oe) => {
-      oe.name !== "AbortError" && kn([]);
+    return re(`/videos/${st.id}/incorrect-examples`, { signal: M.signal }).then(wn).catch((oe) => {
+      oe.name !== "AbortError" && wn([]);
     }), () => M.abort();
   }, [st.id, c == null ? void 0 : c.effectiveMode]), he(() => {
     const M = new AbortController();
     return re(`/videos/${st.id}/history`, { signal: M.signal }).then((oe) => {
-      const _e = oe || Xt;
-      ne.current = _e, R(_e);
+      const Ue = oe || Zt;
+      ne.current = Ue, R(Ue);
     }).catch((oe) => {
       oe.name !== "AbortError" && le(oe.message || "Unable to load editor history.");
     }), () => M.abort();
   }, [st.id]), he(() => {
-    Qc(O);
+    Zc(O);
   }, [O.timelineRatio, O.markerRailOpen, O.detailWidth, O.markerRailWidth, O.swimlaneTitleWidth]), he(() => {
-    Yc(Oe);
-  }, [Oe]), he(() => {
-    Jl(T);
+    Xc(Ae);
+  }, [Ae]), he(() => {
+    Yl(T);
   }, [T]), he(() => {
-    const M = Qn.current;
+    const M = Xn.current;
     if (!s || !M || typeof ResizeObserver > "u") return;
     const oe = () => {
       var Nt;
-      const ut = Math.max(0, M.clientHeight - (((Nt = mn.current) == null ? void 0 : Nt.offsetHeight) || 0));
-      ce(ut), X((On) => {
-        const ki = jo(On.timelineRatio, ut);
-        return ki === On.timelineRatio ? On : { ...On, timelineRatio: ki };
+      const ut = Math.max(0, M.clientHeight - (((Nt = gn.current) == null ? void 0 : Nt.offsetHeight) || 0));
+      ce(ut), X((Pn) => {
+        const wi = Fo(Pn.timelineRatio, ut);
+        return wi === Pn.timelineRatio ? Pn : { ...Pn, timelineRatio: wi };
       });
-    }, _e = new ResizeObserver(oe);
-    return _e.observe(M), mn.current && _e.observe(mn.current), oe(), () => _e.disconnect();
+    }, Ue = new ResizeObserver(oe);
+    return Ue.observe(M), gn.current && Ue.observe(gn.current), oe(), () => Ue.disconnect();
   }, [s]), he(() => {
-    if (!Vn || typeof ResizeObserver > "u") return;
-    const M = Ut.current, oe = Xn.current;
+    if (!Jn || typeof ResizeObserver > "u") return;
+    const M = Kt.current, oe = Zn.current;
     if (!M || !oe) return;
-    const _e = () => te({
+    const Ue = () => te({
       workspace: M.clientWidth,
       focusRow: oe.clientWidth,
       focusRowHeight: oe.clientHeight
-    }), ut = new ResizeObserver(_e);
-    return ut.observe(M), ut.observe(oe), _e(), () => ut.disconnect();
-  }, [Vn, O.markerRailOpen]);
-  const nn = qe(
-    () => Wo(wt, Se),
+    }), ut = new ResizeObserver(Ue);
+    return ut.observe(M), ut.observe(oe), Ue(), () => ut.disconnect();
+  }, [Jn, O.markerRailOpen]);
+  const rn = qe(
+    () => Vo(wt, Se),
     [wt, Se]
   );
-  Ki(() => {
-    ss(Se, e) !== Se && H({ type: "prune", detail: e });
+  _i(() => {
+    ls(Se, e) !== Se && H({ type: "prune", detail: e });
   }, [e, Se]);
-  const Yt = qe(
-    () => Vi(
-      go(
-        nn,
+  const Qt = qe(
+    () => Ji(
+      fo(
+        rn,
         Tt,
         k,
         d && T,
         Wt
       ),
-      un,
+      mn,
       !0
     ),
     [
-      nn,
+      rn,
       Tt,
       k,
       T,
       Wt,
       d,
-      un
+      mn
     ]
-  ), En = Object.fromEntries(At.map((M) => [M, Yt.filter((oe) => oe.reviewState === M).length])), Mn = Vi(
-    go(
-      nn,
+  ), Mn = Object.fromEntries(At.map((M) => [M, Qt.filter((oe) => oe.reviewState === M).length])), An = Ji(
+    fo(
+      rn,
       Tt,
       { ...k, reviewStates: At },
       d && T,
       Wt
     ),
-    un,
+    mn,
     !0
-  ), W = Object.fromEntries(At.map((M) => [M, Mn.filter((oe) => oe.reviewState === M).length])), Ve = [...new Set(nn.map((M) => M.sourceKey).filter(Boolean))].sort((M, oe) => Ht(M).localeCompare(Ht(oe))), jt = Ll(
+  ), W = Object.fromEntries(At.map((M) => [M, An.filter((oe) => oe.reviewState === M).length])), Je = [...new Set(rn.map((M) => M.sourceKey).filter(Boolean))].sort((M, oe) => Ht(M).localeCompare(Ht(oe))), jt = jl(
     k,
     d && T
   ), ct = qe(
-    () => vn(Yt, Wt, Tt),
-    [Yt, Wt, Tt]
+    () => Sn(Qt, Wt, Tt),
+    [Qt, Wt, Tt]
   ), Rt = qe(
-    () => xc(ct, Oe),
-    [ct, Oe]
-  ), Et = ((hi = m.current) == null ? void 0 : hi.videoId) === st.id ? m.current : null, et = Gl(
+    () => wc(ct, Ae),
+    [ct, Ae]
+  ), Et = ((vi = m.current) == null ? void 0 : vi.videoId) === st.id ? m.current : null, tt = Bl(
     ct,
-    p,
+    f,
     l,
     {
       visibleLanes: Rt,
@@ -8752,100 +8759,100 @@ function Wu({ detail: e, onDetailChange: t, onConflict: n, onReload: o, onAnalys
     }
   );
   he(() => {
-    const M = Br(ct, et == null ? void 0 : et.id);
+    const M = Kr(ct, tt == null ? void 0 : tt.id);
     M && (m.current = { videoId: st.id, reference: M, lanes: Rt });
-  }, [st.id, et == null ? void 0 : et.id, ct, Rt]);
-  const Yo = qe(() => {
-    const M = Uc(Se);
+  }, [st.id, tt == null ? void 0 : tt.id, ct, Rt]);
+  const Qo = qe(() => {
+    const M = _c(Se);
     return M.length === 0 ? wt : [...wt, ...M];
-  }, [wt, Se]), xe = et == null ? null : Yo.find((M) => M.id === et.id) || et, rn = Mi(Yo, Mi(Yt, Q).map((M) => M.id)), ys = Lc(ae, rn), bs = jn(ae), hs = To(ae), Qo = !d && rn.length > 0 && rn.every((M) => M.nativeSegmentId != null), Xo = Yt.map((M) => M.id), vs = Xo.join("|");
-  P.current = (xe == null ? void 0 : xe.id) ?? null;
-  const Zo = pe(null);
-  Zo.current = p;
-  const ei = rr.get(xe == null ? void 0 : xe.id) || [], Ss = zo(ei), ti = qe(
-    () => vc(ct, Q),
+  }, [wt, Se]), ke = tt == null ? null : Qo.find((M) => M.id === tt.id) || tt, on = Ai(Qo, Ai(Qt, Q).map((M) => M.id)), bs = Fc(ae, on), hs = Fn(ae), vs = Ro(ae), Xo = !d && on.length > 0 && on.every((M) => M.nativeSegmentId != null), Zo = Qt.map((M) => M.id), Ss = Zo.join("|");
+  P.current = (ke == null ? void 0 : ke.id) ?? null;
+  const ei = ge(null);
+  ei.current = f;
+  const ti = or.get(ke == null ? void 0 : ke.id) || [], xs = Ho(ti), ni = qe(
+    () => xc(ct, Q),
     [ct, Q]
-  ), Er = qe(() => Ho(ct), [ct]), or = qe(
-    () => bc(Er, Oe),
-    [Er, Oe]
-  ), xs = qe(
-    () => Qa(
-      or.rows,
+  ), Mr = qe(() => qo(ct), [ct]), ir = qe(
+    () => vc(Mr, Ae),
+    [Mr, Ae]
+  ), ks = qe(
+    () => Xa(
+      ir.rows,
       at.scrollTop,
       at.height
     ),
-    [or, at]
-  ), ks = zr(Rt, xe == null ? void 0 : xe.id, -1, !0) != null, ws = zr(Rt, xe == null ? void 0 : xe.id, 1, !0) != null, An = xe ? _t(ct, xe.id) : null, so = Ya(Er) ? Er.map((M) => M.key) : [], Ns = so.join("|"), Mr = Math.max(
+    [ir, at]
+  ), ws = Hr(Rt, ke == null ? void 0 : ke.id, -1, !0) != null, Ns = Hr(Rt, ke == null ? void 0 : ke.id, 1, !0) != null, Dn = ke ? _t(ct, ke.id) : null, lo = Qa(Mr) ? Mr.map((M) => M.key) : [], Is = lo.join("|"), Ar = Math.max(
     0,
-    Number((vi = st.videoFile) == null ? void 0 : vi.duration) || 0,
-    ...nn.map((M) => Number(M.endSec ?? M.startSec) || 0)
-  ), ni = Number((Si = st.videoFile) == null ? void 0 : Si.duration) > 0 ? Number(st.videoFile.duration) : null;
+    Number((Si = st.videoFile) == null ? void 0 : Si.duration) || 0,
+    ...rn.map((M) => Number(M.endSec ?? M.startSec) || 0)
+  ), ri = Number((xi = st.videoFile) == null ? void 0 : xi.duration) > 0 ? Number(st.videoFile.duration) : null;
   v.actions;
-  const Is = Ca();
+  const Cs = $a();
   he(() => {
-    const M = p === Ln ? p : (xe == null ? void 0 : xe.id) ?? null;
-    M !== p && E(M);
-  }, [xe, p]), he(() => {
+    const M = f === jn ? f : (ke == null ? void 0 : ke.id) ?? null;
+    M !== f && E(M);
+  }, [ke, f]), he(() => {
     V((M) => {
-      const oe = zl(
+      const oe = Hl(
         M,
-        Xo,
-        (xe == null ? void 0 : xe.id) ?? null
+        Zo,
+        (ke == null ? void 0 : ke.id) ?? null
       );
-      return oe.length === M.length && oe.every((_e, ut) => _e === M[ut]) ? M : oe;
+      return oe.length === M.length && oe.every((Ue, ut) => Ue === M[ut]) ? M : oe;
     });
-  }, [vs, xe == null ? void 0 : xe.id]);
-  const ir = e.itemMetadataAvailable ? (xe == null ? void 0 : xe.itemId) ?? null : null, ri = ir == null ? null : ((xi = e.itemMetadata) == null ? void 0 : xi[ir]) || null, Qt = ir == null || ri ? null : `${h}:${ir}:${xe.revision}:${xe.updatedAt}`, [lo, co] = K({ key: null, value: null, error: null });
+  }, [Ss, ke == null ? void 0 : ke.id]);
+  const ar = e.itemMetadataAvailable ? (ke == null ? void 0 : ke.itemId) ?? null : null, oi = ar == null ? null : ((ki = e.itemMetadata) == null ? void 0 : ki[ar]) || null, Xt = ar == null || oi ? null : `${h}:${ar}:${ke.revision}:${ke.updatedAt}`, [co, uo] = U({ key: null, value: null, error: null });
   he(() => {
-    if (Qt == null) return;
-    const M = f.current.get(Qt);
+    if (Xt == null) return;
+    const M = p.current.get(Xt);
     if (M) {
-      co({ key: Qt, value: M, error: null });
+      uo({ key: Xt, value: M, error: null });
       return;
     }
-    const oe = new AbortController(), _e = setTimeout(() => {
-      re(`/videos/${st.id}/items/${ir}/metadata`, { signal: oe.signal }).then((ut) => {
-        const Nt = f.current;
-        Nt.size >= 500 && Nt.delete(Nt.keys().next().value), Nt.set(Qt, ut), co({ key: Qt, value: ut, error: null });
+    const oe = new AbortController(), Ue = setTimeout(() => {
+      re(`/videos/${st.id}/items/${ar}/metadata`, { signal: oe.signal }).then((ut) => {
+        const Nt = p.current;
+        Nt.size >= 500 && Nt.delete(Nt.keys().next().value), Nt.set(Xt, ut), uo({ key: Xt, value: ut, error: null });
       }).catch((ut) => {
-        oe.signal.aborted || co({ key: Qt, value: null, error: ut.message || "Unable to load provenance." });
+        oe.signal.aborted || uo({ key: Xt, value: null, error: ut.message || "Unable to load provenance." });
       });
     }, 100);
     return () => {
-      clearTimeout(_e), oe.abort();
+      clearTimeout(Ue), oe.abort();
     };
-  }, [Qt, st.id]);
-  const ar = Qt == null ? { loading: !1, error: null, value: ri } : lo.key === Qt ? { loading: !1, error: lo.error, value: lo.value } : { loading: !0, error: null, value: null }, Dn = ar.value, Cs = {
-    key: (xe == null ? void 0 : xe.itemId) != null ? `item:${xe.itemId}` : (xe == null ? void 0 : xe.nativeSegmentId) != null ? `native:${xe.nativeSegmentId}` : null,
-    loading: ar.loading,
-    error: e.itemMetadataAvailable === !1 ? "Provenance is unavailable." : ar.error,
-    items: e.itemMetadataAvailable ? (Dn == null ? void 0 : Dn.provenance) || (xe == null ? void 0 : xe.fieldProvenance) || [] : []
-  }, uo = (xe == null ? void 0 : xe.itemId) != null ? {
-    loading: ar.loading,
-    error: e.lineageMetadataAvailable === !1 ? "Lineage is unavailable." : ar.error,
-    data: e.lineageMetadataAvailable && (Dn == null ? void 0 : Dn.lineage) || null
+  }, [Xt, st.id]);
+  const sr = Xt == null ? { loading: !1, error: null, value: oi } : co.key === Xt ? { loading: !1, error: co.error, value: co.value } : { loading: !0, error: null, value: null }, On = sr.value, $s = {
+    key: (ke == null ? void 0 : ke.itemId) != null ? `item:${ke.itemId}` : (ke == null ? void 0 : ke.nativeSegmentId) != null ? `native:${ke.nativeSegmentId}` : null,
+    loading: sr.loading,
+    error: e.itemMetadataAvailable === !1 ? "Provenance is unavailable." : sr.error,
+    items: e.itemMetadataAvailable ? (On == null ? void 0 : On.provenance) || (ke == null ? void 0 : ke.fieldProvenance) || [] : []
+  }, mo = (ke == null ? void 0 : ke.itemId) != null ? {
+    loading: sr.loading,
+    error: e.lineageMetadataAvailable === !1 ? "Lineage is unavailable." : sr.error,
+    data: e.lineageMetadataAvailable && (On == null ? void 0 : On.lineage) || null
   } : {
     loading: !1,
     error: "Lineage is available in Full mode.",
     data: null
   };
   he(() => {
-    F(et == null ? "" : String(et.startSec)), I((et == null ? void 0 : et.endSec) == null ? "" : String(et.endSec));
-  }, [et == null ? void 0 : et.id, et == null ? void 0 : et.startSec, et == null ? void 0 : et.endSec]), he(() => {
-    An && Me((M) => es(M, An));
-  }, [st.id, l, An]), he(() => {
-    je((M) => Ic(so, M, An));
-  }, [st.id, Ns, An]), he(() => {
-    if (!O.markerRailOpen || (xe == null ? void 0 : xe.id) == null) return;
-    const M = nr.current, oe = or.rows.find((Nt) => Nt.kind === "segment" && Nt.segment.id === xe.id);
+    F(tt == null ? "" : String(tt.startSec)), I((tt == null ? void 0 : tt.endSec) == null ? "" : String(tt.endSec));
+  }, [tt == null ? void 0 : tt.id, tt == null ? void 0 : tt.startSec, tt == null ? void 0 : tt.endSec]), he(() => {
+    Dn && Me((M) => ts(M, Dn));
+  }, [st.id, l, Dn]), he(() => {
+    xe((M) => $c(lo, M, Dn));
+  }, [st.id, Is, Dn]), he(() => {
+    if (!O.markerRailOpen || (ke == null ? void 0 : ke.id) == null) return;
+    const M = rr.current, oe = ir.rows.find((Nt) => Nt.kind === "segment" && Nt.segment.id === ke.id);
     if (!M || !oe) return;
-    const _e = oe.top + oe.height;
+    const Ue = oe.top + oe.height;
     let ut = M.scrollTop;
-    oe.top < M.scrollTop ? ut = oe.top : _e > M.scrollTop + M.clientHeight && (ut = Math.max(0, _e - M.clientHeight)), ut !== M.scrollTop && (M.scrollTop = ut), Cn({ scrollTop: ut, height: M.clientHeight });
-  }, [xe == null ? void 0 : xe.id, or, O.markerRailOpen]), he(() => {
-    const M = nr.current;
+    oe.top < M.scrollTop ? ut = oe.top : Ue > M.scrollTop + M.clientHeight && (ut = Math.max(0, Ue - M.clientHeight)), ut !== M.scrollTop && (M.scrollTop = ut), $n({ scrollTop: ut, height: M.clientHeight });
+  }, [ke == null ? void 0 : ke.id, ir, O.markerRailOpen]), he(() => {
+    const M = rr.current;
     if (!O.markerRailOpen || !M) return;
-    const oe = () => Cn({
+    const oe = () => $n({
       scrollTop: M.scrollTop,
       height: M.clientHeight
     });
@@ -8853,17 +8860,17 @@ function Wu({ detail: e, onDetailChange: t, onConflict: n, onReload: o, onAnalys
       oe();
       return;
     }
-    const _e = new ResizeObserver(oe);
-    return _e.observe(M), oe(), () => _e.disconnect();
+    const Ue = new ResizeObserver(oe);
+    return Ue.observe(M), oe(), () => Ue.disconnect();
   }, [O.markerRailOpen]);
-  const { revealSegmentGroupForSelection: oi, replaceSegmentSelection: $s, selectSegment: ii, selectSegmentCollection: Ts, selectAllVideoSegments: Rs } = Lu({
+  const { revealSegmentGroupForSelection: ii, replaceSegmentSelection: Ts, selectSegment: ai, selectSegmentCollection: Rs, selectAllVideoSegments: Es } = Fu({
     allSwimlanes: ct,
     editorRef: $t,
     performerSlots: Tt,
-    seekRef: Jn,
+    seekRef: Yn,
     segmentGroups: Wt,
     segments: wt,
-    selectedSegmentId: p,
+    selectedSegmentId: f,
     selectedSegmentIds: Q,
     selectionAnchorIdRef: L,
     selectionRangeBaseIdsRef: $,
@@ -8871,41 +8878,41 @@ function Wu({ detail: e, onDetailChange: t, onConflict: n, onReload: o, onAnalys
     setEditorFilters: D,
     setHideDerivedSegments: q,
     setSaveMessage: le,
-    setSelectedSegmentGroupKey: je,
+    setSelectedSegmentGroupKey: xe,
     setSelectedSegmentId: E,
     setSelectedSegmentIds: V
-  }), { acceptHistory: mo, recordHistoryAction: Ar, mutateSegment: Es, runSegmentMutation: Ms, completeReview: As, createSegment: ai, splitSegment: si, duplicateSegment: li, saveTiming: Ds, applyShortcutTiming: Os } = Hc({
+  }), { acceptHistory: go, recordHistoryAction: Dr, mutateSegment: Ms, runSegmentMutation: As, completeReview: Ds, createSegment: si, splitSegment: li, duplicateSegment: di, saveTiming: Os, applyShortcutTiming: Ps } = Wc({
     compatibilityMode: d,
-    getRequestedSelectionId: () => Zo.current,
-    displayedSelectedSegment: et,
-    getSaveQueueSnapshot: ke,
+    getRequestedSelectionId: () => ei.current,
+    displayedSelectedSegment: tt,
+    getSaveQueueSnapshot: we,
     currentTime: Y,
     detail: e,
     editorFilters: k,
     endInput: A,
     hideDerivedSegments: T,
     historyRef: ne,
-    mediaDuration: ni,
+    mediaDuration: ri,
     onConflict: N,
     onDetailChange: t,
     onReload: x,
-    optimisticSegmentIdRef: $r,
-    pendingDuplicateRef: oo,
-    pendingFirstSegmentStartSecRef: tr,
-    pendingTagEditSegmentIdRef: In,
+    optimisticSegmentIdRef: Tr,
+    pendingDuplicateRef: io,
+    pendingFirstSegmentStartSecRef: nr,
+    pendingTagEditSegmentIdRef: Cn,
     performerSlots: Tt,
     enqueueSave: De,
     pendingChanges: Se,
-    retargetSaveTasks: fe,
-    replaceSegmentSelection: $s,
+    retargetSaveTasks: pe,
+    replaceSegmentSelection: Ts,
     savingSegmentId: ve,
     segments: wt,
-    selectedSegment: xe,
+    selectedSegment: ke,
     selectedSegmentIdRef: P,
-    selectedSegments: rn,
+    selectedSegments: on,
     selectionAnchorIdRef: L,
     selectionRangeBaseIdsRef: $,
-    setCreatingSegmentId: Be,
+    setCreatingSegmentId: Ge,
     setEditorFilters: D,
     setFirstSegmentTagOpen: ot,
     setHideDerivedSegments: q,
@@ -8915,50 +8922,50 @@ function Wu({ detail: e, onDetailChange: t, onConflict: n, onReload: o, onAnalys
     setSaveMessage: le,
     acquireSaveLock: de,
     dispatchPendingChanges: H,
-    setSelectedSegmentGroupKey: je,
+    setSelectedSegmentGroupKey: xe,
     setSelectedSegmentId: E,
     setSelectedSegmentIds: V,
     setTagEditing: Pe,
     startInput: w,
-    tagEditingRef: ze,
-    timelineDuration: Mr,
+    tagEditingRef: _e,
+    timelineDuration: Ar,
     video: st
   });
-  function di(M = null) {
+  function ci(M = null) {
     var ut;
-    if (!d || ve != null || !wt.some((Nt) => Qr(Nt))) return;
-    const oe = ((ut = $t.current) == null ? void 0 : ut.ownerDocument) ?? document, _e = oe.activeElement === oe.body ? null : oe.activeElement;
-    ye.current = M != null && M.isConnected && M !== oe.body ? M : _e, ee(""), it(!0);
+    if (!d || ve != null || !wt.some((Nt) => Xr(Nt))) return;
+    const oe = ((ut = $t.current) == null ? void 0 : ut.ownerDocument) ?? document, Ue = oe.activeElement === oe.body ? null : oe.activeElement;
+    ye.current = M != null && M.isConnected && M !== oe.body ? M : Ue, ee(""), it(!0);
   }
-  function ci() {
+  function ui() {
     ve == null && (it(!1), ee(""), requestAnimationFrame(() => {
-      qu(
+      Vu(
         ye.current,
         $t.current
       ), ye.current = null;
     }));
   }
-  async function Ps() {
-    await As() && ci();
+  async function Ls() {
+    await Ds() && ui();
   }
-  const { closeMergeConfirmation: Ls, mergeSelectedSwimlane: ui, saveSelectedReviewState: js } = ju({
-    acceptHistory: mo,
+  const { closeMergeConfirmation: js, mergeSelectedSwimlane: mi, saveSelectedReviewState: Fs } = Gu({
+    acceptHistory: go,
     pendingChanges: Se,
     compatibilityMode: d,
     detail: e,
     detailPanelRef: S,
-    getSaveQueueSnapshot: ke,
+    getSaveQueueSnapshot: we,
     historyRef: ne,
     onConflict: N,
     onDetailChange: t,
     onReload: x,
-    recordHistoryAction: Ar,
-    revealSegmentGroupForSelection: oi,
+    recordHistoryAction: Dr,
+    revealSegmentGroupForSelection: ii,
     savingSegmentId: ve,
-    selectedGroups: ti,
-    selectedSegment: xe,
+    selectedGroups: ni,
+    selectedSegment: ke,
     selectedSegmentIdRef: P,
-    selectedSegments: rn,
+    selectedSegments: on,
     selectionAnchorIdRef: L,
     selectionRangeBaseIdsRef: $,
     setMergeConfirmation: rt,
@@ -8970,47 +8977,47 @@ function Wu({ detail: e, onDetailChange: t, onConflict: n, onReload: o, onAnalys
     setSelectedSegmentId: E,
     setSelectedSegmentIds: V,
     video: st
-  }), Fs = (M) => {
-    const oe = (M || []).map(ft);
-    ie.cancel((_e) => _e.kind === "review" && to(_e.targets, oe));
-  }, Gs = ie.settledCount();
-  Ki(() => {
-    ie.markCommitted(Gs), Z.current = {
+  }), Gs = (M) => {
+    const oe = (M || []).map(pt);
+    ie.cancel((Ue) => Ue.kind === "review" && no(Ue.targets, oe));
+  }, Bs = ie.settledCount();
+  _i(() => {
+    ie.markCommitted(Bs), Z.current = {
       detail: e,
       segments: wt,
       onConflict: N,
       onDetailChange: t,
       onReload: x,
-      tagEditing: $e,
+      tagEditing: Te,
       selectedSegmentIds: Q,
-      activeSegmentId: (xe == null ? void 0 : xe.id) ?? null
+      activeSegmentId: (ke == null ? void 0 : ke.id) ?? null
     };
   }), he(() => {
     ie.poke();
   });
-  const { toggleIncorrectExample: Bs, removeIncorrectExample: Us, captureTrainingExport: Ks, deleteRejectedSegments: mi, autoAssignPerformers: _s, previewDerivedSegments: zs, closeMaterializeDialog: Hs, materializeDerivedSegments: qs, saveTag: Ws, moveToBin: Vs, emptyRecyclingBin: Js } = Fu({
-    acceptHistory: mo,
-    displayedSelectedSegment: et,
+  const { toggleIncorrectExample: Ks, removeIncorrectExample: Us, captureTrainingExport: _s, deleteRejectedSegments: gi, autoAssignPerformers: zs, previewDerivedSegments: Hs, closeMaterializeDialog: qs, materializeDerivedSegments: Ws, saveTag: Vs, moveToBin: Js, emptyRecyclingBin: Ys } = Bu({
+    acceptHistory: go,
+    displayedSelectedSegment: tt,
     allSwimlanes: ct,
-    autoAssignCandidates: Tn,
+    autoAssignCandidates: Rn,
     autoAssigning: Bt,
-    binEmptyingRef: ge,
-    canMoveSelectionToBin: Qo,
-    closeTagEditing: Rn,
+    binEmptyingRef: fe,
+    canMoveSelectionToBin: Xo,
+    closeTagEditing: En,
     compatibilityMode: d,
     creatingSegmentId: gt,
     detail: e,
     editorFilters: k,
     editorRef: $t,
-    exportingExamples: wn,
+    exportingExamples: Nn,
     hideDerivedSegments: T,
-    incorrectExamples: un,
-    lineage: uo,
-    materializeButtonRef: Hn,
+    incorrectExamples: mn,
+    lineage: mo,
+    materializeButtonRef: qn,
     materializePreview: kt,
-    materializeRestoreFocusRef: qn,
-    materializing: cn,
-    mutateSegment: Es,
+    materializeRestoreFocusRef: Wn,
+    materializing: un,
+    mutateSegment: Ms,
     onConflict: N,
     onDetailChange: t,
     onReload: x,
@@ -9020,288 +9027,288 @@ function Wu({ detail: e, onDetailChange: t, onConflict: n, onReload: o, onAnalys
     enqueueSave: De,
     stableSaveIdentity: be,
     pendingChanges: Se,
-    runSegmentMutation: Ms,
-    recordHistoryAction: Ar,
-    refreshMaterializationPreview: gn,
-    removingExampleId: Wn,
-    revealSegmentGroupForSelection: oi,
+    runSegmentMutation: As,
+    recordHistoryAction: Dr,
+    refreshMaterializationPreview: fn,
+    removingExampleId: Vn,
+    revealSegmentGroupForSelection: ii,
     savingSegmentId: ve,
     segmentGroups: Wt,
     segments: wt,
-    selectedSegment: xe,
+    selectedSegment: ke,
     selectedSegmentIdRef: P,
-    selectedSegments: rn,
+    selectedSegments: on,
     selectionAnchorIdRef: L,
     selectionRangeBaseIdsRef: $,
     setAutoAssignError: Dt,
-    setAutoAssignOpen: Ie,
-    setAutoAssigning: He,
+    setAutoAssignOpen: Ce,
+    setAutoAssigning: ze,
     setEditorFilters: D,
-    setExportingExamples: kr,
+    setExportingExamples: wr,
     setHideDerivedSegments: q,
-    setIncorrectExamples: kn,
-    setMaterializeError: zn,
+    setIncorrectExamples: wn,
+    setMaterializeError: Hn,
     setMaterializeLoading: St,
     setMaterializeOpen: dt,
     setMaterializePreview: bt,
-    setMaterializing: tn,
-    setRemovingExampleId: ro,
+    setMaterializing: nn,
+    setRemovingExampleId: oo,
     setRejectedDeletionPreview: lt,
     setSaveMessage: le,
     acquireSaveLock: de,
-    setSelectedSegmentGroupKey: je,
+    setSelectedSegmentGroupKey: xe,
     setSelectedSegmentId: E,
     setSelectedSegmentIds: V,
     swimlanes: Rt,
     video: st
-  }), { restoreHistoryTarget: Ys, updateTimelineRatio: gi, handleSeparatorPointerDown: Qs, handleSeparatorPointerMove: Xs, handleSeparatorKeyDown: Zs, panelWidthMaximum: pi, panelSeparatorProps: el, toggleSegmentRail: tl, toggleSegmentGroup: fi, mutateShotBoundary: nl } = Gu({
-    acceptHistory: mo,
+  }), { restoreHistoryTarget: Qs, updateTimelineRatio: fi, handleSeparatorPointerDown: Xs, handleSeparatorPointerMove: Zs, handleSeparatorKeyDown: el, panelWidthMaximum: pi, panelSeparatorProps: tl, toggleSegmentRail: nl, toggleSegmentGroup: yi, mutateShotBoundary: rl } = Ku({
+    acceptHistory: go,
     compatibilityMode: d,
     currentTime: Y,
     detail: e,
     editorLayout: O,
-    focusRowRef: Xn,
+    focusRowRef: Zn,
     history: v,
     historyRef: ne,
-    historySaving: Fe,
-    horizontalLayoutSize: Ne,
+    historySaving: je,
+    horizontalLayoutSize: Ie,
     mediaStackHeight: C,
-    mediaStackRef: Qn,
-    commonActionsRef: mn,
+    mediaStackRef: Xn,
+    commonActionsRef: gn,
     onDetailChange: t,
     onReload: x,
-    railToggleRef: Zn,
-    recordHistoryAction: Ar,
+    railToggleRef: er,
+    recordHistoryAction: Dr,
     savingSegmentId: ve,
     setCollapsedSegmentGroups: Me,
     setEditorLayout: X,
     setHistorySaving: Re,
-    setIncorrectExamples: kn,
+    setIncorrectExamples: wn,
     setSaveMessage: le,
     acquireSaveLock: de,
     enqueueSave: De,
-    getSaveQueueSnapshot: ke,
-    shotBoundaries: $n,
-    timelineDuration: Mr,
+    getSaveQueueSnapshot: we,
+    shotBoundaries: Tn,
+    timelineDuration: Ar,
     video: st,
-    workspaceRef: Ut
-  }), { executeShortcutById: yi, stepVideoFrame: rl } = Bu({
+    workspaceRef: Kt
+  }), { executeShortcutById: bi, stepVideoFrame: ol } = Uu({
     allSwimlanes: ct,
-    displayedSelectedSegment: et,
-    applyShortcutTiming: Os,
-    centerTimelineRef: Nr,
+    displayedSelectedSegment: tt,
+    applyShortcutTiming: Ps,
+    centerTimelineRef: Ir,
     compatibilityMode: d,
-    createSegment: ai,
+    createSegment: si,
     currentTime: Y,
-    deleteRejectedSegments: mi,
-    duplicateSegment: li,
+    deleteRejectedSegments: gi,
+    duplicateSegment: di,
     editorLayout: O,
     editorRef: $t,
-    emptyRecyclingBin: Js,
-    lineage: uo,
-    mediaDuration: ni,
-    mergeSelectedSwimlane: ui,
-    moveToBin: Vs,
-    mutateShotBoundary: nl,
-    openPublishApprovedDialog: di,
-    playbackControlsRef: Yn,
-    playbackShortcutConfig: Is,
-    saveSelectedReviewState: js,
-    seekRef: Jn,
-    segmentGroupKeys: so,
-    selectSegment: ii,
-    selectedSegment: xe,
-    selectedSegmentGroupForSegment: An,
-    selectedSegmentGroupKey: Qe,
-    selectedSegments: rn,
+    emptyRecyclingBin: Ys,
+    lineage: mo,
+    mediaDuration: ri,
+    mergeSelectedSwimlane: mi,
+    moveToBin: Js,
+    mutateShotBoundary: rl,
+    openPublishApprovedDialog: ci,
+    playbackControlsRef: Qn,
+    playbackShortcutConfig: Cs,
+    saveSelectedReviewState: Fs,
+    seekRef: Yn,
+    segmentGroupKeys: lo,
+    selectSegment: ai,
+    selectedSegment: ke,
+    selectedSegmentGroupForSegment: Dn,
+    selectedSegmentGroupKey: Xe,
+    selectedSegments: on,
     setCollapsedSegmentGroups: Me,
     setIncorrectExamplesOpen: Ke,
-    setQuickSearchOpen: Te,
+    setQuickSearchOpen: Oe,
     setSaveMessage: le,
-    setSelectedSegmentGroupKey: je,
+    setSelectedSegmentGroupKey: xe,
     setTagEditing: Pe,
     setTimelineZoom: G,
-    shotBoundaries: $n,
-    slotButtonRef: Ir,
-    splitSegment: si,
+    shotBoundaries: Tn,
+    slotButtonRef: Cr,
+    splitSegment: li,
     swimlanes: Rt,
-    timelineDuration: Mr,
-    toggleIncorrectExample: Bs,
-    toggleSegmentGroup: fi,
-    updateTimelineRatio: gi,
-    videoFrameRate: fn,
-    visibleSegments: Yt
+    timelineDuration: Ar,
+    toggleIncorrectExample: Ks,
+    toggleSegmentGroup: yi,
+    updateTimelineRatio: fi,
+    videoFrameRate: yn,
+    visibleSegments: Qt
   });
-  Nn.current = yi;
-  const ol = qe(() => yr.map((M) => ({
+  In.current = bi;
+  const il = qe(() => br.map((M) => ({
     id: M.id,
-    enabled: Bn(M, d),
+    enabled: Kn(M, d),
     surface: "local",
     action: (oe) => {
-      var _e;
-      return (_e = Nn.current) == null ? void 0 : _e.call(Nn, M.id, oe);
+      var Ue;
+      return (Ue = In.current) == null ? void 0 : Ue.call(In, M.id, oe);
     }
   })), [d]);
-  aa(Oo, ol);
-  const il = Lo(C), al = bn(O.markerRailWidth, pi("markerRailWidth")), sl = bn(O.detailWidth, pi("detailWidth"));
-  return r(Pu, {
+  sa(Po, il);
+  const al = jo(C), sl = hn(O.markerRailWidth, pi("markerRailWidth")), ll = hn(O.detailWidth, pi("detailWidth"));
+  return r(ju, {
     activeFilterCount: jt,
     allSwimlanes: ct,
     approvalFacetCounts: W,
-    autoAssignCandidates: Tn,
+    autoAssignCandidates: Rn,
     autoAssignError: vt,
-    autoAssignOpen: Ue,
-    autoAssignPerformers: _s,
+    autoAssignOpen: Be,
+    autoAssignPerformers: zs,
     autoAssigning: Bt,
-    canMoveSelectionToBin: Qo,
-    captureTrainingExport: Ks,
-    cancelQueuedReviewsForSegments: Fs,
+    canMoveSelectionToBin: Xo,
+    captureTrainingExport: _s,
+    cancelQueuedReviewsForSegments: Gs,
     removeIncorrectExample: Us,
     rejectedDeletionPreview: xt,
-    centerTimelineRef: Nr,
-    closeEditorFilters: ao,
-    closeFirstSegmentTagDialog: io,
-    closeMaterializeDialog: Hs,
-    closeMergeConfirmation: Ls,
-    closePublishApprovedDialog: ci,
-    closeTagEditing: Rn,
-    collapsedSegmentGroups: Oe,
-    commonActionsRef: mn,
+    centerTimelineRef: Ir,
+    closeEditorFilters: so,
+    closeFirstSegmentTagDialog: ao,
+    closeMaterializeDialog: qs,
+    closeMergeConfirmation: js,
+    closePublishApprovedDialog: ui,
+    closeTagEditing: En,
+    collapsedSegmentGroups: Ae,
+    commonActionsRef: gn,
     compatibilityMode: d,
-    configuringTag: vr,
-    createSegment: ai,
+    configuringTag: Sr,
+    createSegment: si,
     currentTime: Y,
-    deleteRejectedSegments: mi,
+    deleteRejectedSegments: gi,
     detail: e,
     detailPanelRef: S,
-    detailWidth: sl,
-    duplicateSegment: li,
+    detailWidth: ll,
+    duplicateSegment: di,
     editorFilters: k,
     editorLayout: O,
     editorRef: $t,
-    exportingExamples: wn,
-    filtersButtonRef: er,
+    exportingExamples: Nn,
+    filtersButtonRef: tr,
     filtersOpen: B,
-    firstSegmentTagOpen: pt,
-    focusRowRef: Xn,
-    handleSeparatorKeyDown: Zs,
-    handleSeparatorPointerDown: Qs,
-    handleSeparatorPointerMove: Xs,
+    firstSegmentTagOpen: ft,
+    focusRowRef: Zn,
+    handleSeparatorKeyDown: el,
+    handleSeparatorPointerDown: Xs,
+    handleSeparatorPointerMove: Zs,
     hideDerivedSegments: T,
     history: v,
     historyOpen: se,
-    historySaving: Fe,
-    hasNextUnreviewed: ws,
-    hasPreviousUnreviewed: ks,
-    horizontalLayoutSize: Ne,
+    historySaving: je,
+    hasNextUnreviewed: Ns,
+    hasPreviousUnreviewed: ws,
+    horizontalLayoutSize: Ie,
     importNativeSegments: nt,
-    incorrectExamples: un,
-    incorrectExamplesOpen: Ze,
-    removingExampleId: Wn,
-    lineage: uo,
-    markerRailWidth: al,
-    materializeButtonRef: Hn,
-    materializeCancelButtonRef: xr,
-    materializeDerivedSegments: qs,
-    materializeError: _n,
+    incorrectExamples: mn,
+    incorrectExamplesOpen: et,
+    removingExampleId: Vn,
+    lineage: mo,
+    markerRailWidth: sl,
+    materializeButtonRef: qn,
+    materializeCancelButtonRef: kr,
+    materializeDerivedSegments: Ws,
+    materializeError: zn,
     materializeLoading: qt,
-    materializeOpen: Ce,
+    materializeOpen: $e,
     materializePreview: kt,
-    materializing: cn,
-    mediaStackRef: Qn,
+    materializing: un,
+    mediaStackRef: Xn,
     mergeCancelButtonRef: ht,
     mergeConfirmation: Le,
-    mergeSaving: Oc(ae, "merge"),
-    mergeSelectedSwimlane: ui,
+    mergeSaving: Lc(ae, "merge"),
+    mergeSelectedSwimlane: mi,
     nativeImportState: Ee,
     onNavigate: u,
     onDetailChange: t,
-    openPublishApprovedDialog: di,
+    openPublishApprovedDialog: ci,
     onReload: x,
     onSlotsChanged: a,
-    panelSeparatorProps: el,
-    pendingInitialSeekRef: wr,
+    panelSeparatorProps: tl,
+    pendingInitialSeekRef: Nr,
     performerSlots: Tt,
-    performerSlotsAvailable: Rr,
-    playbackControlsRef: Yn,
-    previewDerivedSegments: zs,
-    provenance: Cs,
-    provenanceSources: Ve,
+    performerSlotsAvailable: Er,
+    playbackControlsRef: Qn,
+    previewDerivedSegments: Hs,
+    provenance: $s,
+    provenanceSources: Je,
     publishApprovedCancelButtonRef: me,
-    publishApprovedDrafts: Ps,
+    publishApprovedDrafts: Ls,
     publishApprovedError: z,
-    publishApprovedOpen: Xe,
-    quickSearchOpen: Ae,
-    railScrollRef: nr,
-    railToggleRef: Zn,
-    recordHistoryAction: Ar,
-    restoreHistoryTarget: Ys,
-    runEditorAction: yi,
-    stepVideoFrame: rl,
-    saveMessage: we,
+    publishApprovedOpen: Ze,
+    quickSearchOpen: Ve,
+    railScrollRef: rr,
+    railToggleRef: er,
+    recordHistoryAction: Dr,
+    restoreHistoryTarget: Qs,
+    runEditorAction: bi,
+    stepVideoFrame: ol,
+    saveMessage: Ne,
     setSaveMessage: le,
-    saveTag: Ws,
-    saveTiming: Ds,
+    saveTag: Vs,
+    saveTiming: Os,
     savingSegmentId: ve,
-    selectionBusy: ys,
-    editorHeldByOtherWork: bs,
-    segmentCreationPending: hs,
+    selectionBusy: bs,
+    editorHeldByOtherWork: hs,
+    segmentCreationPending: vs,
     acquireSaveLock: de,
-    seekRef: Jn,
+    seekRef: Yn,
     segmentGroups: Wt,
-    segmentRailLayout: or,
-    segments: nn,
-    selectAllVideoSegments: Rs,
-    selectSegment: ii,
-    selectSegmentCollection: Ts,
-    selectedGroups: ti,
-    selectedPerformerSlots: ei,
-    selectedSegment: et,
-    selectedSegmentGroupKey: Qe,
+    segmentRailLayout: ir,
+    segments: rn,
+    selectAllVideoSegments: Es,
+    selectSegment: ai,
+    selectSegmentCollection: Rs,
+    selectedGroups: ni,
+    selectedPerformerSlots: ti,
+    selectedSegment: tt,
+    selectedSegmentGroupKey: Xe,
     selectedSegmentIds: Q,
-    selectedSegments: rn,
-    selectedSlotStatus: Ss,
+    selectedSegments: on,
+    selectedSlotStatus: xs,
     setAutoAssignError: Dt,
-    setAutoAssignOpen: Ie,
-    setConfiguringTag: Sr,
+    setAutoAssignOpen: Ce,
+    setConfiguringTag: xr,
     setCurrentTime: j,
     setEditorFilters: D,
     setEditorLayout: X,
-    setFiltersOpen: U,
+    setFiltersOpen: K,
     setHideDerivedSegments: q,
     setHistoryOpen: J,
     setIncorrectExamplesOpen: Ke,
-    setQuickSearchOpen: Te,
+    setQuickSearchOpen: Oe,
     setRejectedDeletionPreview: lt,
-    setRailViewport: Cn,
-    setSelectedSegmentGroupKey: je,
+    setRailViewport: $n,
+    setSelectedSegmentGroupKey: xe,
     setSelectedSegmentId: E,
     setShortcutsOpen: We,
     setTimelineZoom: G,
-    shotBoundaries: $n,
-    shortcutsOpen: tt,
-    slotButtonRef: Ir,
+    shotBoundaries: Tn,
+    shortcutsOpen: He,
+    slotButtonRef: Cr,
     splitLayout: s,
-    splitSegment: si,
-    tagEditing: $e,
+    splitSegment: li,
+    tagEditing: Te,
     creatingSegmentId: gt,
-    tagSearchRef: Cr,
-    timelineDuration: Mr,
-    timelineRatioBounds: il,
+    tagSearchRef: $r,
+    timelineDuration: Ar,
+    timelineRatioBounds: al,
     timelineZoom: b,
-    toggleSegmentGroup: fi,
-    toggleSegmentRail: tl,
-    updateTimelineRatio: gi,
+    toggleSegmentGroup: yi,
+    toggleSegmentRail: nl,
+    updateTimelineRatio: fi,
     video: st,
     videoPerformers: pn,
-    visibleCounts: En,
-    visibleSegmentRailRows: xs,
-    visibleSegments: Yt,
-    wideLayout: Vn,
-    workspaceRef: Ut
+    visibleCounts: Mn,
+    visibleSegmentRailRows: ks,
+    visibleSegments: Qt,
+    wideLayout: Jn,
+    workspaceRef: Kt
   });
 }
-function Vu(e = [], t = []) {
+function Yu(e = [], t = []) {
   const n = new Map((t || []).map((s) => [
     Number(s.tagId),
     {
@@ -9343,7 +9350,7 @@ function Vu(e = [], t = []) {
     tags: a
   }), i;
 }
-function Ju(e = [], t = "", n = "all") {
+function Qu(e = [], t = "", n = "all") {
   const o = String(t || "").trim().toLocaleLowerCase();
   return e.map((i) => ({
     ...i,
@@ -9362,7 +9369,7 @@ function It(e, t) {
     sensitivity: "base"
   });
 }
-function Yu(e = [], t = []) {
+function Xu(e = [], t = []) {
   var h;
   const n = /* @__PURE__ */ new Map();
   [...t].sort((g, y) => (g.sortOrder ?? 0) - (y.sortOrder ?? 0) || Number(g.id) - Number(y.id)).forEach((g, y) => {
@@ -9405,8 +9412,8 @@ function Yu(e = [], t = []) {
       rules: [],
       edgeCount: 0
     });
-    const p = a.get(N);
-    p.rules.push(g), p.edgeCount += Number(g.edgeCount) || 0;
+    const f = a.get(N);
+    f.rules.push(g), f.edgeCount += Number(g.edgeCount) || 0;
   });
   const s = [...o.values()], l = [...a.values()], d = new Map(s.map((g) => [g.tagId, /* @__PURE__ */ new Set()]));
   l.forEach((g) => {
@@ -9423,14 +9430,14 @@ function Yu(e = [], t = []) {
       for (const $ of d.get(L) || [])
         c.has($) || (c.add($), y.push($));
     }
-    const N = new Set(x), p = x.map((L) => o.get(L)), E = l.filter((L) => N.has(L.sourceTagId) && N.has(L.derivedTagId)), Q = E.flatMap((L) => L.rules), V = p.filter((L) => L.outgoingRuleCount === 0).sort((L, $) => It(L.name, $.name)), P = V.length > 0 ? V : [...p].sort((L, $) => It(L.name, $.name));
+    const N = new Set(x), f = x.map((L) => o.get(L)), E = l.filter((L) => N.has(L.sourceTagId) && N.has(L.derivedTagId)), Q = E.flatMap((L) => L.rules), V = f.filter((L) => L.outgoingRuleCount === 0).sort((L, $) => It(L.name, $.name)), P = V.length > 0 ? V : [...f].sort((L, $) => It(L.name, $.name));
     u.push({
       id: [...x].sort((L, $) => L - $).join(":"),
       label: P.length > 1 ? `${P[0].name} + ${P.length - 1}` : ((h = P[0]) == null ? void 0 : h.name) || "Derivation component",
-      nodes: p,
+      nodes: f,
       connections: E,
       rules: Q,
-      segmentGroupKeys: [...new Set(p.map((L) => L.segmentGroupKey))],
+      segmentGroupKeys: [...new Set(f.map((L) => L.segmentGroupKey))],
       materializedEdgeCount: Q.reduce(
         (L, $) => L + (Number($.edgeCount) || 0),
         0
@@ -9458,7 +9465,7 @@ function Yu(e = [], t = []) {
       (x = m.get(o.get(Number(y.sourceTagId)).segmentGroupKey)) == null || x.ruleIds.add(y.id), (N = m.get(o.get(Number(y.derivedTagId)).segmentGroupKey)) == null || N.ruleIds.add(y.id);
     });
   });
-  const f = [...m.values()].sort((g, y) => g.sortOrder - y.sortOrder || It(g.name, y.name)).map((g) => ({
+  const p = [...m.values()].sort((g, y) => g.sortOrder - y.sortOrder || It(g.name, y.name)).map((g) => ({
     ...g,
     ruleCount: g.ruleIds.size,
     componentCount: g.componentIds.size
@@ -9467,10 +9474,10 @@ function Yu(e = [], t = []) {
     nodes: s,
     connections: l,
     components: u,
-    segmentGroups: f
+    segmentGroups: p
   };
 }
-function Qu(e, {
+function Zu(e, {
   minimumWidth: t = 720,
   minimumHeight: n = 420
 } = {}) {
@@ -9481,36 +9488,36 @@ function Qu(e, {
     var k, D;
     (k = u.get(S.sourceTagId)) == null || k.add(S.derivedTagId), (D = m.get(S.derivedTagId)) == null || D.add(S.sourceTagId);
   });
-  const f = new Map(e.nodes.map((S) => {
+  const p = new Map(e.nodes.map((S) => {
     var k;
     return [
       S.tagId,
       ((k = m.get(S.tagId)) == null ? void 0 : k.size) || 0
     ];
-  })), h = new Map(e.nodes.map((S) => [S.tagId, 0])), g = e.nodes.filter((S) => f.get(S.tagId) === 0).sort((S, k) => It(S.name, k.name)).map((S) => S.tagId), y = /* @__PURE__ */ new Set();
+  })), h = new Map(e.nodes.map((S) => [S.tagId, 0])), g = e.nodes.filter((S) => p.get(S.tagId) === 0).sort((S, k) => It(S.name, k.name)).map((S) => S.tagId), y = /* @__PURE__ */ new Set();
   for (; g.length > 0; ) {
     const S = g.shift();
     if (!y.has(S)) {
       y.add(S);
       for (const k of u.get(S) || [])
-        h.set(k, Math.max(h.get(k) || 0, (h.get(S) || 0) + 1)), f.set(k, f.get(k) - 1), f.get(k) === 0 && g.push(k);
+        h.set(k, Math.max(h.get(k) || 0, (h.get(S) || 0) + 1)), p.set(k, p.get(k) - 1), p.get(k) === 0 && g.push(k);
     }
   }
   y.size !== e.nodes.length && e.nodes.filter((S) => !y.has(S.tagId)).sort((S, k) => It(S.name, k.name)).forEach((S) => h.set(S.tagId, 0));
   const x = Math.max(0, ...h.values()), N = Math.max(
     t,
     240 + x * 296
-  ), p = /* @__PURE__ */ new Map();
+  ), f = /* @__PURE__ */ new Map();
   e.nodes.forEach((S) => {
-    p.has(S.segmentGroupKey) || p.set(S.segmentGroupKey, {
+    f.has(S.segmentGroupKey) || f.set(S.segmentGroupKey, {
       key: S.segmentGroupKey,
       id: S.segmentGroupId,
       name: S.segmentGroupName,
       sortOrder: S.segmentGroupSortOrder,
       nodes: []
-    }), p.get(S.segmentGroupKey).nodes.push(S);
+    }), f.get(S.segmentGroupKey).nodes.push(S);
   });
-  const E = [...p.values()].sort((S, k) => S.sortOrder - k.sortOrder || It(S.name, k.name));
+  const E = [...f.values()].sort((S, k) => S.sortOrder - k.sortOrder || It(S.name, k.name));
   let Q = 28;
   const V = [], P = E.map((S) => {
     const k = /* @__PURE__ */ new Map();
@@ -9520,12 +9527,12 @@ function Qu(e, {
     });
     for (const q of k.values())
       q.sort((Y, j) => Y.segmentGroupTagSortOrder - j.segmentGroupTagSortOrder || It(Y.name, j.name));
-    const D = Math.max(1, ...[...k.values()].map((q) => q.length)), B = D * 58 + (D - 1) * 18, U = 70 + B, T = {
+    const D = Math.max(1, ...[...k.values()].map((q) => q.length)), B = D * 58 + (D - 1) * 18, K = 70 + B, T = {
       ...S,
       x: 12,
       y: Q,
       width: N - 24,
-      height: U
+      height: K
     };
     for (const [q, Y] of k.entries()) {
       const j = Y.length * 58 + Math.max(0, Y.length - 1) * 18, Z = (B - j) / 2;
@@ -9538,12 +9545,12 @@ function Qu(e, {
         height: 58
       }));
     }
-    return Q += U + 16, T;
+    return Q += K + 16, T;
   }), L = new Map(V.map((S) => [S.tagId, S])), $ = e.connections.map((S) => {
-    const k = L.get(S.sourceTagId), D = L.get(S.derivedTagId), B = k.x + k.width, U = k.y + k.height / 2, T = D.x, q = D.y + D.height / 2, Y = Math.max(48, (T - B) * 0.48);
+    const k = L.get(S.sourceTagId), D = L.get(S.derivedTagId), B = k.x + k.width, K = k.y + k.height / 2, T = D.x, q = D.y + D.height / 2, Y = Math.max(48, (T - B) * 0.48);
     return {
       ...S,
-      path: `M ${B} ${U} C ${B + Y} ${U}, ${T - Y} ${q}, ${T} ${q}`
+      path: `M ${B} ${K} C ${B + Y} ${K}, ${T - Y} ${q}, ${T} ${q}`
     };
   });
   return {
@@ -9554,31 +9561,31 @@ function Qu(e, {
     groups: P
   };
 }
-function Xu(e) {
+function em(e) {
   if (!e || e.length === 0)
     return { width: 720, height: 420, nodes: [], connections: [], groups: [] };
   let o = 20, i = 0;
   const a = [], s = [], l = [];
   return e.forEach((d) => {
-    const c = Qu(d, {
+    const c = Zu(d, {
       minimumWidth: 0,
       minimumHeight: 0
-    }), u = 20, m = o, f = c.nodes.map((g) => ({
+    }), u = 20, m = o, p = c.nodes.map((g) => ({
       ...g,
       x: g.x + u,
       y: g.y + m
-    })), h = new Map(f.map((g) => [g.tagId, g]));
-    a.push(...f), l.push(...c.groups.map((g) => ({
+    })), h = new Map(p.map((g) => [g.tagId, g]));
+    a.push(...p), l.push(...c.groups.map((g) => ({
       ...g,
       componentId: d.id,
       x: g.x + u,
       y: g.y + m
     }))), s.push(...c.connections.map((g) => {
-      const y = h.get(g.sourceTagId), x = h.get(g.derivedTagId), N = y.x + y.width, p = y.y + y.height / 2, E = x.x, Q = x.y + x.height / 2, V = Math.max(48, (E - N) * 0.48);
+      const y = h.get(g.sourceTagId), x = h.get(g.derivedTagId), N = y.x + y.width, f = y.y + y.height / 2, E = x.x, Q = x.y + x.height / 2, V = Math.max(48, (E - N) * 0.48);
       return {
         ...g,
         componentId: d.id,
-        path: `M ${N} ${p} C ${N + V} ${p}, ${E - V} ${Q}, ${E} ${Q}`
+        path: `M ${N} ${f} C ${N + V} ${f}, ${E - V} ${Q}, ${E} ${Q}`
       };
     })), i = Math.max(i, c.width), o += c.height + 32;
   }), {
@@ -9589,7 +9596,7 @@ function Xu(e) {
     groups: l
   };
 }
-function ta(e, t = []) {
+function na(e, t = []) {
   if (!(e != null && e.sourceTagId) || !(e != null && e.derivedTagId)) return null;
   const n = Number(e.sourceTagId), o = Number(e.derivedTagId);
   if (n === o)
@@ -9622,33 +9629,33 @@ function ta(e, t = []) {
   }
   return null;
 }
-function Zu(e, t, n) {
+function tm(e, t, n) {
   return (e == null ? void 0 : e.type) === "rule" ? t.find((o) => o.id === e.id) || null : e == null && !n && t[0] || null;
 }
-function fs(e) {
+function ys(e) {
   const t = e == null ? void 0 : e.saved;
   return t != null && Number(e.sourceTagId) === Number(t.sourceTagId) && Number(e.derivedTagId) === Number(t.derivedTagId);
 }
-function em(e, t, n, o = "") {
+function nm(e, t, n, o = "") {
   const i = {
     ...e,
     [`${t}TagId`]: n == null ? null : Number(n),
     [`${t}TagName`]: o || "",
     slotMappings: []
   };
-  return fs(i) ? { ...i, slotMappings: i.saved.slotMappings } : i;
+  return ys(i) ? { ...i, slotMappings: i.saved.slotMappings } : i;
 }
-function Yr(e) {
+function Qr(e) {
   return !!(e != null && e.sourceSlotMissing || e != null && e.derivedSlotMissing);
 }
-function tm(e = []) {
-  return e.filter((t) => (t.slotMappings || []).some(Yr)).sort((t, n) => It(
+function rm(e = []) {
+  return e.filter((t) => (t.slotMappings || []).some(Qr)).sort((t, n) => It(
     `${t.sourceTagName} ${t.derivedTagName}`,
     `${n.sourceTagName} ${n.derivedTagName}`
   ));
 }
-function nm(e) {
-  const { arrowMarkerId: t, busy: n, buttonClass: o, configuringTag: i, deleteRule: a, derivedSlots: s, derivedSlotsLoading: l, draft: d, draftIssue: c, editRule: u, editorRef: m, emptyDraft: f, graph: h, layout: g, listSort: y, materializationOffer: x, materializeOutgoingRules: N, materializeRule: p, message: E, normalizedQuery: Q, query: V, refreshConfiguredTag: P, removeMissingSlotMappings: L, revealEditor: $, rules: S, rulesWithMissingSlots: k, save: D, segmentGroupKey: B, selectedNode: U, selectedRule: T, selection: q, setConfiguringTag: Y, setDraft: j, setListSort: Z, setMaterializationOffer: ie, setQuery: ae, setSegmentGroupKey: ve, setSelection: de, setView: De, sortedVisibleRules: be, sourceSlots: _, sourceSlotsLoading: ue, updateMapping: fe, updateTag: ke, view: Se, visibleComponents: H, visibleRules: we } = e;
+function om(e) {
+  const { arrowMarkerId: t, busy: n, buttonClass: o, configuringTag: i, deleteRule: a, derivedSlots: s, derivedSlotsLoading: l, draft: d, draftIssue: c, editRule: u, editorRef: m, emptyDraft: p, graph: h, layout: g, listSort: y, materializationOffer: x, materializeOutgoingRules: N, materializeRule: f, message: E, normalizedQuery: Q, query: V, refreshConfiguredTag: P, removeMissingSlotMappings: L, revealEditor: $, rules: S, rulesWithMissingSlots: k, save: D, segmentGroupKey: B, selectedNode: K, selectedRule: T, selection: q, setConfiguringTag: Y, setDraft: j, setListSort: Z, setMaterializationOffer: ie, setQuery: ae, setSegmentGroupKey: ve, setSelection: de, setView: De, sortedVisibleRules: be, sourceSlots: _, sourceSlotsLoading: ue, updateMapping: pe, updateTag: we, view: Se, visibleComponents: H, visibleRules: Ne } = e;
   function le(O) {
     const X = h.nodes.find((ce) => ce.tagId === Number(O.sourceTagId)), C = h.nodes.find((ce) => ce.tagId === Number(O.derivedTagId));
     return (X == null ? void 0 : X.segmentGroupKey) === (C == null ? void 0 : C.segmentGroupKey) ? X.segmentGroupKey : "cross-group";
@@ -9681,13 +9688,13 @@ function nm(e) {
         r("div", { key: "source", className: "space-y-2" }, [
           r("label", { key: "field", className: "space-y-1 text-xs text-secondary" }, [
             r("span", { key: "label" }, "Source tag (specific)"),
-            r(mr, {
+            r(gr, {
               key: "selector",
               entityType: "tag",
               value: d.sourceTagId,
               selectedDisplay: "input",
               selectedLabel: d.sourceTagName || void 0,
-              onChange: (O, X) => ke("source", O, X == null ? void 0 : X.label),
+              onChange: (O, X) => we("source", O, X == null ? void 0 : X.label),
               disabled: n,
               placeholder: "Find a source tag…",
               inputClassName: "w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground",
@@ -9717,13 +9724,13 @@ function nm(e) {
         r("div", { key: "derived", className: "space-y-2" }, [
           r("label", { key: "field", className: "space-y-1 text-xs text-secondary" }, [
             r("span", { key: "label" }, "Derived tag (general)"),
-            r(mr, {
+            r(gr, {
               key: "selector",
               entityType: "tag",
               value: d.derivedTagId,
               selectedDisplay: "input",
               selectedLabel: d.derivedTagName || void 0,
-              onChange: (O, X) => ke("derived", O, X == null ? void 0 : X.label),
+              onChange: (O, X) => we("derived", O, X == null ? void 0 : X.label),
               disabled: n,
               placeholder: "Find a derived tag…",
               inputClassName: "w-full rounded-md border border-border bg-surface px-3 py-2 text-sm text-foreground",
@@ -9762,7 +9769,7 @@ function nm(e) {
           r("button", {
             key: "add",
             type: "button",
-            disabled: n || d.slotMappings.some((O) => !O.sourceSlotDefinitionId || !O.derivedSlotDefinitionId) || Lr(_, d.slotMappings, -1, "sourceSlotDefinitionId").length === 0 || Lr(s, d.slotMappings, -1, "derivedSlotDefinitionId").length === 0,
+            disabled: n || d.slotMappings.some((O) => !O.sourceSlotDefinitionId || !O.derivedSlotDefinitionId) || jr(_, d.slotMappings, -1, "sourceSlotDefinitionId").length === 0 || jr(s, d.slotMappings, -1, "derivedSlotDefinitionId").length === 0,
             onClick: () => j((O) => ({
               ...O,
               slotMappings: [...O.slotMappings, { sourceSlotDefinitionId: "", derivedSlotDefinitionId: "" }]
@@ -9781,26 +9788,26 @@ function nm(e) {
               key: "source",
               value: O.sourceSlotDefinitionId,
               disabled: n,
-              onChange: (C) => fe(X, "sourceSlotDefinitionId", C.target.value),
+              onChange: (C) => pe(X, "sourceSlotDefinitionId", C.target.value),
               className: "min-w-0 flex-1 rounded-md border border-border bg-surface px-2 py-1.5 text-sm",
               "aria-label": `Source slot mapping ${X + 1}`
-            }, [r("option", { key: "none", value: "" }, "Source slot…"), ...Lr(_, d.slotMappings, X, "sourceSlotDefinitionId").map((C) => r("option", { key: C.id, value: C.id }, Lt(C)))]),
+            }, [r("option", { key: "none", value: "" }, "Source slot…"), ...jr(_, d.slotMappings, X, "sourceSlotDefinitionId").map((C) => r("option", { key: C.id, value: C.id }, Lt(C)))]),
             r("span", { key: "arrow", className: "self-center text-secondary" }, "→"),
             r("select", {
               key: "derived",
               value: O.derivedSlotDefinitionId,
               disabled: n,
-              onChange: (C) => fe(X, "derivedSlotDefinitionId", C.target.value),
+              onChange: (C) => pe(X, "derivedSlotDefinitionId", C.target.value),
               className: "min-w-0 flex-1 rounded-md border border-border bg-surface px-2 py-1.5 text-sm",
               "aria-label": `Derived slot mapping ${X + 1}`
-            }, [r("option", { key: "none", value: "" }, "Derived slot…"), ...Lr(s, d.slotMappings, X, "derivedSlotDefinitionId").map((C) => r("option", { key: C.id, value: C.id }, Lt(C)))]),
+            }, [r("option", { key: "none", value: "" }, "Derived slot…"), ...jr(s, d.slotMappings, X, "derivedSlotDefinitionId").map((C) => r("option", { key: C.id, value: C.id }, Lt(C)))]),
             r("button", {
               key: "remove",
               type: "button",
               disabled: n,
               onClick: () => j((C) => ({
                 ...C,
-                slotMappings: C.slotMappings.filter((ce, Ne) => Ne !== X)
+                slotMappings: C.slotMappings.filter((ce, Ie) => Ie !== X)
               })),
               className: `${o} shrink-0 text-red-300`,
               "aria-label": `Remove performer slot mapping ${X + 1}`,
@@ -9865,15 +9872,15 @@ function nm(e) {
           r(
             "span",
             { key: "count", className: "ml-1.5 text-secondary" },
-            `· ${X.slotMappings.filter(Yr).length} missing`
+            `· ${X.slotMappings.filter(Qr).length} missing`
           )
         ])))
       )
     ]);
   }
   function I() {
-    if (U) {
-      const C = we.filter((te) => Number(te.derivedTagId) === U.tagId), ce = we.filter((te) => Number(te.sourceTagId) === U.tagId), Ne = (te, v, R) => r("div", {
+    if (K) {
+      const C = Ne.filter((te) => Number(te.derivedTagId) === K.tagId), ce = Ne.filter((te) => Number(te.sourceTagId) === K.tagId), Ie = (te, v, R) => r("div", {
         key: te.id,
         className: "space-y-2 rounded-md border border-border bg-card p-2"
       }, [
@@ -9893,7 +9900,7 @@ function nm(e) {
             key: "materialize",
             type: "button",
             disabled: n || d != null,
-            onClick: () => p(te),
+            onClick: () => f(te),
             className: o
           }, "Materialize") : null,
           r("button", {
@@ -9914,12 +9921,12 @@ function nm(e) {
       ]);
       return r("div", { key: "node-details", className: "space-y-4 p-4" }, [
         r("div", { key: "identity" }, [
-          r("div", { key: "group", className: "text-xs font-medium text-accent" }, U.segmentGroupName),
-          r("h3", { key: "name", className: "mt-1 text-lg font-semibold text-foreground" }, U.name),
+          r("div", { key: "group", className: "text-xs font-medium text-accent" }, K.segmentGroupName),
+          r("h3", { key: "name", className: "mt-1 text-lg font-semibold text-foreground" }, K.name),
           r(
             "p",
             { key: "counts", className: "mt-1 text-xs text-secondary" },
-            `${U.incomingRuleCount} incoming · ${U.outgoingRuleCount} outgoing`
+            `${K.incomingRuleCount} incoming · ${K.outgoingRuleCount} outgoing`
           )
         ]),
         r("button", {
@@ -9927,8 +9934,8 @@ function nm(e) {
           type: "button",
           disabled: n || d != null,
           onClick: (te) => Y({
-            tagId: U.tagId,
-            tagName: U.name,
+            tagId: K.tagId,
+            tagName: K.name,
             trigger: te.currentTarget
           }),
           className: "w-full rounded-md border border-border bg-card px-3 py-2 text-sm font-medium text-foreground hover:border-accent/60 hover:bg-muted/40 disabled:opacity-50"
@@ -9937,12 +9944,12 @@ function nm(e) {
           key: "materialize-outgoing",
           type: "button",
           disabled: n || d != null,
-          onClick: () => N(U, ce),
+          onClick: () => N(K, ce),
           className: "w-full rounded-md border border-accent bg-accent/15 px-3 py-2 text-sm font-medium text-foreground hover:bg-accent/25 disabled:opacity-50"
         }, `Materialize outgoing (${ce.length})`) : null,
         ce.length ? r("div", { key: "outgoing", className: "space-y-2" }, [
           r("h4", { key: "title", className: "text-xs font-semibold uppercase tracking-wide text-secondary" }, "Outgoing rules"),
-          ...ce.map((te) => Ne(te, "Derives", !0))
+          ...ce.map((te) => Ie(te, "Derives", !0))
         ]) : null,
         C.length ? r("details", {
           key: "incoming",
@@ -9962,7 +9969,7 @@ function nm(e) {
           r(
             "div",
             { key: "rules", className: "space-y-2 border-t border-border p-2" },
-            C.map((te) => Ne(te, "Derived by", !1))
+            C.map((te) => Ie(te, "Derived by", !1))
           )
         ]) : null
       ]);
@@ -10007,7 +10014,7 @@ function nm(e) {
             key: "materialize",
             type: "button",
             disabled: n,
-            onClick: () => p(T, x),
+            onClick: () => f(T, x),
             className: "rounded-md border border-accent bg-accent/20 px-3 py-1.5 text-sm font-medium text-foreground disabled:opacity-50"
           }, "Materialize now"),
           r("button", {
@@ -10049,7 +10056,7 @@ function nm(e) {
           key: "materialize",
           type: "button",
           disabled: n || d != null,
-          onClick: () => p(T),
+          onClick: () => f(T),
           className: o
         }, "Materialize pending"),
         r("button", {
@@ -10075,9 +10082,9 @@ function nm(e) {
         className: "grid min-h-[26rem] place-items-center p-8 text-center text-sm text-secondary",
         role: "status"
       }, Q ? "No derivation relationships match your search." : "No derivation rules.");
-    const O = U == null ? void 0 : U.tagId, X = /* @__PURE__ */ new Set();
-    return U && (X.add(U.tagId), g.connections.forEach((C) => {
-      (C.sourceTagId === U.tagId || C.derivedTagId === U.tagId) && (X.add(C.sourceTagId), X.add(C.derivedTagId));
+    const O = K == null ? void 0 : K.tagId, X = /* @__PURE__ */ new Set();
+    return K && (X.add(K.tagId), g.connections.forEach((C) => {
+      (C.sourceTagId === K.tagId || C.derivedTagId === K.tagId) && (X.add(C.sourceTagId), X.add(C.derivedTagId));
     })), r("div", {
       className: "min-h-[26rem] overflow-auto",
       style: {
@@ -10128,20 +10135,20 @@ function nm(e) {
             orient: "auto-start-reverse"
           }, r("path", { d: "M 0 0 L 10 5 L 0 10 z", fill: "context-stroke" }))),
           ...g.connections.map((C) => {
-            const ce = O === C.sourceTagId || O === C.derivedTagId, Ne = U != null, te = ce ? "var(--color-accent)" : "var(--color-secondary)";
+            const ce = O === C.sourceTagId || O === C.derivedTagId, Ie = K != null, te = ce ? "var(--color-accent)" : "var(--color-secondary)";
             return r("path", {
               key: `${C.id}:visible`,
               d: C.path,
               fill: "none",
               stroke: te,
               strokeWidth: ce ? 2.5 : 1.5,
-              opacity: Ne && !ce ? 0.2 : 0.7,
+              opacity: Ie && !ce ? 0.2 : 0.7,
               markerEnd: `url(#${t})`
             });
           })
         ]),
         ...g.nodes.map((C) => {
-          const ce = !Q || C.name.toLocaleLowerCase().includes(Q), Ne = U != null, te = X.has(C.tagId), v = (U == null ? void 0 : U.tagId) === C.tagId;
+          const ce = !Q || C.name.toLocaleLowerCase().includes(Q), Ie = K != null, te = X.has(C.tagId), v = (K == null ? void 0 : K.tagId) === C.tagId;
           return r("button", {
             key: `node:${C.tagId}`,
             type: "button",
@@ -10152,7 +10159,7 @@ function nm(e) {
               top: `${C.y}px`,
               width: `${C.width}px`,
               height: `${C.height}px`,
-              opacity: !ce || Ne && !te ? 0.62 : 1
+              opacity: !ce || Ie && !te ? 0.62 : 1
             },
             title: `${C.name} — ${C.segmentGroupName}`,
             "aria-label": `${C.name}, ${C.incomingRuleCount} incoming and ${C.outgoingRuleCount} outgoing derivation rules`
@@ -10166,13 +10173,13 @@ function nm(e) {
           ]);
         }),
         ...g.connections.filter((C) => C.rules.length > 1).map((C) => {
-          const ce = g.nodes.find((te) => te.tagId === C.sourceTagId), Ne = g.nodes.find((te) => te.tagId === C.derivedTagId);
+          const ce = g.nodes.find((te) => te.tagId === C.sourceTagId), Ie = g.nodes.find((te) => te.tagId === C.derivedTagId);
           return r("div", {
             key: `bundle:${C.id}`,
             className: "pointer-events-none absolute z-20 rounded-full border border-amber-500/40 bg-surface px-2 py-0.5 text-[10px] font-medium text-amber-200 shadow",
             style: {
-              left: `${(ce.x + ce.width + Ne.x) / 2 - 24}px`,
-              top: `${(ce.y + ce.height / 2 + Ne.y + Ne.height / 2) / 2 - 10}px`
+              left: `${(ce.x + ce.width + Ie.x) / 2 - 24}px`,
+              top: `${(ce.y + ce.height / 2 + Ie.y + Ie.height / 2) / 2 - 10}px`
             },
             "aria-label": `${C.rules.length} rules connect ${C.rules[0].sourceTagName} to ${C.rules[0].derivedTagName}`
           }, `${C.rules.length} rules`);
@@ -10197,17 +10204,17 @@ function nm(e) {
       "cross-group"
     ].filter((C) => O.has(C));
     return r("div", { className: "overflow-auto", style: { maxHeight: "42rem" } }, X.map((C) => {
-      const ce = h.segmentGroups.find((v) => v.key === C), Ne = C === "cross-group" ? "Cross-group relationships" : (ce == null ? void 0 : ce.name) || "Ungrouped", te = O.get(C);
-      return r("section", { key: C, "aria-label": Ne }, [
+      const ce = h.segmentGroups.find((v) => v.key === C), Ie = C === "cross-group" ? "Cross-group relationships" : (ce == null ? void 0 : ce.name) || "Ungrouped", te = O.get(C);
+      return r("section", { key: C, "aria-label": Ie }, [
         r("div", { key: "heading", className: "sticky top-0 z-10 flex items-center justify-between border-y border-border bg-surface/95 px-3 py-2 backdrop-blur" }, [
-          r("h4", { key: "title", className: "text-xs font-semibold uppercase tracking-wide text-secondary" }, Ne),
+          r("h4", { key: "title", className: "text-xs font-semibold uppercase tracking-wide text-secondary" }, Ie),
           r(
             "span",
             { key: "count", className: "text-xs text-secondary" },
             `${te.length} rule${te.length === 1 ? "" : "s"}`
           )
         ]),
-        r("div", { key: "table", role: "table", "aria-label": `${Ne} derivation rules` }, [
+        r("div", { key: "table", role: "table", "aria-label": `${Ie} derivation rules` }, [
           r("div", {
             key: "header",
             role: "row",
@@ -10233,7 +10240,7 @@ function nm(e) {
             ),
             r("span", { key: "mappings", role: "cell", className: "text-secondary" }, [
               String(v.slotMappings.length),
-              v.slotMappings.some(Yr) ? r("span", { key: "missing", className: "ml-1.5 text-amber-300", title: "Maps a deleted performer slot" }, "⚠") : null
+              v.slotMappings.some(Qr) ? r("span", { key: "missing", className: "ml-1.5 text-amber-300", title: "Maps a deleted performer slot" }, "⚠") : null
             ]),
             r("span", { key: "materialized", role: "cell", className: "text-right text-secondary" }, String(v.edgeCount))
           ]))
@@ -10264,7 +10271,7 @@ function nm(e) {
         type: "button",
         disabled: n || d != null,
         onClick: () => {
-          j(f()), de(null), $();
+          j(p()), de(null), $();
         },
         className: "rounded-md border border-accent bg-accent/15 px-3 py-2 text-sm font-medium text-foreground hover:bg-accent/25 disabled:opacity-50"
       }, "Add rule")
@@ -10361,7 +10368,7 @@ function nm(e) {
     r("div", { key: "footer", className: "flex flex-wrap items-center justify-end gap-2 border-t border-border px-4 py-3" }, [
       E ? r("p", { key: "message", role: "status", className: "text-sm text-secondary" }, E) : null
     ]),
-    i ? r(Jo, {
+    i ? r(Yo, {
       key: `derivation-configure-tag:${i.tagId}`,
       tagId: i.tagId,
       tagName: i.tagName,
@@ -10375,7 +10382,7 @@ function nm(e) {
     }) : null
   ]);
 }
-function rm({ segmentGroups: e = [], onSegmentGroupsChanged: t }) {
+function im({ segmentGroups: e = [], onSegmentGroupsChanged: t }) {
   const n = () => ({
     ruleId: null,
     sourceTagId: null,
@@ -10383,7 +10390,7 @@ function rm({ segmentGroups: e = [], onSegmentGroupsChanged: t }) {
     derivedTagId: null,
     derivedTagName: "",
     slotMappings: []
-  }), [o, i] = K([]), [a, s] = K(null), [l, d] = K([]), [c, u] = K([]), [m, f] = K(!1), [h, g] = K(!1), [y, x] = K(!1), [N, p] = K(""), [E, Q] = K(""), [V, P] = K("graph"), [L, $] = K("all"), [S, k] = K(null), [D, B] = K("relationship"), [U, T] = K(null), [q, Y] = K(null), j = pe(null), Z = pe(null), ie = Ba().replace(/:/g, "");
+  }), [o, i] = U([]), [a, s] = U(null), [l, d] = U([]), [c, u] = U([]), [m, p] = U(!1), [h, g] = U(!1), [y, x] = U(!1), [N, f] = U(""), [E, Q] = U(""), [V, P] = U("graph"), [L, $] = U("all"), [S, k] = U(null), [D, B] = U("relationship"), [K, T] = U(null), [q, Y] = U(null), j = ge(null), Z = ge(null), ie = Ka().replace(/:/g, "");
   function ae() {
     requestAnimationFrame(() => {
       var v;
@@ -10397,24 +10404,24 @@ function rm({ segmentGroups: e = [], onSegmentGroupsChanged: t }) {
   he(() => {
     const v = new AbortController();
     return ve(v.signal).catch((R) => {
-      R.name !== "AbortError" && p(R.message || "Unable to load derived segment rules.");
+      R.name !== "AbortError" && f(R.message || "Unable to load derived segment rules.");
     }), () => v.abort();
   }, []), he(() => {
     const v = new AbortController();
-    return a != null && a.sourceTagId ? (f(!0), re(`/slot-definitions/${a.sourceTagId}`, { signal: v.signal }).then((R) => d(R.definitions || [])).catch((R) => {
+    return a != null && a.sourceTagId ? (p(!0), re(`/slot-definitions/${a.sourceTagId}`, { signal: v.signal }).then((R) => d(R.definitions || [])).catch((R) => {
       R.name !== "AbortError" && d([]);
     }).finally(() => {
-      v.signal.aborted || f(!1);
-    })) : (d([]), f(!1)), a != null && a.derivedTagId ? (g(!0), re(`/slot-definitions/${a.derivedTagId}`, { signal: v.signal }).then((R) => u(R.definitions || [])).catch((R) => {
+      v.signal.aborted || p(!1);
+    })) : (d([]), p(!1)), a != null && a.derivedTagId ? (g(!0), re(`/slot-definitions/${a.derivedTagId}`, { signal: v.signal }).then((R) => u(R.definitions || [])).catch((R) => {
       R.name !== "AbortError" && u([]);
     }).finally(() => {
       v.signal.aborted || g(!1);
     })) : (u([]), g(!1)), () => v.abort();
   }, [a == null ? void 0 : a.sourceTagId, a == null ? void 0 : a.derivedTagId]), he(() => {
-    if (!(a != null && a.sourceTagId) || !(a != null && a.derivedTagId) || fs(a) || m || h)
+    if (!(a != null && a.sourceTagId) || !(a != null && a.derivedTagId) || ys(a) || m || h)
       return;
     const v = `${a.sourceTagId}:${a.derivedTagId}`;
-    Z.current !== v && (Z.current = v, s((R) => !R || Number(R.sourceTagId) !== Number(a.sourceTagId) || Number(R.derivedTagId) !== Number(a.derivedTagId) ? R : mc(R, l, c)));
+    Z.current !== v && (Z.current = v, s((R) => !R || Number(R.sourceTagId) !== Number(a.sourceTagId) || Number(R.derivedTagId) !== Number(a.derivedTagId) ? R : fc(R, l, c)));
   }, [
     a == null ? void 0 : a.saved,
     a == null ? void 0 : a.sourceTagId,
@@ -10425,8 +10432,8 @@ function rm({ segmentGroups: e = [], onSegmentGroupsChanged: t }) {
     h
   ]);
   function de(v, R = !1) {
-    R || k({ type: "rule", id: v.id }), Z.current = null, d([]), u([]), f(!0), g(!0);
-    const ne = v.slotMappings.filter((se) => !Yr(se)).map((se) => ({
+    R || k({ type: "rule", id: v.id }), Z.current = null, d([]), u([]), p(!0), g(!0);
+    const ne = v.slotMappings.filter((se) => !Qr(se)).map((se) => ({
       sourceSlotDefinitionId: se.sourceSlotDefinitionId,
       derivedSlotDefinitionId: se.derivedSlotDefinitionId
     }));
@@ -10439,34 +10446,34 @@ function rm({ segmentGroups: e = [], onSegmentGroupsChanged: t }) {
       slotMappings: ne,
       missingSlotMappingCount: v.slotMappings.length - ne.length,
       saved: { sourceTagId: v.sourceTagId, derivedTagId: v.derivedTagId, slotMappings: ne }
-    }), p(""), ae();
+    }), f(""), ae();
   }
   function De(v, R, ne = "") {
-    Z.current = null, v === "source" ? (d([]), f(R != null)) : (u([]), g(R != null)), s((se) => em(se, v, R, ne));
+    Z.current = null, v === "source" ? (d([]), p(R != null)) : (u([]), g(R != null)), s((se) => nm(se, v, R, ne));
   }
   async function be(v) {
     Z.current = null;
     const R = [ve(), t == null ? void 0 : t()];
-    return v.draftKind === "source" ? (f(!0), R.push(re(`/slot-definitions/${v.tagId}`).then((ne) => d(ne.definitions || [])).finally(() => f(!1)))) : v.draftKind === "derived" && (g(!0), R.push(re(`/slot-definitions/${v.tagId}`).then((ne) => u(ne.definitions || [])).finally(() => g(!1)))), Promise.all(R);
+    return v.draftKind === "source" ? (p(!0), R.push(re(`/slot-definitions/${v.tagId}`).then((ne) => d(ne.definitions || [])).finally(() => p(!1)))) : v.draftKind === "derived" && (g(!0), R.push(re(`/slot-definitions/${v.tagId}`).then((ne) => u(ne.definitions || [])).finally(() => g(!1)))), Promise.all(R);
   }
   function _(v, R, ne) {
     s((se) => ({
       ...se,
-      slotMappings: se.slotMappings.map((J, Fe) => Fe === v ? { ...J, [R]: ne } : J)
+      slotMappings: se.slotMappings.map((J, je) => je === v ? { ...J, [R]: ne } : J)
     }));
   }
   async function ue() {
     if (!(a != null && a.sourceTagId) || !(a != null && a.derivedTagId)) return;
-    const v = ta(a, o);
+    const v = na(a, o);
     if (v) {
-      p(v.message);
+      f(v.message);
       return;
     }
     if (a.slotMappings.some((R) => !R.sourceSlotDefinitionId || !R.derivedSlotDefinitionId)) {
-      p("Complete or remove every performer slot mapping before saving.");
+      f("Complete or remove every performer slot mapping before saving.");
       return;
     }
-    x(!0), p(a.ruleId == null ? "Saving derived segment rule…" : "Previewing materializations that must be removed…");
+    x(!0), f(a.ruleId == null ? "Saving derived segment rule…" : "Previewing materializations that must be removed…");
     try {
       let R = null;
       if (a.ruleId != null) {
@@ -10485,7 +10492,7 @@ Continue saving?`
         )) return;
         R = se.fingerprint;
       }
-      p("Saving derived segment rule…");
+      f("Saving derived segment rule…");
       const ne = await re("/derivation-rules", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -10505,33 +10512,33 @@ Continue saving?`
           );
           T(
             se.createCount + se.linkCount > 0 ? se : null
-          ), p(se.createCount + se.linkCount > 0 ? "Rule saved. Its pending derivations can be materialized now or later." : "Derived segment rule saved; every applicable derivation is already materialized.");
+          ), f(se.createCount + se.linkCount > 0 ? "Rule saved. Its pending derivations can be materialized now or later." : "Derived segment rule saved; every applicable derivation is already materialized.");
         } catch {
-          T(null), p("Rule saved. Pending derivations can be materialized from the rule later.");
+          T(null), f("Rule saved. Pending derivations can be materialized from the rule later.");
         }
       else
-        T(null), p("Derived segment rule saved. Previous materializations were removed.");
+        T(null), f("Derived segment rule saved. Previous materializations were removed.");
     } catch (R) {
-      p(R.message || "Unable to save derived segment rule.");
+      f(R.message || "Unable to save derived segment rule.");
     } finally {
       x(!1);
     }
   }
-  async function fe() {
-    x(!0), p("Removing mappings to deleted performer slots…");
+  async function pe() {
+    x(!0), f("Removing mappings to deleted performer slots…");
     try {
       const v = await re("/derivation-rules/missing-slot-mappings/remove", { method: "POST" });
       await ve();
       const R = Number(v == null ? void 0 : v.repairedRuleCount) || 0;
-      p(R === 0 ? "No derivation rule maps a deleted performer slot." : `Removed mappings to deleted performer slots from ${R} derivation rule${R === 1 ? "" : "s"}.`);
+      f(R === 0 ? "No derivation rule maps a deleted performer slot." : `Removed mappings to deleted performer slots from ${R} derivation rule${R === 1 ? "" : "s"}.`);
     } catch (v) {
-      p(v.message || "Unable to remove mappings to deleted performer slots.");
+      f(v.message || "Unable to remove mappings to deleted performer slots.");
     } finally {
       x(!1);
     }
   }
-  async function ke(v) {
-    x(!0), p("Previewing rule deletion…");
+  async function we(v) {
+    x(!0), f("Previewing rule deletion…");
     try {
       const R = await re(
         `/derivation-rules/${v.id}/deletion/preview`,
@@ -10551,12 +10558,12 @@ This cannot be undone.`
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          operationId: Je(ne),
+          operationId: Ye(ne),
           fingerprint: R.fingerprint
         })
-      }), Ye(ne), await ve(), (a == null ? void 0 : a.ruleId) === v.id && s(null), (S == null ? void 0 : S.type) === "rule" && S.id === v.id && k(null), (U == null ? void 0 : U.ruleId) === v.id && T(null), p(`Rule deleted with ${R.deletedSegmentCount} exclusively derived segment${R.deletedSegmentCount === 1 ? "" : "s"}.`);
+      }), Qe(ne), await ve(), (a == null ? void 0 : a.ruleId) === v.id && s(null), (S == null ? void 0 : S.type) === "rule" && S.id === v.id && k(null), (K == null ? void 0 : K.ruleId) === v.id && T(null), f(`Rule deleted with ${R.deletedSegmentCount} exclusively derived segment${R.deletedSegmentCount === 1 ? "" : "s"}.`);
     } catch (R) {
-      p(R.message || "Unable to delete derived segment rule.");
+      f(R.message || "Unable to delete derived segment rule.");
     } finally {
       x(!1);
     }
@@ -10572,68 +10579,68 @@ This cannot be undone.`
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        operationId: Je(se),
+        operationId: Ye(se),
         fingerprint: ne.fingerprint
       })
     });
-    return Ye(se), J;
+    return Qe(se), J;
   }
   async function H(v, R = null) {
-    x(!0), p("Finding pending derivations…");
+    x(!0), f("Finding pending derivations…");
     try {
       const ne = await Se(v, R);
       if (T(null), await ve(), ne.createdCount + ne.linkedCount === 0) {
-        p("Every applicable derivation is already materialized.");
+        f("Every applicable derivation is already materialized.");
         return;
       }
-      p(
+      f(
         `${ne.createdCount} derived segment${ne.createdCount === 1 ? "" : "s"} created and ${ne.linkedCount} existing segment${ne.linkedCount === 1 ? "" : "s"} linked.`
       );
     } catch (ne) {
-      p(ne.message || "Unable to materialize pending derivations.");
+      f(ne.message || "Unable to materialize pending derivations.");
     } finally {
       x(!1);
     }
   }
-  async function we(v, R) {
+  async function Ne(v, R) {
     if (R.length === 0) return;
-    x(!0), p(`Finding pending derivations from ${v.name}…`);
+    x(!0), f(`Finding pending derivations from ${v.name}…`);
     let ne = 0, se = 0;
     try {
       for (const J of R) {
-        const Fe = await Se(J);
-        ne += Fe.createdCount, se += Fe.linkedCount;
+        const je = await Se(J);
+        ne += je.createdCount, se += je.linkedCount;
       }
-      T(null), await ve(), p(ne + se === 0 ? `Every outgoing derivation from ${v.name} is already materialized.` : `${ne} derived segment${ne === 1 ? "" : "s"} created and ${se} existing segment${se === 1 ? "" : "s"} linked from ${v.name}.`);
+      T(null), await ve(), f(ne + se === 0 ? `Every outgoing derivation from ${v.name} is already materialized.` : `${ne} derived segment${ne === 1 ? "" : "s"} created and ${se} existing segment${se === 1 ? "" : "s"} linked from ${v.name}.`);
     } catch (J) {
       await ve().catch(() => {
-      }), p(J.message || `Unable to materialize derivations from ${v.name}.`);
+      }), f(J.message || `Unable to materialize derivations from ${v.name}.`);
     } finally {
       x(!1);
     }
   }
-  const le = ta(a, o), w = qe(() => tm(o), [o]), F = qe(
-    () => Yu(o, e),
+  const le = na(a, o), w = qe(() => rm(o), [o]), F = qe(
+    () => Xu(o, e),
     [o, e]
   ), A = E.trim().toLocaleLowerCase(), b = F.components.filter((v) => L === "all" || v.segmentGroupKeys.includes(L)).filter((v) => !A || v.nodes.some((R) => R.name.toLocaleLowerCase().includes(A))), G = b.flatMap((v) => v.rules), O = new Set(
     b.flatMap((v) => v.nodes.map((R) => R.tagId))
   ), X = qe(
-    () => Xu(b),
+    () => em(b),
     [b]
-  ), C = V === "list" ? Zu(
+  ), C = V === "list" ? tm(
     S,
     G,
     A.length > 0
-  ) : null, ce = (S == null ? void 0 : S.type) === "node" && F.nodes.find((v) => v.tagId === S.id && O.has(v.tagId)) || null, Ne = [...G].sort((v, R) => D === "source" ? It(v.sourceTagName, R.sourceTagName) || It(v.derivedTagName, R.derivedTagName) : D === "target" ? It(v.derivedTagName, R.derivedTagName) || It(v.sourceTagName, R.sourceTagName) : D === "materialized" ? (Number(R.edgeCount) || 0) - (Number(v.edgeCount) || 0) || It(v.sourceTagName, R.sourceTagName) : It(
+  ) : null, ce = (S == null ? void 0 : S.type) === "node" && F.nodes.find((v) => v.tagId === S.id && O.has(v.tagId)) || null, Ie = [...G].sort((v, R) => D === "source" ? It(v.sourceTagName, R.sourceTagName) || It(v.derivedTagName, R.derivedTagName) : D === "target" ? It(v.derivedTagName, R.derivedTagName) || It(v.sourceTagName, R.sourceTagName) : D === "materialized" ? (Number(R.edgeCount) || 0) - (Number(v.edgeCount) || 0) || It(v.sourceTagName, R.sourceTagName) : It(
     `${v.sourceTagName} ${v.derivedTagName}`,
     `${R.sourceTagName} ${R.derivedTagName}`
   ));
-  return r(nm, {
+  return r(om, {
     arrowMarkerId: ie,
     busy: y,
     buttonClass: "rounded-md border border-border bg-card px-3 py-1.5 text-sm font-medium hover:bg-muted/40 disabled:opacity-50",
     configuringTag: q,
-    deleteRule: ke,
+    deleteRule: we,
     derivedSlots: c,
     derivedSlotsLoading: h,
     draft: a,
@@ -10644,14 +10651,14 @@ This cannot be undone.`
     graph: F,
     layout: X,
     listSort: D,
-    materializationOffer: U,
-    materializeOutgoingRules: we,
+    materializationOffer: K,
+    materializeOutgoingRules: Ne,
     materializeRule: H,
     message: N,
     normalizedQuery: A,
     query: E,
     refreshConfiguredTag: be,
-    removeMissingSlotMappings: fe,
+    removeMissingSlotMappings: pe,
     revealEditor: ae,
     rules: o,
     rulesWithMissingSlots: w,
@@ -10668,7 +10675,7 @@ This cannot be undone.`
     setSegmentGroupKey: $,
     setSelection: k,
     setView: P,
-    sortedVisibleRules: Ne,
+    sortedVisibleRules: Ie,
     sourceSlots: l,
     sourceSlotsLoading: m,
     updateMapping: _,
@@ -10678,8 +10685,8 @@ This cannot be undone.`
     visibleRules: G
   });
 }
-function om() {
-  const [e, t] = K(Ca), n = [
+function am() {
+  const [e, t] = U($a), n = [
     ["smallSeekTime", "Small seek (seconds)", 0.1, 60, 0.5],
     ["mediumSeekTime", "Medium seek (seconds)", 0.1, 120, 0.5],
     ["longSeekTime", "Long seek (seconds)", 1, 300, 1],
@@ -10688,10 +10695,10 @@ function om() {
     ["longFrameStep", "Long frame step (frames)", 1, 300, 1]
   ];
   function o(a, s) {
-    t((l) => ji({ ...l, [a]: s }));
+    t((l) => Fi({ ...l, [a]: s }));
   }
   function i() {
-    t(ji(Po));
+    t(Fi(Lo));
   }
   return r("section", { className: "space-y-3 rounded-lg border border-border bg-surface p-4", "aria-labelledby": "segment-studio-playback-shortcuts-title" }, [
     r("div", { key: "heading", className: "flex flex-wrap items-start justify-between gap-3" }, [
@@ -10716,8 +10723,8 @@ function om() {
     ])))
   ]);
 }
-function im({ active: e, segmentGroups: t, onSegmentGroupsChanged: n }) {
-  const [o, i] = K([]), [a, s] = K(!1), [l, d] = K(!1), [c, u] = K(""), [m, f] = K(""), [h, g] = K("all"), [y, x] = K(() => /* @__PURE__ */ new Set()), [N, p] = K(null);
+function sm({ active: e, segmentGroups: t, onSegmentGroupsChanged: n }) {
+  const [o, i] = U([]), [a, s] = U(!1), [l, d] = U(!1), [c, u] = U(""), [m, p] = U(""), [h, g] = U("all"), [y, x] = U(() => /* @__PURE__ */ new Set()), [N, f] = U(null);
   he(() => {
     if (!e || a) return;
     const T = new AbortController();
@@ -10749,7 +10756,7 @@ function im({ active: e, segmentGroups: t, onSegmentGroupsChanged: n }) {
   }
   function V() {
     const T = N == null ? void 0 : N.trigger;
-    p(null), requestAnimationFrame(() => {
+    f(null), requestAnimationFrame(() => {
       T != null && T.isConnected && T.focus({ preventScroll: !0 });
     });
   }
@@ -10760,16 +10767,16 @@ function im({ active: e, segmentGroups: t, onSegmentGroupsChanged: n }) {
     });
   }
   const L = qe(
-    () => Vu(t, o),
+    () => Yu(t, o),
     [t, o]
   ), $ = qe(
-    () => Ju(L, m, h),
+    () => Qu(L, m, h),
     [L, m, h]
   ), S = L.flatMap((T) => T.tags), k = S.filter((T) => T.definitions.length > 0).length, D = S.length - k, B = [
     ["all", "All"],
     ["with", "With slots"],
     ["without", "Without slots"]
-  ], U = "rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-secondary hover:border-accent/60 hover:text-foreground";
+  ], K = "rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium text-secondary hover:border-accent/60 hover:text-foreground";
   return r("section", {
     className: "space-y-4",
     "aria-label": "Performer slot overview"
@@ -10794,7 +10801,7 @@ function im({ active: e, segmentGroups: t, onSegmentGroupsChanged: n }) {
           key: "input",
           type: "search",
           value: m,
-          onChange: (T) => f(T.target.value),
+          onChange: (T) => p(T.target.value),
           "aria-label": "Search tags and performer slots",
           placeholder: "Search tags or slot labels…",
           className: "w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground"
@@ -10819,13 +10826,13 @@ function im({ active: e, segmentGroups: t, onSegmentGroupsChanged: n }) {
           key: "expand",
           type: "button",
           onClick: () => x(/* @__PURE__ */ new Set()),
-          className: U
+          className: K
         }, "Expand all"),
         r("button", {
           key: "collapse",
           type: "button",
           onClick: () => x(new Set(L.map((T) => T.overviewKey))),
-          className: U
+          className: K
         }, "Collapse all")
       ])
     ]),
@@ -10906,25 +10913,25 @@ function im({ active: e, segmentGroups: t, onSegmentGroupsChanged: n }) {
               ...(Z.genderHints || []).map((ie) => r("span", {
                 key: ie,
                 className: "rounded-full bg-muted/50 px-1.5 py-0.5 text-[10px] text-secondary"
-              }, Zr(ie)))
+              }, eo(ie)))
             ]))),
             r("button", {
               key: "edit",
               type: "button",
-              onClick: (Z) => p({
+              onClick: (Z) => f({
                 tagId: j.tagId,
                 tagName: j.tagName,
                 trigger: Z.currentTarget
               }),
               "aria-label": `Edit performer slots for ${j.tagName}`,
-              className: `${U} self-start`,
+              className: `${K} self-start`,
               style: { marginLeft: "auto", flexShrink: 0 }
             }, "Edit")
           ]))
         )
       ]);
     })) : null,
-    N ? r(Jo, {
+    N ? r(Yo, {
       key: `performer-slots-configure:${N.tagId}`,
       tagId: N.tagId,
       tagName: N.tagName,
@@ -10933,40 +10940,40 @@ function im({ active: e, segmentGroups: t, onSegmentGroupsChanged: n }) {
     }) : null
   ]);
 }
-function am({ onNavigate: e, profile: t, onProfileChange: n }) {
-  const [o, i] = K("general"), [a, s] = K([]), [l, d] = K(!1), [c, u] = K(""), [m, f] = K(va), h = fd(t), g = h.map(([p]) => p);
+function lm({ onNavigate: e, profile: t, onProfileChange: n }) {
+  const [o, i] = U("general"), [a, s] = U([]), [l, d] = U(!1), [c, u] = U(""), [m, p] = U(Sa), h = yd(t), g = h.map(([f]) => f);
   he(() => {
     g.includes(o) || i(g[0] || "general");
   }, [t.effectiveMode]);
-  async function y(p) {
-    const E = await re("/segment-groups", p ? { signal: p } : void 0);
+  async function y(f) {
+    const E = await re("/segment-groups", f ? { signal: f } : void 0);
     s(E || []);
   }
   he(() => {
-    const p = new AbortController();
-    return y(p.signal).catch((E) => {
+    const f = new AbortController();
+    return y(f.signal).catch((E) => {
       E.name !== "AbortError" && u(E.message || "Unable to load tag groups.");
-    }), () => p.abort();
+    }), () => f.abort();
   }, []);
-  async function x(p) {
-    if (p !== t.requestedMode) {
+  async function x(f) {
+    if (f !== t.requestedMode) {
       d(!0), u("");
       try {
         const E = await re(
-          `/preferences/transition?mode=${encodeURIComponent(p)}`
+          `/preferences/transition?mode=${encodeURIComponent(f)}`
         );
         let Q = !1, V = null, P = null, L = null, $ = !1;
-        if (t.requestedMode === "basic" && p === "full") {
-          if (!window.confirm(hd(
+        if (t.requestedMode === "basic" && f === "full") {
+          if (!window.confirm(vd(
             E.recyclingBinCount,
             E.protectedRecyclingBinCount
           )))
             return;
-          $ = !0, E.recyclingBinCount > 0 && (Q = !0, L = E.recyclingBinFingerprint, V = `mode-switch-empty-bin:${L}`, P = Je(V));
+          $ = !0, E.recyclingBinCount > 0 && (Q = !0, L = E.recyclingBinFingerprint, V = `mode-switch-empty-bin:${L}`, P = Ye(V));
         }
         let S = !1;
-        if (t.requestedMode === "full" && p === "basic") {
-          if (!window.confirm(bd(
+        if (t.requestedMode === "full" && f === "basic") {
+          if (!window.confirm(hd(
             E.extensionOwnedSegmentCount
           )))
             return;
@@ -10976,7 +10983,7 @@ function am({ onNavigate: e, profile: t, onProfileChange: n }) {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            mode: p,
+            mode: f,
             confirmHiddenExtensionOwnedSegments: S,
             confirmBasicHistoryCleanup: $,
             emptyRecyclingBin: Q,
@@ -10984,7 +10991,7 @@ function am({ onNavigate: e, profile: t, onProfileChange: n }) {
             expectedRecyclingBinFingerprint: L
           })
         });
-        V && Ye(V), n == null || n($a(k)), u("Workflow mode saved.");
+        V && Qe(V), n == null || n(Ta(k)), u("Workflow mode saved.");
       } catch (E) {
         u(E.message || "Unable to save workflow mode.");
       } finally {
@@ -10996,7 +11003,7 @@ function am({ onNavigate: e, profile: t, onProfileChange: n }) {
   return r("div", {
     className: "mx-auto w-full max-w-none space-y-5 px-0 py-4 sm:py-6"
   }, [
-    r("a", { key: "back", href: "/segment-studio", onClick: (p) => ds(p, e, N), className: "inline-flex text-sm font-medium text-accent hover:underline" }, "← Go back"),
+    r("a", { key: "back", href: "/segment-studio", onClick: (f) => cs(f, e, N), className: "inline-flex text-sm font-medium text-accent hover:underline" }, "← Go back"),
     r("header", { key: "header", className: "space-y-2" }, [
       r("h1", { key: "title", className: "text-2xl font-semibold text-foreground" }, "Segment Studio settings"),
       r(
@@ -11008,18 +11015,18 @@ function am({ onNavigate: e, profile: t, onProfileChange: n }) {
     r(
       "nav",
       { key: "settings-tabs", "aria-label": "Settings sections", className: "flex gap-1 overflow-x-auto border-b border-border" },
-      h.map(([p, E]) => r("button", {
-        key: p,
+      h.map(([f, E]) => r("button", {
+        key: f,
         type: "button",
-        onClick: () => i(p),
-        "aria-current": o === p ? "page" : void 0,
-        className: `shrink-0 border-b-2 px-4 py-2 text-sm font-semibold ${o === p ? "border-accent text-foreground" : "border-transparent text-secondary hover:text-foreground"}`
+        onClick: () => i(f),
+        "aria-current": o === f ? "page" : void 0,
+        className: `shrink-0 border-b-2 px-4 py-2 text-sm font-semibold ${o === f ? "border-accent text-foreground" : "border-transparent text-secondary hover:text-foreground"}`
       }, E))
     ),
     r(
       "div",
       { key: "playback-shortcuts-panel", hidden: o !== "shortcuts" },
-      r(om)
+      r(am)
     ),
     r("section", { key: "shortcut-bindings-panel", hidden: o !== "shortcuts", className: "space-y-2 rounded-lg border border-border bg-surface p-4" }, [
       r("h2", { key: "title", className: "font-semibold text-foreground" }, "Keyboard bindings"),
@@ -11036,7 +11043,7 @@ function am({ onNavigate: e, profile: t, onProfileChange: n }) {
     ]),
     r("section", { key: "mode", hidden: o !== "general", className: "space-y-3 rounded-lg border border-border bg-surface p-4" }, [
       r("h2", { key: "title", className: "text-lg font-semibold text-foreground" }, "Workflow mode"),
-      r(bu, {
+      r(vu, {
         key: "selector",
         mode: t.legacyCompatibilityRequired ? t.effectiveMode : t.requestedMode,
         onModeChange: x,
@@ -11073,9 +11080,9 @@ function am({ onNavigate: e, profile: t, onProfileChange: n }) {
           key: "input",
           type: "checkbox",
           checked: m,
-          onChange: (p) => {
-            const E = p.target.checked;
-            Sa(E), f(E);
+          onChange: (f) => {
+            const E = f.target.checked;
+            xa(E), p(E);
           },
           className: "mt-0.5 h-4 w-4 accent-[var(--color-accent)]"
         }),
@@ -11092,7 +11099,7 @@ function am({ onNavigate: e, profile: t, onProfileChange: n }) {
     g.includes("derivation") ? r(
       "div",
       { key: "derivation-rules-panel", hidden: o !== "derivation" },
-      r(rm, {
+      r(im, {
         segmentGroups: a,
         onSegmentGroupsChanged: () => y()
       })
@@ -11100,7 +11107,7 @@ function am({ onNavigate: e, profile: t, onProfileChange: n }) {
     g.includes("performer-slots") ? r(
       "div",
       { key: "performer-slots-panel", hidden: o !== "performer-slots" },
-      r(im, {
+      r(sm, {
         active: o === "performer-slots",
         segmentGroups: a,
         onSegmentGroupsChanged: () => y()
@@ -11109,21 +11116,21 @@ function am({ onNavigate: e, profile: t, onProfileChange: n }) {
     c ? r("p", { key: "message", role: "status", className: "rounded-md border border-border bg-card px-3 py-2 text-sm text-secondary" }, c) : null
   ]);
 }
-function sm({ item: e, selected: t, busy: n, onSelect: o, onRestore: i, onPurge: a }) {
+function dm({ item: e, selected: t, busy: n, onSelect: o, onRestore: i, onPurge: a }) {
   var u, m;
-  const s = [...e.slots || []].sort((f, h) => f.sortOrder - h.sortOrder || String(f.slotDefinitionId).localeCompare(String(h.slotDefinitionId))), l = [...new Map(s.map((f) => [
-    f.performerId,
-    { id: f.performerId, name: f.performerName }
-  ])).values()], d = s.map((f) => ({
-    slotDefinitionId: f.slotDefinitionId,
-    label: Lt(f),
-    performer: { id: f.performerId, name: f.performerName }
-  })), c = Oa(e);
+  const s = [...e.slots || []].sort((p, h) => p.sortOrder - h.sortOrder || String(p.slotDefinitionId).localeCompare(String(h.slotDefinitionId))), l = [...new Map(s.map((p) => [
+    p.performerId,
+    { id: p.performerId, name: p.performerName }
+  ])).values()], d = s.map((p) => ({
+    slotDefinitionId: p.slotDefinitionId,
+    label: Lt(p),
+    performer: { id: p.performerId, name: p.performerName }
+  })), c = Pa(e);
   return r("article", {
     className: "overflow-hidden rounded-md border border-border bg-card shadow-sm",
-    style: qa(t)
+    style: Wa(t)
   }, [
-    r("button", { key: "select", type: "button", onClick: o, "data-segment-key": e.key, className: "block w-full text-left focus:outline-none focus:ring-2 focus:ring-accent", "aria-label": `Play ${((u = e.activity) == null ? void 0 : u.name) || "segment"}, ${e.reviewState}, ${Ge(e.startSec)} to ${e.endSec == null ? "end of video" : Ge(e.endSec)}` }, [
+    r("button", { key: "select", type: "button", onClick: o, "data-segment-key": e.key, className: "block w-full text-left focus:outline-none focus:ring-2 focus:ring-accent", "aria-label": `Play ${((u = e.activity) == null ? void 0 : u.name) || "segment"}, ${e.reviewState}, ${Fe(e.startSec)} to ${e.endSec == null ? "end of video" : Fe(e.endSec)}` }, [
       r("div", { key: "image", className: "relative aspect-video bg-black" }, [
         r("img", {
           key: "image",
@@ -11132,13 +11139,13 @@ function sm({ item: e, selected: t, busy: n, onSelect: o, onRestore: i, onPurge:
           loading: "lazy",
           className: "h-full w-full object-cover"
         }),
-        r("span", { key: "time", className: "absolute bottom-1 right-1 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[11px] text-white" }, e.endSec == null ? `${Ge(e.startSec)} → end` : `${Ge(e.startSec)} – ${Ge(e.endSec)}`)
+        r("span", { key: "time", className: "absolute bottom-1 right-1 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[11px] text-white" }, e.endSec == null ? `${Fe(e.startSec)} → end` : `${Fe(e.startSec)} – ${Fe(e.endSec)}`)
       ]),
       r("div", { key: "body", className: "flex flex-col gap-1.5 p-2.5" }, [
         r("div", { key: "segment", className: "flex min-w-0 items-center gap-1.5" }, [
-          r(xn, { key: "state", state: e.reviewState, includeLabel: !1 }),
+          r(kn, { key: "state", state: e.reviewState, includeLabel: !1 }),
           r("span", { key: "activity", className: "line-clamp-1 min-w-0 flex-1 text-sm font-semibold text-foreground" }, ((m = e.activity) == null ? void 0 : m.name) || "Tag segment"),
-          l.length ? r(eo, {
+          l.length ? r(to, {
             key: "performers",
             performers: l,
             performerAssignments: d,
@@ -11161,18 +11168,18 @@ function sm({ item: e, selected: t, busy: n, onSelect: o, onRestore: i, onPurge:
     )
   ]);
 }
-function lm({ item: e, index: t, count: n, onPrevious: o, onNext: i, onClose: a, onNavigate: s }) {
+function cm({ item: e, index: t, count: n, onPrevious: o, onNext: i, onClose: a, onNavigate: s }) {
   if (!e) return null;
   const l = e.videoFile;
   return r("section", { "aria-label": "Selected segment player", className: "sticky top-2 z-20 mx-auto w-full max-w-2xl space-y-3 rounded-lg border border-border bg-surface p-3 shadow-lg" }, [
-    l ? r("div", { key: "player", className: "aspect-video overflow-hidden rounded-md bg-black" }, r(ia, {
+    l ? r("div", { key: "player", className: "aspect-video overflow-hidden rounded-md bg-black" }, r(aa, {
       streamUrl: `/api/stream/video/${e.videoId}`,
       posterUrl: `/api/stream/video/${e.videoId}/screenshot?seconds=${encodeURIComponent(e.startSec)}&v=${encodeURIComponent(e.videoUpdatedAt || "")}`,
       format: l.format,
       audioCodec: l.audioCodec,
       duration: l.duration,
       videoId: e.videoId,
-      clip: { start: e.startSec, end: Rd(e), loop: !1 },
+      clip: { start: e.startSec, end: Ed(e), loop: !1 },
       autostart: !0,
       trackingEnabled: !1
     })) : r("p", { key: "missing", className: "p-6 text-center text-sm text-secondary" }, "This segment has no playable file."),
@@ -11181,41 +11188,41 @@ function lm({ item: e, index: t, count: n, onPrevious: o, onNext: i, onClose: a,
       r("span", { key: "position", className: "text-xs text-secondary" }, `${t + 1} of ${n}`),
       r("button", { key: "next", type: "button", disabled: t < 0 || t >= n - 1, onClick: i, className: "rounded-md border border-border px-3 py-1.5 text-sm disabled:opacity-50" }, "Next"),
       r("button", { key: "close", type: "button", onClick: a, "aria-label": "Close segment preview", className: "ml-auto rounded-md border border-border px-3 py-1.5 text-sm hover:bg-muted/40" }, "Close preview"),
-      r("a", { key: "edit", href: Oa(e), className: "text-sm font-semibold text-accent hover:underline" }, "Edit segment")
+      r("a", { key: "edit", href: Pa(e), className: "text-sm font-semibold text-accent hover:underline" }, "Edit segment")
     ])
   ]);
 }
-function na({ onNavigate: e, profile: t }) {
+function ra({ onNavigate: e, profile: t }) {
   const n = qe(() => {
-    const _ = sa("ext:com.midnightrider.segment-studio:segments");
+    const _ = la("ext:com.midnightrider.segment-studio:segments");
     return _ ? {
-      ...lr,
-      defaultFilter: { ...lr.defaultFilter, ..._.findFilter || {} },
+      ...dr,
+      defaultFilter: { ...dr.defaultFilter, ..._.findFilter || {} },
       defaultObjectFilter: _.objectFilter || {}
-    } : lr;
-  }, []), o = la(n), { objectFilter: i, setFilter: a, setObjectFilter: s } = o, l = Ta(o.filter), [d, c] = K(null), [u, m] = K(""), [f, h] = K(0), [g, y] = K({ items: [], totalCount: 0, performerSlotsAvailable: !0 }), [x, N] = K(null), [p, E] = K(null), [Q, V] = K(0), [P, L] = K(""), [$, S] = K(!0), [k, D] = K(""), B = pe(0), U = wd(i, d), T = U.slots !== void 0, q = $d(l, U), Y = g.performerSlotsAvailable !== !1, j = qe(
-    () => Y ? [...Fi, Sd(d, i, Ud)] : Fi,
+    } : dr;
+  }, []), o = da(n), { objectFilter: i, setFilter: a, setObjectFilter: s } = o, l = Ra(o.filter), [d, c] = U(null), [u, m] = U(""), [p, h] = U(0), [g, y] = U({ items: [], totalCount: 0, performerSlotsAvailable: !0 }), [x, N] = U(null), [f, E] = U(null), [Q, V] = U(0), [P, L] = U(""), [$, S] = U(!0), [k, D] = U(""), B = ge(0), K = Nd(i, d), T = K.slots !== void 0, q = Td(l, K), Y = g.performerSlotsAvailable !== !1, j = qe(
+    () => Y ? [...Gi, xd(d, i, Ud)] : Gi,
     [d, i, Y]
   ), Z = JSON.stringify(q);
   he(() => {
     const _ = new AbortController();
     return m(""), re("/browse/roles", { signal: _.signal }).then(c).catch((ue) => {
-      ue.name !== "AbortError" && (ue.status === 403 ? (c([]), y((fe) => ({ ...fe, performerSlotsAvailable: !1 }))) : m(ue.message || "Unable to load performer slot roles."));
+      ue.name !== "AbortError" && (ue.status === 403 ? (c([]), y((pe) => ({ ...pe, performerSlotsAvailable: !1 }))) : m(ue.message || "Unable to load performer slot roles."));
     }), () => _.abort();
-  }, [f]), he(() => {
-    U !== i && !T && s(U);
-  }, [U, i, T]), he(() => {
+  }, [p]), he(() => {
+    K !== i && !T && s(K);
+  }, [K, i, T]), he(() => {
     if (T) return;
     const _ = ++B.current, ue = new AbortController();
-    return S(!0), D(""), re("/browse/segments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(q), signal: ue.signal }).then((fe) => {
-      _ === B.current && y({ ...fe, totalCount: fe.totalCount ?? fe.total ?? 0 });
-    }).catch((fe) => {
-      if (!(_ !== B.current || fe.name === "AbortError")) {
-        if (fe.status === 400 && fe.message.includes("unrestricted performer read access")) {
-          y((ke) => ({ ...ke, performerSlotsAvailable: !1 })), s(Td(U)), L("Performer slot filters were cleared because performer details are unavailable.");
+    return S(!0), D(""), re("/browse/segments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(q), signal: ue.signal }).then((pe) => {
+      _ === B.current && y({ ...pe, totalCount: pe.totalCount ?? pe.total ?? 0 });
+    }).catch((pe) => {
+      if (!(_ !== B.current || pe.name === "AbortError")) {
+        if (pe.status === 400 && pe.message.includes("unrestricted performer read access")) {
+          y((we) => ({ ...we, performerSlotsAvailable: !1 })), s(Rd(K)), L("Performer slot filters were cleared because performer details are unavailable.");
           return;
         }
-        D(fe.message);
+        D(pe.message);
       }
     }).finally(() => {
       _ === B.current && S(!1);
@@ -11232,30 +11239,30 @@ function na({ onNavigate: e, profile: t }) {
     N(null), requestAnimationFrame(() => _ == null ? void 0 : _.focus());
   }
   async function De(_) {
-    var ke;
+    var we;
     if (!window.confirm("Restore this rejected segment to Cove? It will receive a new native ID.")) return;
     E(_.key), L("");
-    const ue = `browse-restore:${_.itemId}:${_.revision}`, fe = Je(ue);
+    const ue = `browse-restore:${_.itemId}:${_.revision}`, pe = Ye(ue);
     try {
       const Se = (H = !1) => re(`/bin/${_.itemId}/restore`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          operationId: fe,
+          operationId: pe,
           expectedRevision: _.revision,
           discardMissingImage: H
         })
       });
       try {
-        await Se(Go(ue));
+        await Se(Bo(ue));
       } catch (H) {
-        if (((ke = H.payload) == null ? void 0 : ke.code) !== "missing-image" || !window.confirm(`${H.message}
+        if (((we = H.payload) == null ? void 0 : we.code) !== "missing-image" || !window.confirm(`${H.message}
 
 Continue and discard the missing image reference?`))
           throw H;
-        Bo(ue), await Se(!0);
+        Ko(ue), await Se(!0);
       }
-      Ye(ue), x === _.key && N(null), L("Segment restored to Cove."), V((H) => H + 1);
+      Qe(ue), x === _.key && N(null), L("Segment restored to Cove."), V((H) => H + 1);
     } catch (Se) {
       L(Se.message || "Unable to restore the segment."), Se.status === 409 && V((H) => H + 1);
     } finally {
@@ -11270,31 +11277,31 @@ Continue and discard the missing image reference?`))
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ expectedRevision: _.revision })
       });
-      if (!Ka(ue, L) || !Vd(ue))
+      if (!_a(ue, L) || !Yd(ue))
         return;
-      const fe = `browse-dependency-delete:${_.itemId}:${ue.fingerprint}`;
+      const pe = `browse-dependency-delete:${_.itemId}:${ue.fingerprint}`;
       await re(`/items/${_.itemId}/delete/execute`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          operationId: Je(fe),
+          operationId: Ye(pe),
           fingerprint: ue.fingerprint
         })
-      }), Ye(fe), x === _.key && N(null), L(`${ue.deletedSegmentCount} segment${ue.deletedSegmentCount === 1 ? "" : "s"} permanently deleted.`), V((ke) => ke + 1);
+      }), Qe(pe), x === _.key && N(null), L(`${ue.deletedSegmentCount} segment${ue.deletedSegmentCount === 1 ? "" : "s"} permanently deleted.`), V((we) => we + 1);
     } catch (ue) {
-      L(ue.message || "Unable to permanently delete the segment."), ue.status === 409 && V((fe) => fe + 1);
+      L(ue.message || "Unable to permanently delete the segment."), ue.status === 409 && V((pe) => pe + 1);
     } finally {
       E(null);
     }
   }
   return r("div", { className: "w-full space-y-5" }, [
-    r(Vo, {
+    r(Jo, {
       key: "tabs",
       active: "segments",
       onNavigate: e,
       profile: t
     }),
-    r(da, {
+    r(ca, {
       key: "list",
       title: "Segments",
       pageKey: "segment-studio-segments",
@@ -11307,16 +11314,16 @@ Continue and discard the missing image reference?`))
       isLoading: $,
       error: k ? new Error(k) : null,
       onRetry: () => V((_) => _ + 1),
-      sortOptions: vd,
+      sortOptions: Sd,
       displayMode: "grid",
       availableDisplayModes: ["grid"],
       criteriaDefinitions: j,
-      objectFilter: U,
+      objectFilter: K,
       supportsFilterExpressions: !0,
       onObjectFilterChange: ve,
       searchPlaceholder: "Search segments..."
     }, [
-      r(lm, { key: "player", item: ae, index: ie, count: g.items.length, onPrevious: () => {
+      r(cm, { key: "player", item: ae, index: ie, count: g.items.length, onPrevious: () => {
         var _;
         return N((_ = g.items[ie - 1]) == null ? void 0 : _.key);
       }, onNext: () => {
@@ -11329,11 +11336,11 @@ Continue and discard the missing image reference?`))
       ]) : null,
       P ? r("p", { key: "message", role: "status", className: "rounded-md border border-border bg-card px-3 py-2 text-sm text-secondary" }, P) : null,
       !$ && g.items.length === 0 ? r("p", { key: "empty", className: "rounded-lg border border-dashed border-border p-8 text-center text-sm text-secondary" }, "No segments match these filters.") : null,
-      $ ? null : r("section", { key: "cards", "aria-label": "Browse results", className: "grid gap-3", style: { gridTemplateColumns: "repeat(auto-fill, minmax(var(--card-min-width, 275px), 1fr))" } }, g.items.map((_) => r(sm, {
+      $ ? null : r("section", { key: "cards", "aria-label": "Browse results", className: "grid gap-3", style: { gridTemplateColumns: "repeat(auto-fill, minmax(var(--card-min-width, 275px), 1fr))" } }, g.items.map((_) => r(dm, {
         key: _.key,
         item: _,
         selected: _.key === x,
-        busy: p === _.key,
+        busy: f === _.key,
         onSelect: () => N(_.key),
         onRestore: De,
         onPurge: be
@@ -11341,47 +11348,47 @@ Continue and discard the missing image reference?`))
     ])
   ]);
 }
-function dm({ onNavigate: e, profile: t }) {
-  const [n, o] = K([]), [i, a] = K(""), [s, l] = K(0), [d, c] = K(!0), [u, m] = K(null), [f, h] = K(""), g = pe(null);
-  async function y(p) {
-    const E = await re("/bin", p ? { signal: p } : void 0);
+function um({ onNavigate: e, profile: t }) {
+  const [n, o] = U([]), [i, a] = U(""), [s, l] = U(0), [d, c] = U(!0), [u, m] = U(null), [p, h] = U(""), g = ge(null);
+  async function y(f) {
+    const E = await re("/bin", f ? { signal: f } : void 0);
     return o(E.items || []), a(E.fingerprint || ""), l(Number(E.totalCount) || 0), E;
   }
   he(() => {
-    const p = new AbortController();
-    return c(!0), y(p.signal).catch((E) => {
+    const f = new AbortController();
+    return c(!0), y(f.signal).catch((E) => {
       E.name !== "AbortError" && h(E.message);
     }).finally(() => {
-      p.signal.aborted || c(!1);
-    }), () => p.abort();
-  }, []), aa(Oo, [{
+      f.signal.aborted || c(!1);
+    }), () => f.abort();
+  }, []), sa(Po, [{
     id: "system.emptyBin",
     surface: "local",
     action: () => {
-      var p;
-      return (p = g.current) == null ? void 0 : p.call(g);
+      var f;
+      return (f = g.current) == null ? void 0 : f.call(g);
     }
   }]);
-  async function x(p) {
+  async function x(f) {
     var V;
     if (!window.confirm("Restore this segment to Cove? It will receive a new native ID. Relationships owned outside Segment Studio that referenced the old native ID will not be restored.")) return;
-    m(p.itemId), h("");
-    const E = `restore:${p.itemId}:${p.revision}`, Q = Je(E);
+    m(f.itemId), h("");
+    const E = `restore:${f.itemId}:${f.revision}`, Q = Ye(E);
     try {
-      const P = (L = !1) => re(`/bin/${p.itemId}/restore`, {
+      const P = (L = !1) => re(`/bin/${f.itemId}/restore`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ operationId: Q, expectedRevision: p.revision, discardMissingImage: L })
+        body: JSON.stringify({ operationId: Q, expectedRevision: f.revision, discardMissingImage: L })
       });
       try {
-        await P(Go(E));
+        await P(Bo(E));
       } catch (L) {
         if (((V = L.payload) == null ? void 0 : V.code) !== "missing-image" || !window.confirm(`${L.message}
 
 Continue and discard the missing image reference?`)) throw L;
-        Bo(E), await P(!0);
+        Ko(E), await P(!0);
       }
-      Ye(E), await y(), cr(), h("Segment restored with a new native ID.");
+      Qe(E), await y(), ur(), h("Segment restored with a new native ID.");
     } catch (P) {
       h(P.message || "Unable to restore the segment."), P.status === 409 && await y();
     } finally {
@@ -11391,23 +11398,23 @@ Continue and discard the missing image reference?`)) throw L;
   async function N() {
     if (u == null)
       try {
-        const p = await za({
+        const f = await Ha({
           items: n,
           fingerprint: i,
           totalCount: s
         }, () => {
           m(-1), h("");
         });
-        if (p.status !== "emptied") return;
-        await y(), cr(), h(`${p.segmentCount} segment${p.segmentCount === 1 ? "" : "s"} from ${p.sceneCount} scene${p.sceneCount === 1 ? "" : "s"} permanently deleted.`);
-      } catch (p) {
-        h(p.message || "Unable to empty the recycling bin."), p.status === 409 && await y();
+        if (f.status !== "emptied") return;
+        await y(), ur(), h(`${f.segmentCount} segment${f.segmentCount === 1 ? "" : "s"} from ${f.sceneCount} scene${f.sceneCount === 1 ? "" : "s"} permanently deleted.`);
+      } catch (f) {
+        h(f.message || "Unable to empty the recycling bin."), f.status === 409 && await y();
       } finally {
         m(null);
       }
   }
   return g.current = N, r("div", { className: "mx-auto w-full max-w-6xl space-y-5 p-4 sm:p-6" }, [
-    r(Vo, {
+    r(Jo, {
       key: "tabs",
       active: "bin",
       onNavigate: e,
@@ -11427,26 +11434,26 @@ Continue and discard the missing image reference?`)) throw L;
         className: "rounded-md border border-red-500/50 px-3 py-2 text-sm font-medium text-red-300 hover:bg-red-500/10 disabled:opacity-50"
       }, u === -1 ? "Emptying…" : `Empty recycling bin${s ? ` (${s})` : ""}`)
     ]),
-    f ? r("p", { key: "message", role: "status", className: "rounded-md border border-border bg-card px-3 py-2 text-sm text-secondary" }, f) : null,
+    p ? r("p", { key: "message", role: "status", className: "rounded-md border border-border bg-card px-3 py-2 text-sm text-secondary" }, p) : null,
     d ? r("p", { key: "loading", role: "status", className: "text-sm text-secondary" }, "Loading recycled segments…") : null,
     !d && n.length === 0 ? r("p", { key: "empty", className: "rounded-lg border border-dashed border-border p-8 text-center text-sm text-secondary" }, "The recycling bin is empty.") : null,
-    ...n.map((p) => r("article", { key: p.itemId, className: "flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-4" }, [
+    ...n.map((f) => r("article", { key: f.itemId, className: "flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-4" }, [
       r("div", { key: "copy", className: "min-w-0 flex-1" }, [
-        r("h2", { key: "title", className: "truncate font-semibold" }, `${p.tagName || "Tag segment"} · ${p.videoTitle || `Video ${p.videoId}`}`),
-        r("p", { key: "time", className: "font-mono text-xs text-secondary" }, p.endSec == null ? Ge(p.startSec) : `${Ge(p.startSec)} – ${Ge(p.endSec)}`),
-        r("p", { key: "source", className: "mt-1 text-xs text-secondary" }, `Source ${p.sourceKey || "unknown"}`)
+        r("h2", { key: "title", className: "truncate font-semibold" }, `${f.tagName || "Tag segment"} · ${f.videoTitle || `Video ${f.videoId}`}`),
+        r("p", { key: "time", className: "font-mono text-xs text-secondary" }, f.endSec == null ? Fe(f.startSec) : `${Fe(f.startSec)} – ${Fe(f.endSec)}`),
+        r("p", { key: "source", className: "mt-1 text-xs text-secondary" }, `Source ${f.sourceKey || "unknown"}`)
       ]),
-      r("a", { key: "video", href: `/video/${p.videoId}`, className: "text-sm font-medium text-accent hover:underline" }, "Open video"),
-      r("button", { key: "restore", type: "button", disabled: u != null, onClick: () => x(p), className: "rounded-md border border-accent bg-accent/20 px-3 py-2 text-sm font-medium disabled:opacity-50" }, "Restore")
+      r("a", { key: "video", href: `/video/${f.videoId}`, className: "text-sm font-medium text-accent hover:underline" }, "Open video"),
+      r("button", { key: "restore", type: "button", disabled: u != null, onClick: () => x(f), className: "rounded-md border border-accent bg-accent/20 px-3 py-2 text-sm font-medium disabled:opacity-50" }, "Restore")
     ]))
   ]);
 }
-const ra = "ext:com.midnightrider.segment-studio:videos";
-async function cm(e, t, n, o) {
-  const i = await Hd("/api/videos/find", {
+const oa = "ext:com.midnightrider.segment-studio:videos";
+async function mm(e, t, n, o) {
+  const i = await Wd("/api/videos/find", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(cu(e, t, { fullMode: n })),
+    body: JSON.stringify(mu(e, t, { fullMode: n })),
     signal: o
   }), a = Array.isArray(i == null ? void 0 : i.items) ? i.items : [], s = a.length > 0 ? await re("/videos/segment-counts", {
     method: "POST",
@@ -11454,9 +11461,9 @@ async function cm(e, t, n, o) {
     body: JSON.stringify({ videoIds: a.map((d) => d.id) }),
     signal: o
   }) : { items: [] }, l = new Map(((s == null ? void 0 : s.items) ?? []).map((d) => [d.videoId, d]));
-  return { items: a.map((d) => mu(d, l.get(d.id))), totalCount: (i == null ? void 0 : i.totalCount) ?? 0 };
+  return { items: a.map((d) => fu(d, l.get(d.id))), totalCount: (i == null ? void 0 : i.totalCount) ?? 0 };
 }
-function ho({
+function vo({
   onNavigate: e,
   compatibilityMode: t = !1,
   mode: n = "editor",
@@ -11464,24 +11471,24 @@ function ho({
 }) {
   const i = t || n === "review", a = qe(() => {
     var ie;
-    const j = sa(ra), Z = (ie = j == null ? void 0 : j.uiOptions) == null ? void 0 : ie.displayMode;
+    const j = la(oa), Z = (ie = j == null ? void 0 : j.uiOptions) == null ? void 0 : ie.displayMode;
     return j ? {
       ...Vt,
-      defaultFilter: Eo({ ...Vt.defaultFilter, ...j.findFilter || {} }),
-      defaultObjectFilter: Ro(j.objectFilter || {}, { fullMode: i }),
+      defaultFilter: Mo({ ...Vt.defaultFilter, ...j.findFilter || {} }),
+      defaultObjectFilter: Eo(j.objectFilter || {}, { fullMode: i }),
       defaultDisplayMode: Vt.allowedDisplayModes.includes(Z) ? Z : Vt.defaultDisplayMode
     } : Vt;
-  }, []), { filter: s, objectFilter: l, displayMode: d, setFilter: c, setObjectFilter: u, setDisplayMode: m } = la(a), [f, h] = K({ items: [], totalCount: 0 }), [g, y] = K(!0), [x, N] = K(""), [p, E] = K(0), [Q, V] = K(/* @__PURE__ */ new Set()), P = pe(0), L = pe(null), $ = JSON.stringify(s), S = JSON.stringify(l);
+  }, []), { filter: s, objectFilter: l, displayMode: d, setFilter: c, setObjectFilter: u, setDisplayMode: m } = da(a), [p, h] = U({ items: [], totalCount: 0 }), [g, y] = U(!0), [x, N] = U(""), [f, E] = U(0), [Q, V] = U(/* @__PURE__ */ new Set()), P = ge(0), L = ge(null), $ = JSON.stringify(s), S = JSON.stringify(l);
   he(() => {
-    const j = Ro(l, { fullMode: i });
+    const j = Eo(l, { fullMode: i });
     j !== l && u(j);
-    const Z = Eo(s);
+    const Z = Mo(s);
     Z !== s && c(Z);
   }, [$, S, i]), he(() => {
     L.current = null, V(/* @__PURE__ */ new Set());
   }, [$, S]), he(() => {
     const j = ++P.current, Z = new AbortController();
-    return y(!0), N(""), cm(s, l, i, Z.signal).then((ie) => {
+    return y(!0), N(""), mm(s, l, i, Z.signal).then((ie) => {
       j === P.current && h(ie);
     }).catch((ie) => {
       j === P.current && ie.name !== "AbortError" && N(ie.message || "Unable to discover videos.");
@@ -11490,7 +11497,7 @@ function ho({
     }), () => {
       P.current++, Z.abort();
     };
-  }, [$, S, i, p]);
+  }, [$, S, i, f]);
   function k(j) {
     c({ ...j, page: j.page || 1 });
   }
@@ -11498,47 +11505,47 @@ function ho({
     u(j), c({ ...s, page: 1 });
   }
   function B(j, Z = !1) {
-    V((ie) => gu(
+    V((ie) => pu(
       ie,
-      f.items.map((ae) => ae.videoId),
+      p.items.map((ae) => ae.videoId),
       j,
       L.current,
       Z
     )), L.current = j;
   }
-  function U() {
-    L.current = null, V(new Set(f.items.map((j) => j.videoId)));
+  function K() {
+    L.current = null, V(new Set(p.items.map((j) => j.videoId)));
   }
   function T() {
     L.current = null, V(/* @__PURE__ */ new Set());
   }
   function q() {
-    L.current = null, V((j) => new Set(f.items.map((Z) => Z.videoId).filter((Z) => !j.has(Z))));
+    L.current = null, V((j) => new Set(p.items.map((Z) => Z.videoId).filter((Z) => !j.has(Z))));
   }
-  const Y = qe(() => uu(ul), []);
+  const Y = qe(() => gu(ml), []);
   return r("div", { className: "w-full space-y-5" }, [
-    r(Vo, {
+    r(Jo, {
       key: "tabs",
       active: "videos",
       onNavigate: e,
       showBin: !t && n === "editor",
       profile: o
     }),
-    r(da, {
+    r(ca, {
       key: "list",
       title: "Videos",
       pageKey: "segment-studio-videos",
       filterMode: "videos",
-      savedFilterScope: ra,
+      savedFilterScope: oa,
       cardSizeEntityType: "video",
       maxPageSize: 1e3,
       filter: s,
       onFilterChange: k,
-      totalCount: f.totalCount,
+      totalCount: p.totalCount,
       isLoading: g,
       error: x ? new Error(x) : null,
       onRetry: () => E((j) => j + 1),
-      sortOptions: ml,
+      sortOptions: gl,
       displayMode: d,
       onDisplayModeChange: m,
       availableDisplayModes: ["grid", "list"],
@@ -11547,10 +11554,10 @@ function ho({
       supportsFilterExpressions: !0,
       onObjectFilterChange: D,
       searchPlaceholder: "Search Segment Studio videos...",
-      selectedIds: yn ? Q : void 0,
-      onSelectAll: yn ? U : void 0,
-      onSelectNone: yn ? T : void 0,
-      onInvertSelection: yn ? q : void 0,
+      selectedIds: bn ? Q : void 0,
+      onSelectAll: bn ? K : void 0,
+      onSelectNone: bn ? T : void 0,
+      onInvertSelection: bn ? q : void 0,
       // The host renders whatever extensions contribute for a video selection, so
       // Run AI here is the same action, and the same dialog, as the native videos
       // page, in Basic and Full mode alike. Selection serves only this bar, so it
@@ -11558,38 +11565,38 @@ function ho({
       // rendered: Segment Studio's own ownership and lineage rules govern
       // deletion, so the native bulk mutations that would bypass them stay out of
       // this bar.
-      selectionActions: yn && Q.size > 0 ? r(Ga, { entityType: "video", selectedIds: Q }) : null
+      selectionActions: bn && Q.size > 0 ? r(Ba, { entityType: "video", selectedIds: Q }) : null
     }, [
-      !g && f.items.length === 0 ? r("p", { key: "empty", className: "rounded-lg border border-dashed border-border p-8 text-center text-sm text-secondary" }, "No videos match these filters.") : null,
-      !g && d === "grid" ? r("section", { key: "grid", className: "grid gap-3", style: { gridTemplateColumns: "repeat(auto-fill, minmax(var(--card-min-width, 275px), 1fr))" } }, f.items.map((j) => r(pu, { key: j.videoId, item: j, onNavigate: e, showReviewStates: i, selected: Q.has(j.videoId), selectionActive: Q.size > 0, onSelect: yn ? B : null }))) : null,
-      !g && d === "list" ? r("section", { key: "rows", className: "space-y-3" }, f.items.map((j) => r(fu, { key: j.videoId, item: j, onNavigate: e, showReviewStates: i, selected: Q.has(j.videoId), selectionActive: Q.size > 0, onSelect: yn ? B : null }))) : null
+      !g && p.items.length === 0 ? r("p", { key: "empty", className: "rounded-lg border border-dashed border-border p-8 text-center text-sm text-secondary" }, "No videos match these filters.") : null,
+      !g && d === "grid" ? r("section", { key: "grid", className: "grid gap-3", style: { gridTemplateColumns: "repeat(auto-fill, minmax(var(--card-min-width, 275px), 1fr))" } }, p.items.map((j) => r(yu, { key: j.videoId, item: j, onNavigate: e, showReviewStates: i, selected: Q.has(j.videoId), selectionActive: Q.size > 0, onSelect: bn ? B : null }))) : null,
+      !g && d === "list" ? r("section", { key: "rows", className: "space-y-3" }, p.items.map((j) => r(bu, { key: j.videoId, item: j, onNavigate: e, showReviewStates: i, selected: Q.has(j.videoId), selectionActive: Q.size > 0, onSelect: bn ? B : null }))) : null
     ])
   ]);
 }
-function oa({
+function ia({
   videoId: e,
   onNavigate: t,
   compatibilityMode: n = !1,
   profile: o
 }) {
-  const [i, a] = K(null), [s, l] = K(!0), [d, c] = K(""), u = pe(0), m = pe(0), f = pe(e), h = pe(0), g = pe([]), y = Wc();
-  f.current = e;
-  const [x] = K(() => Al({
-    beginRequest: () => ({ requestId: ++m.current, videoId: f.current, updateSequence: h.current }),
+  const [i, a] = U(null), [s, l] = U(!0), [d, c] = U(""), u = ge(0), m = ge(0), p = ge(e), h = ge(0), g = ge([]), y = Jc();
+  p.current = e;
+  const [x] = U(() => Dl({
+    beginRequest: () => ({ requestId: ++m.current, videoId: p.current, updateSequence: h.current }),
     fetchDetail: ($) => re(N($.videoId)),
-    isCurrent: ($) => Dr($.requestId, m.current, $.videoId, f.current),
-    isSameVideo: ($) => $.videoId === f.current
+    isCurrent: ($) => Or($.requestId, m.current, $.videoId, p.current),
+    isSameVideo: ($) => $.videoId === p.current
   })), N = ($) => `/videos/${$}/editor`;
-  async function p($, S, k) {
+  async function f($, S, k) {
     const D = await re(N(S), k ? { signal: k.signal } : void 0);
-    return Dr($, k ? u.current : m.current, S, f.current) ? (a(D), !0) : !1;
+    return Or($, k ? u.current : m.current, S, p.current) ? (a(D), !0) : !1;
   }
   he(() => {
     const $ = ++u.current, S = e, k = new AbortController();
-    return a(null), l(!0), c(""), p($, S, k).catch((D) => {
-      Dr($, u.current, S, f.current) && D.name !== "AbortError" && c(D.message || "Unable to load the editor.");
+    return a(null), l(!0), c(""), f($, S, k).catch((D) => {
+      Or($, u.current, S, p.current) && D.name !== "AbortError" && c(D.message || "Unable to load the editor.");
     }).finally(() => {
-      Dr($, u.current, S, f.current) && l(!1);
+      Or($, u.current, S, p.current) && l(!1);
     }), () => {
       u.current++, m.current++, k.abort();
     };
@@ -11646,10 +11653,10 @@ function oa({
       role: "status",
       className: "flex min-h-[50vh] w-full items-center justify-center"
     }, [
-      r(fl, { key: "indicator", "aria-hidden": !0, className: "h-6 w-6 animate-spin text-muted" }),
+      r(yl, { key: "indicator", "aria-hidden": !0, className: "h-6 w-6 animate-spin text-muted" }),
       r("span", { key: "label", className: "sr-only" }, "Loading editor…")
     ]) : null,
-    i ? r(Wu, {
+    i ? r(Ju, {
       key: i.video.id,
       detail: i,
       onDetailChange: E,
@@ -11659,77 +11666,77 @@ function oa({
       onSlotsChanged: P,
       splitLayout: y,
       profile: o,
-      initialSegmentId: Gi() ? -Gi() : Ed(),
+      initialSegmentId: Bi() ? -Bi() : Md(),
       compatibilityMode: n,
       onNavigate: t
     }) : null
   ]);
 }
-function um(e, t, n) {
+function gm(e, t, n) {
   return t === "settings" || e === "settings" || t == null && e == null && n.replace(/\/+$/, "") === "/segment-studio/settings";
 }
-function mm(e, t, n) {
+function fm(e, t, n) {
   return t === "segments" || e === "segments" || t === "review" || e === "review" || t == null && e == null && ["/segment-studio/segments", "/segment-studio/review"].includes(n.replace(/\/+$/, ""));
 }
-function gm(e, t, n) {
+function pm(e, t, n) {
   return t === "bin" || e === "bin" || t == null && e == null && n.replace(/\/+$/, "") === "/segment-studio/bin";
 }
-function pm({
+function ym({
   id: e,
   slug: t,
   onNavigate: n,
   profile: o,
   onProfileChange: i
 }) {
-  const a = o.legacyCompatibilityRequired, s = gd(o), l = um(e, t, window.location.pathname), d = mm(e, t, window.location.pathname), c = gm(e, t, window.location.pathname), u = l ? "settings" : d ? "segments" : c ? "bin" : "videos";
-  if (yd(u, o) === "videos" && u !== "videos")
-    return window.history.replaceState({}, "", "/segment-studio"), r(ho, {
+  const a = o.legacyCompatibilityRequired, s = fd(o), l = gm(e, t, window.location.pathname), d = fm(e, t, window.location.pathname), c = pm(e, t, window.location.pathname), u = l ? "settings" : d ? "segments" : c ? "bin" : "videos";
+  if (bd(u, o) === "videos" && u !== "videos")
+    return window.history.replaceState({}, "", "/segment-studio"), r(vo, {
       onNavigate: n,
       compatibilityMode: a,
       mode: s,
       profile: o
     });
-  if (l) return r(am, {
+  if (l) return r(lm, {
     onNavigate: n,
     profile: o,
     onProfileChange: i
   });
   if (a) {
-    if (d) return r(na, { onNavigate: n, profile: o });
+    if (d) return r(ra, { onNavigate: n, profile: o });
     const h = Number(e);
-    return Number.isInteger(h) && h > 0 ? r(oa, {
+    return Number.isInteger(h) && h > 0 ? r(ia, {
       videoId: h,
       onNavigate: n,
       compatibilityMode: !0,
       profile: o
-    }) : r(ho, {
+    }) : r(vo, {
       onNavigate: n,
       compatibilityMode: !0,
       mode: s,
       profile: o
     });
   }
-  if (c) return r(dm, { onNavigate: n, profile: o });
-  const f = Number(e);
-  return d ? r(na, { onNavigate: n, profile: o }) : Number.isInteger(f) && f > 0 ? r(oa, {
-    videoId: f,
+  if (c) return r(um, { onNavigate: n, profile: o });
+  const p = Number(e);
+  return d ? r(ra, { onNavigate: n, profile: o }) : Number.isInteger(p) && p > 0 ? r(ia, {
+    videoId: p,
     onNavigate: n,
     compatibilityMode: s === "review",
     profile: o
-  }) : r(ho, {
+  }) : r(vo, {
     onNavigate: n,
     mode: s,
     profile: o
   });
 }
-function fm({ id: e, slug: t, onNavigate: n }) {
-  const [o, i] = K(null), [a, s] = K("");
+function bm({ id: e, slug: t, onNavigate: n }) {
+  const [o, i] = U(null), [a, s] = U("");
   return he(() => {
     const l = new AbortController();
-    return re("/preferences", { signal: l.signal }).then((d) => i($a(d))).catch((d) => {
+    return re("/preferences", { signal: l.signal }).then((d) => i(Ta(d))).catch((d) => {
       d.name !== "AbortError" && s(d.message);
     }), () => l.abort();
-  }, []), a ? r("p", { className: "m-6 rounded-md border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300" }, a) : o == null ? r("p", { role: "status", className: "m-6 text-sm text-secondary" }, "Loading Segment Studio…") : r(pm, {
+  }, []), a ? r("p", { className: "m-6 rounded-md border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300" }, a) : o == null ? r("p", { role: "status", className: "m-6 text-sm text-secondary" }, "Loading Segment Studio…") : r(ym, {
     id: e,
     slug: t,
     onNavigate: n,
@@ -11737,271 +11744,271 @@ function fm({ id: e, slug: t, onNavigate: n }) {
     onProfileChange: i
   });
 }
-function ym(e) {
+function hm(e) {
   const t = Array.isArray(e == null ? void 0 : e.selectedIds) ? e.selectedIds : e == null ? void 0 : e.entityIds;
   if (!Array.isArray(t) || t.length !== 1) return null;
   const n = Number(t[0]);
   return Number.isInteger(n) && n > 0 ? `/segment-studio/${n}` : null;
 }
-function bm(e, t) {
-  const n = ym(t);
+function vm(e, t) {
+  const n = hm(t);
   return n ? (window.location.assign(n), { cancelled: !0 }) : (window.alert("Segment Studio can only open one video at a time."), { cancelled: !0 });
 }
-const _m = {
-  components: { SegmentStudioPage: fm },
-  actionHandlers: { openSegmentStudio: bm }
+const Hm = {
+  components: { SegmentStudioPage: bm },
+  actionHandlers: { openSegmentStudio: vm }
 };
 export {
-  Uu as ANALYSIS_RUN_CHECK_INTERVAL_MS,
-  vd as BROWSE_SORT_OPTIONS,
-  Ln as CLEARED_SEGMENT_SELECTION_ID,
-  Zt as SEGMENT_STUDIO_CAPABILITIES,
-  Oo as SEGMENT_STUDIO_EXTENSION_ID,
-  yr as SEGMENT_STUDIO_SHORTCUTS,
-  Ll as activeEditorFilterCount,
-  tc as activeSwimlaneLabelStyle,
-  Bc as addPendingChange,
-  mc as applyDerivationRuleSlotSuggestions,
-  sn as applyFeedbackEditorDelta,
-  Wo as applyPendingChanges,
-  qi as applySegmentMergeDelta,
-  Lc as areSegmentsBusy,
-  Lr as availableDerivationRuleSlots,
-  Qd as basicSegmentTimelineStyle,
-  Rd as browseClipEnd,
-  Oa as browseEditorHref,
-  $d as buildBrowseRequest,
-  Yu as buildDerivationRuleGraph,
-  cu as buildDiscoveryFindRequest,
-  xl as buildMinuteTimelineTicks,
-  Vu as buildPerformerSlotOverview,
-  Pd as buildSegmentQuickSearchEntries,
-  bc as buildSegmentRailRows,
-  hc as buildTimelineRows,
-  wm as buildTimelineTicks,
-  Il as calculateCenteredTimelineScroll,
-  So as calculateEditorPanelMaximum,
-  kl as calculateMinuteLabelStride,
-  Nm as calculateMinuteTimelineWidth,
-  Tl as calculateSwimlaneTitleMaximum,
-  Cl as calculateTimelinePlayheadPosition,
-  Lo as calculateTimelineRatioBounds,
-  El as calculateTimelineRatioFromPointer,
-  Im as calculateVerticalRevealOffset,
-  bn as clampEditorPanelWidth,
-  Gr as clampSwimlaneTitleWidth,
-  ha as clampTimelineRatio,
-  jo as clampTimelineRatioForHeight,
-  Hr as clampTimelineZoom,
-  ru as compactProvenanceSummary,
-  _c as confirmPendingChange,
-  Al as createEditorReloader,
-  nd as createQueuedReviewRequest,
-  jc as createSaveQueue,
-  _u as createSegmentAnalysisRequestScope,
-  _m as default,
-  tm as derivationRulesWithMissingSlots,
-  is as discardPendingChange,
-  uu as discoveryCriteria,
-  Wd as downloadFileNameFromContentDisposition,
-  jl as dualRangeValueFromPointer,
-  Pi as duplicateIdentityFromResponse,
-  id as duplicateOperationKey,
-  xa as editorVisibilityIncludingSegment,
-  xc as expandedSwimlanes,
-  bd as extensionOwnedSegmentsModeSwitchPrompt,
-  Cc as feedbackFrameTimestamps,
-  Tc as feedbackResultMatchesAction,
-  $c as feedbackSelectionPlan,
-  Pl as filterDerivedSegments,
-  go as filterEditorSegments,
-  Ju as filterPerformerSlotOverview,
-  Od as filterSegmentQuickSearch,
-  Em as filterSegmentStudioShortcuts,
-  Nc as findAdjacentSegmentGroupKey,
-  ud as findAdjacentShot,
-  ed as findEditorShortcut,
-  ba as findInitialSegmentSelection,
-  Sl as findNearestSegmentInCurrentSwimlane,
+  _u as ANALYSIS_RUN_CHECK_INTERVAL_MS,
+  Sd as BROWSE_SORT_OPTIONS,
+  jn as CLEARED_SEGMENT_SELECTION_ID,
+  en as SEGMENT_STUDIO_CAPABILITIES,
+  Po as SEGMENT_STUDIO_EXTENSION_ID,
+  br as SEGMENT_STUDIO_SHORTCUTS,
+  jl as activeEditorFilterCount,
+  rc as activeSwimlaneLabelStyle,
+  Uc as addPendingChange,
+  fc as applyDerivationRuleSlotSuggestions,
+  ln as applyFeedbackEditorDelta,
+  Vo as applyPendingChanges,
+  Wi as applySegmentMergeDelta,
+  Fc as areSegmentsBusy,
+  jr as availableDerivationRuleSlots,
+  Zd as basicSegmentTimelineStyle,
+  Ed as browseClipEnd,
+  Pa as browseEditorHref,
+  Td as buildBrowseRequest,
+  Xu as buildDerivationRuleGraph,
+  mu as buildDiscoveryFindRequest,
+  kl as buildMinuteTimelineTicks,
+  Yu as buildPerformerSlotOverview,
+  Ld as buildSegmentQuickSearchEntries,
+  vc as buildSegmentRailRows,
+  Sc as buildTimelineRows,
+  Im as buildTimelineTicks,
+  Cl as calculateCenteredTimelineScroll,
+  xo as calculateEditorPanelMaximum,
+  wl as calculateMinuteLabelStride,
+  Cm as calculateMinuteTimelineWidth,
+  Rl as calculateSwimlaneTitleMaximum,
+  $l as calculateTimelinePlayheadPosition,
+  jo as calculateTimelineRatioBounds,
+  Ml as calculateTimelineRatioFromPointer,
+  $m as calculateVerticalRevealOffset,
+  hn as clampEditorPanelWidth,
+  Br as clampSwimlaneTitleWidth,
+  va as clampTimelineRatio,
+  Fo as clampTimelineRatioForHeight,
+  qr as clampTimelineZoom,
+  iu as compactProvenanceSummary,
+  Hc as confirmPendingChange,
+  Dl as createEditorReloader,
+  rd as createQueuedReviewRequest,
+  Gc as createSaveQueue,
+  Hu as createSegmentAnalysisRequestScope,
+  Hm as default,
+  rm as derivationRulesWithMissingSlots,
+  as as discardPendingChange,
+  gu as discoveryCriteria,
+  Jd as downloadFileNameFromContentDisposition,
+  Fl as dualRangeValueFromPointer,
+  Li as duplicateIdentityFromResponse,
+  ad as duplicateOperationKey,
+  ka as editorVisibilityIncludingSegment,
+  wc as expandedSwimlanes,
+  hd as extensionOwnedSegmentsModeSwitchPrompt,
+  Tc as feedbackFrameTimestamps,
+  Ec as feedbackResultMatchesAction,
+  Rc as feedbackSelectionPlan,
+  Ll as filterDerivedSegments,
+  fo as filterEditorSegments,
+  Qu as filterPerformerSlotOverview,
+  Pd as filterSegmentQuickSearch,
+  Am as filterSegmentStudioShortcuts,
+  Cc as findAdjacentSegmentGroupKey,
+  md as findAdjacentShot,
+  td as findEditorShortcut,
+  ha as findInitialSegmentSelection,
+  xl as findNearestSegmentInCurrentSwimlane,
   Ur as findNextUnprocessed,
-  cd as findPublishedSelectionIdentity,
+  ud as findPublishedSelectionIdentity,
   mt as findSegmentByStableIdentity,
-  Ml as findSegmentFromPlayhead,
-  vl as findSegmentNearPlayhead,
-  wc as findSwimlaneRangeSelection,
-  $o as findSwimlaneSelection,
-  Ad as findUniquePerformerSlotAssignment,
-  zr as findUnreviewedSelection,
-  sc as focusDialogDefaultButton,
-  Zr as formatGenderHint,
-  md as frameStepSeconds,
-  Pa as generatePerformerSlotAssignmentRecommendations,
-  Iu as groupApprovedDraftsForPublishing,
-  Dd as groupAutoAssignCandidates,
-  Rc as groupIncorrectExamplesByTag,
-  Eu as groupMaterializationOutputs,
-  vn as groupSegmentsIntoSwimlanes,
-  vc as groupSelectedSwimlanes,
-  Ho as groupSwimlanesBySegmentGroup,
+  Al as findSegmentFromPlayhead,
+  Sl as findSegmentNearPlayhead,
+  Ic as findSwimlaneRangeSelection,
+  To as findSwimlaneSelection,
+  Dd as findUniquePerformerSlotAssignment,
+  Hr as findUnreviewedSelection,
+  dc as focusDialogDefaultButton,
+  eo as formatGenderHint,
+  gd as frameStepSeconds,
+  La as generatePerformerSlotAssignmentRecommendations,
+  $u as groupApprovedDraftsForPublishing,
+  Od as groupAutoAssignCandidates,
+  Mc as groupIncorrectExamplesByTag,
+  Au as groupMaterializationOutputs,
+  Sn as groupSegmentsIntoSwimlanes,
+  xc as groupSelectedSwimlanes,
+  qo as groupSwimlanesBySegmentGroup,
   Pt as handleModalKey,
-  Ya as hasGroupedSwimlanes,
+  Qa as hasGroupedSwimlanes,
   Un as hasSegmentStudioCapability,
-  rs as heldTagChangeFor,
-  dd as heldTagReady,
-  Vi as hideCollectedFeedbackSegments,
-  zi as historyActionsForTarget,
-  Pr as incorrectExampleHistoryState,
-  Ja as indexPerformerSlotsBySegment,
-  Dm as initialReviewFilter,
-  Ac as insertSegmentProjection,
-  Dr as isCurrentEditorRequest,
-  rc as isEditableTarget,
-  jn as isEditorHeldByOtherWork,
-  Pm as isEditorShortcutOwner,
-  Oc as isKindRunning,
-  Yr as isMissingSlotMapping,
-  Qr as isPublishableApprovedDraft,
-  Km as isSaveQueueBusy,
-  fs as isSavedDerivationRulePair,
-  To as isSegmentCreationPending,
-  gm as isSegmentStudioBinRoute,
-  mm as isSegmentStudioSegmentsRoute,
-  um as isSegmentStudioSettingsRoute,
-  Kr as isTemporarySegment,
-  Qu as layoutDerivationRuleComponent,
-  Xu as layoutDerivationRuleComponents,
-  Dc as mergeSegmentsProjection,
-  wd as migrateLegacyBrowseFilter,
-  Ta as migrateLegacyBrowseSort,
-  Ro as migrateLegacyDiscoveryFilter,
-  Eo as migrateLegacyDiscoverySort,
-  cc as multiSelectionActionHint,
-  dn as normalizeCollapsedSegmentGroups,
-  Jr as normalizeDiscoveryIds,
+  os as heldTagChangeFor,
+  cd as heldTagReady,
+  Ji as hideCollectedFeedbackSegments,
+  Hi as historyActionsForTarget,
+  Lr as incorrectExampleHistoryState,
+  Ya as indexPerformerSlotsBySegment,
+  Pm as initialReviewFilter,
+  Oc as insertSegmentProjection,
+  Or as isCurrentEditorRequest,
+  ic as isEditableTarget,
+  Fn as isEditorHeldByOtherWork,
+  jm as isEditorShortcutOwner,
+  Lc as isKindRunning,
+  Qr as isMissingSlotMapping,
+  Xr as isPublishableApprovedDraft,
+  zm as isSaveQueueBusy,
+  ys as isSavedDerivationRulePair,
+  Ro as isSegmentCreationPending,
+  pm as isSegmentStudioBinRoute,
+  fm as isSegmentStudioSegmentsRoute,
+  gm as isSegmentStudioSettingsRoute,
+  _r as isTemporarySegment,
+  Zu as layoutDerivationRuleComponent,
+  em as layoutDerivationRuleComponents,
+  Pc as mergeSegmentsProjection,
+  Nd as migrateLegacyBrowseFilter,
+  Ra as migrateLegacyBrowseSort,
+  Eo as migrateLegacyDiscoveryFilter,
+  Mo as migrateLegacyDiscoverySort,
+  mc as multiSelectionActionHint,
+  cn as normalizeCollapsedSegmentGroups,
+  Yr as normalizeDiscoveryIds,
   Gt as normalizeEditorSegmentFilters,
-  an as normalizeGender,
-  Li as normalizeReviewFilter,
+  sn as normalizeGender,
+  ji as normalizeReviewFilter,
   Uo as normalizeSegmentGroupColor,
-  $a as normalizeSegmentStudioFeatureProfile,
-  Mm as normalizeSegmentStudioMode,
-  No as normalizeSegmentStudioPublicMode,
-  Rl as parseEditorLayout,
-  Dl as parseHideDerivedSegmentsPreference,
-  Ol as parseMergeConfirmationPreference,
-  Ia as parsePlaybackShortcutConfig,
-  Xl as parseShortcutBindingOverrides,
-  Gn as patchPerformerSlotProjection,
-  Fm as patchSegmentProjection,
-  zc as pendingChangesReducer,
-  Uc as pendingInsertedSegments,
-  Wl as percentageSeekTime,
-  Md as performInitialSegmentSeek,
+  Ta as normalizeSegmentStudioFeatureProfile,
+  Dm as normalizeSegmentStudioMode,
+  Io as normalizeSegmentStudioPublicMode,
+  El as parseEditorLayout,
+  Ol as parseHideDerivedSegmentsPreference,
+  Pl as parseMergeConfirmationPreference,
+  Ca as parsePlaybackShortcutConfig,
+  Zl as parseShortcutBindingOverrides,
+  Bn as patchPerformerSlotProjection,
+  Bm as patchSegmentProjection,
+  qc as pendingChangesReducer,
+  _c as pendingInsertedSegments,
+  Vl as percentageSeekTime,
+  Ad as performInitialSegmentSeek,
   yt as performerOptionId,
-  qr as performerSlotHistoryState,
+  Wr as performerSlotHistoryState,
   Lt as performerSlotLabel,
-  gc as performerSlotPresentation,
-  jm as performerSlotStatus,
-  zo as performerSlotStatusFromSegmentSlots,
-  Va as performerSlotsForSegment,
+  pc as performerSlotPresentation,
+  Gm as performerSlotStatus,
+  Ho as performerSlotStatusFromSegmentSlots,
+  Ja as performerSlotsForSegment,
   Ht as provenanceSourceLabel,
-  ss as prunePendingChanges,
-  ld as queueCreatedSegmentTagChoice,
-  La as rankPerformerOptions,
-  Ic as reconcileSegmentGroupKey,
-  zl as reconcileSelectedSegmentIds,
-  yu as recyclingBinActionText,
-  Jd as recyclingBinDeletionPrompt,
-  _a as recyclingBinDeletionSummary,
-  hd as recyclingBinModeSwitchPrompt,
-  Am as removeQueuedReviewsForSegments,
-  Gm as removeSegmentsProjection,
-  Gi as requestedOwnedItemId,
-  Ed as requestedSegmentId,
-  Gl as resolveEditorSegmentSelection,
-  rd as resolveQueuedReviewRequest,
-  ad as resolveSegmentCreationAction,
-  yd as resolveSegmentStudioRoute,
-  Zl as resolveSegmentStudioShortcuts,
-  ts as resolveSegmentTarget,
-  Zu as resolveSelectedDerivationRule,
-  Mi as resolveSelectedSegments,
-  Ou as restoreDisabledToolbarActionFocus,
-  qu as restorePublishApprovedFocus,
-  Bm as restoreSegmentFieldsProjection,
-  Um as restoreSegmentsProjection,
-  em as retagDerivationRuleDraft,
-  Kc as retargetPendingChanges,
-  es as revealCollapsedSegmentGroup,
-  Kn as sameSegmentIdentity,
-  ns as savingSegmentIdFrom,
-  Ha as segmentBadgeStyle,
-  ec as segmentGroupEdgeColor,
-  Xr as segmentGroupHeaderBackground,
+  ls as prunePendingChanges,
+  dd as queueCreatedSegmentTagChoice,
+  ja as rankPerformerOptions,
+  $c as reconcileSegmentGroupKey,
+  Hl as reconcileSelectedSegmentIds,
+  hu as recyclingBinActionText,
+  Qd as recyclingBinDeletionPrompt,
+  za as recyclingBinDeletionSummary,
+  vd as recyclingBinModeSwitchPrompt,
+  Om as removeQueuedReviewsForSegments,
+  Km as removeSegmentsProjection,
+  Bi as requestedOwnedItemId,
+  Md as requestedSegmentId,
+  Bl as resolveEditorSegmentSelection,
+  od as resolveQueuedReviewRequest,
+  sd as resolveSegmentCreationAction,
+  bd as resolveSegmentStudioRoute,
+  ed as resolveSegmentStudioShortcuts,
+  ns as resolveSegmentTarget,
+  tm as resolveSelectedDerivationRule,
+  Ai as resolveSelectedSegments,
+  Lu as restoreDisabledToolbarActionFocus,
+  Vu as restorePublishApprovedFocus,
+  Um as restoreSegmentFieldsProjection,
+  _m as restoreSegmentsProjection,
+  nm as retagDerivationRuleDraft,
+  zc as retargetPendingChanges,
+  ts as revealCollapsedSegmentGroup,
+  _n as sameSegmentIdentity,
+  rs as savingSegmentIdFrom,
+  qa as segmentBadgeStyle,
+  nc as segmentGroupEdgeColor,
+  Zr as segmentGroupHeaderBackground,
   _t as segmentGroupKeyForSegment,
-  _o as segmentHistoryIdentity,
-  Or as segmentHistoryState,
-  ft as segmentIdentity,
-  qa as segmentRailItemStyle,
-  Om as segmentStateStyle,
-  ym as segmentStudioActionTarget,
-  gd as segmentStudioLegacyMode,
-  Yd as segmentTimelineStyle,
+  zo as segmentHistoryIdentity,
+  Pr as segmentHistoryState,
+  pt as segmentIdentity,
+  Wa as segmentRailItemStyle,
+  Lm as segmentStateStyle,
+  hm as segmentStudioActionTarget,
+  fd as segmentStudioLegacyMode,
+  Xd as segmentTimelineStyle,
   Ft as segmentsHistoryState,
-  Hl as selectAllVideoSegmentIds,
-  Nd as selectedBrowseStates,
-  Xa as selectedSwimlaneMerge,
-  Br as selectionReferenceForSegment,
-  ds as setBackLinkNavigation,
-  as as settlePendingChange,
-  lc as sharedPerformerSlotShape,
-  dc as sharedTagPerformerSlotShape,
-  Bn as shortcutAvailableInMode,
-  td as shortcutBindingDisplayText,
-  Cm as shortcutBindingFromEvent,
-  Tm as shortcutBindingsOverlap,
-  Rm as shortcutModesOverlap,
-  Ql as shortcutRequiresSingleSegment,
-  fo as shotBoundaryFingerprint,
-  ac as shouldAcceptCurrentTagFromEnter,
-  ic as shouldDismissPopover,
-  $m as shouldExitShortcutCapture,
-  Lm as shouldHandleEditorShortcut,
-  Ku as shouldLoadSegmentAnalysis,
-  Xi as shouldReloadAfterSegmentMutation,
-  wo as shouldRestoreTransitionSelection,
-  Ld as shouldShowQuickSearchGroups,
-  Sd as slottedPerformerCriterion,
-  Ai as splitShortcutCategoriesIntoColumns,
-  zu as startCompletedRunWatch,
-  uc as suggestDerivationRuleSlotMappings,
+  ql as selectAllVideoSegmentIds,
+  Id as selectedBrowseStates,
+  Za as selectedSwimlaneMerge,
+  Kr as selectionReferenceForSegment,
+  cs as setBackLinkNavigation,
+  ss as settlePendingChange,
+  cc as sharedPerformerSlotShape,
+  uc as sharedTagPerformerSlotShape,
+  Kn as shortcutAvailableInMode,
+  nd as shortcutBindingDisplayText,
+  Tm as shortcutBindingFromEvent,
+  Em as shortcutBindingsOverlap,
+  Mm as shortcutModesOverlap,
+  Xl as shortcutRequiresSingleSegment,
+  yo as shotBoundaryFingerprint,
+  lc as shouldAcceptCurrentTagFromEnter,
+  sc as shouldDismissPopover,
+  Rm as shouldExitShortcutCapture,
+  Fm as shouldHandleEditorShortcut,
+  zu as shouldLoadSegmentAnalysis,
+  Zi as shouldReloadAfterSegmentMutation,
+  No as shouldRestoreTransitionSelection,
+  jd as shouldShowQuickSearchGroups,
+  xd as slottedPerformerCriterion,
+  Di as splitShortcutCategoriesIntoColumns,
+  qu as startCompletedRunWatch,
+  gc as suggestDerivationRuleSlotMappings,
   pr as swimlaneDisplayLabel,
-  nc as swimlaneMarkerTop,
-  Zd as swimlaneStripeBackground,
-  sd as tagEditorLockedBySave,
-  to as targetsOverlap,
-  $l as timelineContentStyle,
-  $i as timelinePlayheadHorizontalStyle,
-  Xd as timelineSegmentWidth,
-  wl as timelineTickAlignment,
-  Nl as timelineTickPosition,
-  vo as timelineTimePercent,
-  mu as toDiscoveryItem,
-  kc as toggleAllCollapsedSegmentGroups,
-  Oi as toggledSelectionReviewState,
-  Jt as trapModalFocus,
-  _d as tryParseJsonResponseText,
-  _l as updateAnchoredSegmentSelection,
-  gu as updateDiscoverySelection,
-  Fl as updateDualRangeValues,
+  oc as swimlaneMarkerTop,
+  tc as swimlaneStripeBackground,
+  ld as tagEditorLockedBySave,
+  no as targetsOverlap,
+  Tl as timelineContentStyle,
+  Ti as timelinePlayheadHorizontalStyle,
+  ec as timelineSegmentWidth,
+  Nl as timelineTickAlignment,
+  Il as timelineTickPosition,
+  So as timelineTimePercent,
+  fu as toDiscoveryItem,
+  Nc as toggleAllCollapsedSegmentGroups,
+  Pi as toggledSelectionReviewState,
+  Yt as trapModalFocus,
+  Hd as tryParseJsonResponseText,
+  zl as updateAnchoredSegmentSelection,
+  pu as updateDiscoverySelection,
+  Gl as updateDualRangeValues,
   Ul as updateSegmentCollectionSelection,
-  Kl as updateSegmentRangeSelection,
-  ka as updateSegmentSelection,
-  ta as validateDerivationRuleDraft,
-  Ci as validateSegmentTiming,
-  Fo as videoPerformerOptions,
-  yo as videoPerformerSlotAssignments,
-  fd as visibleSegmentStudioSettingsTabs,
+  _l as updateSegmentRangeSelection,
+  wa as updateSegmentSelection,
+  na as validateDerivationRuleDraft,
+  $i as validateSegmentTiming,
+  Go as videoPerformerOptions,
+  bo as videoPerformerSlotAssignments,
+  yd as visibleSegmentStudioSettingsTabs,
   pd as visibleSegmentStudioTabs,
-  Qa as visibleVirtualRows,
-  Td as withoutSlottedPerformers
+  Xa as visibleVirtualRows,
+  Rd as withoutSlottedPerformers
 };

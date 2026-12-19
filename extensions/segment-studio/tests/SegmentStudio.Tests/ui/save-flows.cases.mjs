@@ -1,5 +1,5 @@
 import test from "node:test";
-import { assert, ui } from "../SegmentStudioUiHarness.mjs";
+import { assert, fs, ui } from "../SegmentStudioUiHarness.mjs";
 import { createFakeApi, createFakeEditor, reply, segment, withEditorGlobals } from "../SegmentStudioSaveFlowHarness.mjs";
 
 const actionsRoot = new URL("../../../src/SegmentStudio/ui/editor/actions/", import.meta.url);
@@ -1984,4 +1984,106 @@ test("editor reloads let the host replay changes applied after they began", { ti
 
   assert.deepEqual(await loading, { version: 1, created: true });
   assert.deepEqual(shown, [{ version: 1, created: true }]);
+});
+
+// Browsers define crypto.randomUUID only on secure pages, so Cove opened over plain HTTP on a
+// LAN address has crypto.getRandomValues but no randomUUID.
+async function withoutRandomUuid(run) {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "crypto");
+  const { getRandomValues } = globalThis.crypto;
+  Object.defineProperty(globalThis, "crypto", {
+    configurable: true,
+    value: { getRandomValues: getRandomValues.bind(globalThis.crypto) },
+  });
+  try {
+    return await run();
+  } finally {
+    Object.defineProperty(globalThis, "crypto", descriptor);
+  }
+}
+
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+test("save flow: moving to the bin on an insecure page sends UUIDs and finishes", { timeout: 5000 }, async () => {
+  const moved = segment({ id: 402, nativeSegmentId: 402, startSec: 2100, endSec: 2110 });
+  const api = createFakeApi()
+    .on("POST", "/videos/7/segments/move-to-bin", { items: [{ segmentId: 402, itemId: 9, revision: 2 }] })
+    .on("POST", "/videos/7/history/actions", historyReply);
+  const editor = createFakeEditor({ segments: [moved] });
+  editor.select([402]);
+  await withoutRandomUuid(() => withEditorGlobals(api, async () => {
+    await actionsFor(editor, { canMoveSelectionToBin: true }).moveToBin();
+  }));
+  const [request] = api.sent("POST", "/videos/7/segments/move-to-bin");
+  assert.ok(request, "the move-to-bin request was sent");
+  assert.match(request.body.operationId, UUID_PATTERN);
+  assert.match(request.body.historyReceiptId, UUID_PATTERN);
+  assert.equal(editor.state.saveMessage, "Moved 1 segment to recycling bin.");
+});
+
+test("save flow: a native timing save on an insecure page sends a UUID history receipt", { timeout: 5000 }, async () => {
+  const api = createFakeApi()
+    .on("PUT", "/videos/7/segments/101", (request) => ({ ...segment(), ...request.body, updatedAt: "2026-01-02T00:00:00Z" }))
+    .on("POST", "/videos/7/history/actions", historyReply);
+  const editor = createFakeEditor();
+  const saved = await withoutRandomUuid(() => withEditorGlobals(api, () =>
+    actionsFor(editor).mutateSegment(editor.segments[0], { startSec: 12, endSec: 20, tagId: 1 }, true, null, true)));
+  assert.equal(saved?.startSec, 12);
+  const [put] = api.sent("PUT", "/videos/7/segments/101");
+  assert.match(put.body.historyReceiptId, UUID_PATTERN);
+});
+
+test("save flow: a stored timestamp operation ID from an earlier version is replaced with a UUID", { timeout: 5000 }, async () => {
+  const moved = segment({ id: 402, nativeSegmentId: 402, startSec: 2100, endSec: 2110 });
+  const api = createFakeApi()
+    .on("POST", "/videos/7/segments/move-to-bin", { items: [{ segmentId: 402, itemId: 9, revision: 2 }] })
+    .on("POST", "/videos/7/history/actions", historyReply);
+  const editor = createFakeEditor({ segments: [moved] });
+  editor.select([402]);
+  await withEditorGlobals(api, async () => {
+    // What an earlier version stored on a plain-HTTP page before its move to the bin failed.
+    window.localStorage.setItem("segment-studio.operations.v1", JSON.stringify({
+      [`bulk-move:7:402:${moved.updatedAt}`]: "1765000000000-abcdef12345",
+    }));
+    await actionsFor(editor, { canMoveSelectionToBin: true }).moveToBin();
+  });
+  const [request] = api.sent("POST", "/videos/7/segments/move-to-bin");
+  assert.match(request.body.operationId, UUID_PATTERN);
+});
+
+test("save flow: a failure while preparing a move to the bin releases the editor", { timeout: 5000 }, async () => {
+  const moved = segment({ id: 402, nativeSegmentId: 402, startSec: 2100, endSec: 2110 });
+  const api = createFakeApi();
+  const editor = createFakeEditor({ segments: [moved] });
+  editor.select([402]);
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "crypto");
+  // No crypto at all, so creating the operation ID throws.
+  Object.defineProperty(globalThis, "crypto", { configurable: true, value: {} });
+  try {
+    await withEditorGlobals(api, () => actionsFor(editor, { canMoveSelectionToBin: true }).moveToBin());
+  } finally {
+    Object.defineProperty(globalThis, "crypto", descriptor);
+  }
+  assert.deepEqual(api.sent("POST", "/videos/7/segments/move-to-bin"), []);
+  assert.equal(editor.savingSegmentId, null);
+  assert.notEqual(editor.state.saveMessage, "Moving 1 segment to recycling bin…");
+});
+
+test("source: the UI creates every UUID through the helper that works on plain-HTTP pages", () => {
+  const uiRoot = new URL("../../../src/SegmentStudio/ui/", import.meta.url);
+  const offenders = [];
+  const visit = (directory) => {
+    for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+      const child = new URL(entry.name + (entry.isDirectory() ? "/" : ""), directory);
+      if (entry.isDirectory()) {
+        if (entry.name !== "node_modules") visit(child);
+      } else if (entry.name.endsWith(".js")
+        && child.pathname !== new URL("shared/api.js", uiRoot).pathname
+        && /randomUUID/.test(fs.readFileSync(child, "utf8"))) {
+        offenders.push(child.pathname.slice(uiRoot.pathname.length));
+      }
+    }
+  };
+  visit(uiRoot);
+  assert.deepEqual(offenders, []);
 });
