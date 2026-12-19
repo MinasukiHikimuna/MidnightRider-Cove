@@ -8,6 +8,7 @@ import {
   type MediaReview,
   type MediaReviewAction,
 } from "./model";
+import { createUuid } from "./uuid";
 
 /** A direct child of a parent tag, with how often it is used where the review writes tags. */
 export interface ChildTag {
@@ -202,7 +203,7 @@ export function childTagAction(
   group?: string,
 ): MediaReviewAction {
   return {
-    id: crypto.randomUUID(),
+    id: createUuid(),
     label: child.name,
     steps: [
       { mode: "ADD", tagIds: [child.id] },

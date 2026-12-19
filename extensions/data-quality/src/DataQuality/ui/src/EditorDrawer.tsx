@@ -34,6 +34,7 @@ import {
   type ReviewView,
   type VideoReview,
 } from "./model";
+import { createUuid } from "./uuid";
 
 type DrawerTab = "Review" | "Appearance" | "Actions" | "Tag choices";
 type Direction = "beginning" | "end";
@@ -729,7 +730,7 @@ function FilterBinSettings({
         type="button"
         className="dq-button"
         onClick={() => {
-          const key = crypto.randomUUID();
+          const key = createUuid();
           onChange([...bins, { key, label: "", filter: {} }]);
           setEditing(key);
         }}

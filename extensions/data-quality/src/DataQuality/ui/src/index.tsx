@@ -161,6 +161,7 @@ import {
   resumeFocus,
   queueSignature,
 } from "./model";
+import { createUuid } from "./uuid";
 
 type ReviewDisplayMode = "grid" | "list" | "wall";
 type ReviewEntity = MediaItem | Tag;
@@ -1798,7 +1799,7 @@ export function DataQualityPage({
   function startCreating() {
     setPageNotice(null);
     setCreating({
-      review: newReview("video", { id: crypto.randomUUID(), name: "", description: "" }),
+      review: newReview("video", { id: createUuid(), name: "", description: "" }),
       saving: false,
       error: "",
     });
@@ -1812,7 +1813,7 @@ export function DataQualityPage({
   async function duplicate(source: Review) {
     if (listLocked || !canConfigure) return;
     setPageNotice(null);
-    const id = crypto.randomUUID();
+    const id = createUuid();
     let copy!: Review;
     const startedOn = activeId;
     setDuplicating(true);
@@ -1931,7 +1932,7 @@ export function DataQualityPage({
                 (item) => item.id !== review.id && reviewContent(item) === reviewContent(review),
               )
             ) {
-              next.push(duplicateReview(review, next, crypto.randomUUID()));
+              next.push(duplicateReview(review, next, createUuid()));
               copies++;
             } else continue;
             added++;

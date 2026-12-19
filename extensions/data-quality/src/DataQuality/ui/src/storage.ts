@@ -1,5 +1,6 @@
 import { request } from "./api";
 import { clampCardSize, mergeReviews, parseReviews, type Review } from "./model";
+import { createUuid } from "./uuid";
 
 const CONFIG_SCOPE = "ext:com.midnightrider.data-quality:configuration";
 const IMPORT_SCOPE = "ext:cove-data-quality:video-reviews";
@@ -56,7 +57,7 @@ const list = (scope: string) =>
   request<RecordRow[]>(`/api/savedfilters?mode=${encodeURIComponent(scope)}`);
 const newConfig = (): Configuration => ({
   version: 2,
-  revision: crypto.randomUUID(),
+  revision: createUuid(),
   reviews: [],
   deletedIds: [],
   importedIds: [],
@@ -317,7 +318,7 @@ async function persist(key: string, next: Configuration) {
     throw new Error(
       "Saved filter write permission is required to save account reviews.",
     );
-  const updated = { ...next, revision: crypto.randomUUID() };
+  const updated = { ...next, revision: createUuid() };
   if (session.durable) {
     await currentAccount(session);
     if (session.recordId != null) {

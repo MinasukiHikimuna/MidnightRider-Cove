@@ -50,6 +50,7 @@ import {
 } from "./model";
 import { useActionKeyMap } from "./reviewKeys";
 import { useTagNames } from "./tagNames";
+import { createUuid } from "./uuid";
 
 const STEP_MODES: ReadonlyArray<{ mode: ReviewStep["mode"]; label: string }> = [
   { mode: "ADD", label: "Add tags" },
@@ -88,8 +89,8 @@ function compactHandle(style: CSSProperties | undefined): CSSProperties {
 
 function newAction(entityType: ReviewEntityType): ReviewAction {
   return entityType === "tag"
-    ? { id: crypto.randomUUID(), label: "", effect: { mode: "SKIP" } }
-    : { id: crypto.randomUUID(), label: "", steps: [] };
+    ? { id: createUuid(), label: "", effect: { mode: "SKIP" } }
+    : { id: createUuid(), label: "", steps: [] };
 }
 
 /**
@@ -175,7 +176,7 @@ export function ActionsEditor({
   const stepKey = (step: ReviewStep): string => {
     let key = stepKeys.current.get(step);
     if (!key) {
-      key = crypto.randomUUID();
+      key = createUuid();
       stepKeys.current.set(step, key);
     }
     return key;
@@ -236,7 +237,7 @@ export function ActionsEditor({
     const copy = {
       ...copied,
       ...(shortcut === NO_ACTION_KEY ? { shortcut } : {}),
-      id: crypto.randomUUID(),
+      id: createUuid(),
       label: `${action.label} copy`,
     };
     update([...actions.slice(0, index + 1), copy, ...actions.slice(index + 1)]);
