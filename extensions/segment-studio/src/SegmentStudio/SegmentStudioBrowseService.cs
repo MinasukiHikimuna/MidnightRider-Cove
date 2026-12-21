@@ -133,7 +133,9 @@ public static class SegmentStudioBrowseService
                 VideoTitle = video.Title ?? video.FileSearchText,
                 StartSec = segment.StartSec,
                 EndSec = segment.EndSec,
-                TagId = tag.Id,
+                // The segment's own column, not tag.Id: PostgreSQL carries a single tag equality across the join, but not
+                // a list of tags, which would then scan every segment instead of using the segment's tag index.
+                TagId = segment.TagId!.Value,
                 TagName = tag.Name,
                 Residence = "native",
                 ReviewState = "approved",
@@ -161,7 +163,7 @@ public static class SegmentStudioBrowseService
                 VideoTitle = video.Title ?? video.FileSearchText,
                 StartSec = item.StartSec!.Value,
                 EndSec = item.EndSec,
-                TagId = tag.Id,
+                TagId = item.TagId!.Value,
                 TagName = tag.Name,
                 Residence = "extension",
                 ReviewState = item.ReviewState!,

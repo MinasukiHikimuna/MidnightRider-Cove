@@ -319,6 +319,30 @@ public sealed class SegmentStudioBrowseAndSlotTests
         Assert.Equal(whole.Items.Select(item => item.Key), paged);
     }
 
+    // PostgreSQL carries `tag.Id = 97` across the join to the segment's own tag column, but not `tag.Id IN (97, 98)`, so
+    // a filter on the joined tag scans every segment while one on the segment's column uses its tag index.
+    [Fact]
+    public async Task BrowseFiltersSeveralActivitiesOnEachSegmentsOwnTagColumn()
+    {
+        var sql = new List<string>();
+        var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+        await using var db = new TestDb(new DbContextOptionsBuilder<TestDb>().UseSqlite(connection)
+            .LogTo(sql.Add, [DbLoggerCategory.Database.Command.Name], Microsoft.Extensions.Logging.LogLevel.Information).Options, null, null, connection);
+        await db.Database.EnsureCreatedAsync();
+        sql.Clear();
+
+        var (result, error) = await SegmentStudioBrowseService.SearchAsync(db,
+            new(null, [], 1, 24, ActivityTagIds: [10, 20], SkipCount: true), true, CancellationToken.None);
+
+        Assert.Null(error);
+        Assert.NotNull(result);
+        var page = Assert.Single(sql, command => command.Contains("UNION ALL"));
+        Assert.Contains("\"s\".\"TagId\" IN (@activityTagIds1, @activityTagIds2)", page);
+        Assert.Contains("\"s1\".\"TagId\" IN (@activityTagIds1, @activityTagIds2)", page);
+        Assert.DoesNotContain("\"Id\" IN (@activityTagIds", page);
+    }
+
     private static async Task SeedSortableBrowseAsync(TestDb db)
     {
         var now = DateTime.UtcNow;
