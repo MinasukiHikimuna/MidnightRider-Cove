@@ -230,16 +230,7 @@ public sealed class SegmentStudioBrowseAndSlotTests
     // Each side of the union is ordered and cut before the two are merged, so every page has to match the
     // same slice of one ordering of everything, with native and owned segments interleaved and tied.
     [Theory]
-    [InlineData("created_at", "desc")]
-    [InlineData("created_at", "asc")]
-    [InlineData("updated_at", "desc")]
-    [InlineData("video_updated_at", "asc")]
-    [InlineData("video_title", "desc")]
-    [InlineData("tag_name", "asc")]
-    [InlineData("start_sec", "desc")]
-    [InlineData("duration", "asc")]
-    [InlineData("review_state", "desc")]
-    [InlineData("random", "desc")]
+    [MemberData(nameof(EverySortAndDirection))]
     public async Task BrowsePagesInterleaveNativeAndOwnedSegmentsLikeOneOrdering(string sort, string direction)
     {
         await using var db = await CreateSqliteContextAsync();
@@ -248,9 +239,7 @@ public sealed class SegmentStudioBrowseAndSlotTests
 
     // PostgreSQL types the ordered subqueries of the union itself, which SQLite does not check.
     [Theory]
-    [InlineData("created_at", "desc")]
-    [InlineData("video_updated_at", "asc")]
-    [InlineData("random", "desc")]
+    [MemberData(nameof(EverySortAndDirection))]
     public async Task BrowsePagesInterleaveNativeAndOwnedSegmentsOnPostgreSql(string sort, string direction)
     {
         var connectionString = Environment.GetEnvironmentVariable("COVE__Postgres__ConnectionString")
@@ -277,20 +266,31 @@ public sealed class SegmentStudioBrowseAndSlotTests
         }
     }
 
+    public static TheoryData<string, string> EverySortAndDirection()
+    {
+        var data = new TheoryData<string, string>();
+        foreach (var sort in SegmentStudioBrowseService.Sorts)
+            foreach (var direction in new[] { "asc", "desc" })
+                data.Add(sort, direction);
+        return data;
+    }
+
     private static async Task AssertPagesInterleaveLikeOneOrderingAsync(TestDb db, string sort, string direction)
     {
         var now = DateTime.UtcNow;
         db.AddRange(new Tag { Id = 10, Name = "Activity" }, new Tag { Id = 20, Name = "Other" },
-            new Video { Id = 1, Title = "Beta", UpdatedAt = now }, new Video { Id = 2, Title = "Alpha", UpdatedAt = now.AddMinutes(-1) });
+            new Video { Id = 1, Title = "Beta", UpdatedAt = now }, new Video { Id = 2, Title = "Alpha", UpdatedAt = now.AddMinutes(-1) },
+            // Neither a title nor a file name, so the title sort meets a null.
+            new Video { Id = 3, UpdatedAt = now.AddMinutes(-1) });
         // Shared creation and update times, video and start positions make the tie-breaks decide most of the order.
         for (var index = 0; index < 18; index++)
         {
-            var segment = Segment(200 + index, 1 + index % 2, index % 3 == 0 ? 20 : 10, null, now.AddMinutes(-(index % 4)));
-            segment.StartSec = index % 5; segment.EndSec = index % 5 + 1 + index % 3; segment.CreatedAt = now.AddHours(-(index % 3));
+            var segment = Segment(200 + index, 1 + index % 3, index % 3 == 0 ? 20 : 10, null, now.AddMinutes(-(index % 4)));
+            segment.StartSec = index % 5; segment.EndSec = index % 4 == 0 ? null : index % 5 + 1 + index % 3; segment.CreatedAt = now.AddHours(-(index % 3));
             db.Add(segment);
             db.Add(new SegmentStudioItem
             {
-                VideoId = 2 - index % 2, TagId = index % 2 == 0 ? 10 : 20, Kind = "tag", StartSec = index % 5, EndSec = index % 5 + 2,
+                VideoId = 3 - index % 3, TagId = index % 2 == 0 ? 10 : 20, Kind = "tag", StartSec = index % 5, EndSec = index % 4 == 1 ? null : index % 5 + 2,
                 ReviewState = index % 3 == 0 ? "rejected" : "unreviewed", Revision = 1,
                 CreatedAt = now.AddHours(-(index % 3)), UpdatedAt = now.AddMinutes(-(index % 4)),
             });
