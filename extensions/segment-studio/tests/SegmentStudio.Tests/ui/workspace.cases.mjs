@@ -97,28 +97,48 @@ test("Browse counts again only when the filters change, not when paging or sorti
 });
 
 test("Browse keeps a counted total while paging and corrects it when the list changes underneath", () => {
-  const request = (page) => ({ page, perPage: 10 });
-  const items = (count) => Array.from({ length: count }, (_, index) => ({ key: `item:${index}` }));
-  const uncounted = (count) => ({ items: items(count), total: ui.UNCOUNTED_BROWSE_TOTAL });
   const counted = { key: "k", total: 95 };
+  const request = (page, perPage = 10) => ({ page, perPage });
+  const page = (number, count, total = ui.UNCOUNTED_BROWSE_TOTAL, perPage = 10) =>
+    ({ items: Array.from({ length: count }, (_, index) => ({ key: `item:${index}` })), total, page: number, perPage });
 
-  // The first page of a filter is counted, and the count is remembered for that filter.
-  assert.deepEqual(ui.browsePageTotal({ key: null, total: 0 }, "k", request(1), { items: items(10), total: 95 }),
-    { total: 95, counted, recount: false });
-  // Paging inside the list keeps the remembered total.
-  assert.deepEqual(ui.browsePageTotal(counted, "k", request(3), uncounted(10)), { total: 95, counted, recount: false });
+  // Pages inside the remembered total skip the count; changed filters, the page ending exactly at the total, which
+  // comes back full whether or not segments were added, and a page past it count.
+  assert.equal(ui.browseSkipsCount(counted, "k", request(3)), true);
+  assert.equal(ui.browseSkipsCount(counted, "k", request(10)), true);
+  assert.equal(ui.browseSkipsCount(counted, "other", request(3)), false);
+  assert.equal(ui.browseSkipsCount({ key: "k", total: 100 }, "k", request(10)), false);
+  assert.equal(ui.browseSkipsCount(counted, "k", request(11)), false);
+  assert.equal(ui.browseSkipsCount({ key: "k", total: 24 }, "k", request(1, 24)), false);
+  assert.equal(ui.browseSkipsCount({ key: null, total: 0 }, null, request(1)), false);
+
+  // A counted page sets and remembers the total, and never asks for another count, even when it is empty or full.
+  assert.deepEqual(ui.browsePageTotal({ key: null, total: 0 }, "k", page(1, 10, 95)), { total: 95, counted, recount: false });
+  assert.deepEqual(ui.browsePageTotal(counted, "k", page(11, 0, 95)), { total: 95, counted, recount: false });
+  assert.deepEqual(ui.browsePageTotal(counted, "k", page(10, 10, 100)), { total: 100, counted: { key: "k", total: 100 }, recount: false });
+  // An uncounted full page keeps the remembered total.
+  assert.deepEqual(ui.browsePageTotal(counted, "k", page(3, 10)), { total: 95, counted, recount: false });
   // A short page ends the list, so it is the exact total, whether segments were removed or added.
-  assert.deepEqual(ui.browsePageTotal(counted, "k", request(5), uncounted(3)),
-    { total: 43, counted: { key: "k", total: 43 }, recount: false });
-  assert.deepEqual(ui.browsePageTotal(counted, "k", request(10), uncounted(8)),
-    { total: 98, counted: { key: "k", total: 98 }, recount: false });
-  assert.deepEqual(ui.browsePageTotal(counted, "k", request(1), uncounted(0)),
-    { total: 0, counted: { key: "k", total: 0 }, recount: false });
-  // An empty later page, or a full page that reaches the remembered end, cannot tell where the list ends now.
-  assert.deepEqual(ui.browsePageTotal(counted, "k", request(10), uncounted(0)),
-    { total: 95, counted: { key: null, total: 95 }, recount: true });
-  assert.deepEqual(ui.browsePageTotal(counted, "k", request(10), uncounted(10)),
-    { total: 100, counted: { key: null, total: 95 }, recount: true });
+  assert.deepEqual(ui.browsePageTotal(counted, "k", page(5, 3)), { total: 43, counted: { key: "k", total: 43 }, recount: false });
+  assert.deepEqual(ui.browsePageTotal(counted, "k", page(10, 8)), { total: 98, counted: { key: "k", total: 98 }, recount: false });
+  assert.deepEqual(ui.browsePageTotal(counted, "k", page(1, 0)), { total: 0, counted: { key: "k", total: 0 }, recount: false });
+  // The page size is the server's, which caps it: 100 rows of a requested 250 are a full page, not the end.
+  assert.deepEqual(ui.browsePageTotal({ key: "k", total: 500 }, "k", page(2, 100, ui.UNCOUNTED_BROWSE_TOTAL, 100)),
+    { total: 500, counted: { key: "k", total: 500 }, recount: false });
+  // An empty later page, or a full page that ends past the remembered total, cannot tell where the list ends now, so
+  // it counts again.
+  assert.deepEqual(ui.browsePageTotal(counted, "k", page(9, 0)), { total: 95, counted: { key: null, total: 95 }, recount: true });
+  assert.deepEqual(ui.browsePageTotal(counted, "k", page(10, 10)), { total: 100, counted: { key: null, total: 95 }, recount: true });
+
+  // Requests never ask for more than the server returns, so later pages start where the server's pages do.
+  assert.equal(ui.buildBrowseRequest({ perPage: 250 }, {}).perPage, ui.BROWSE_MAX_PER_PAGE);
+  assert.equal(ui.BROWSE_MAX_PER_PAGE, 100);
+
+  // The page sends the decision and replaces a page that needs a count with a counted request.
+  const browsePage = sourceByModule["browse/SegmentStudioBrowsePage.js"];
+  assert.match(browsePage, /const skipCount = browseSkipsCount\(countedRef\.current, countKey, request\);/);
+  assert.match(browsePage, /JSON\.stringify\(skipCount \? \{ \.\.\.request, skipCount \} : request\)/);
+  assert.match(browsePage, /if \(next\.recount\) \{\s*\/\/[^\n]*\n\s*requestRef\.current\+\+;\s*setRefreshToken\(\(value\) => value \+ 1\);\s*return;/);
 });
 
 test("Browse reads the former default sort as Video Updated and sends a seed only for random", () => {

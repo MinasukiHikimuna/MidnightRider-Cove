@@ -193,6 +193,9 @@ function toApiExpression(expression) {
   };
 }
 
+/** The largest page the browse endpoint returns. */
+export const BROWSE_MAX_PER_PAGE = 100;
+
 export function buildBrowseRequest(filter, objectFilter) {
   const filterExpression = toApiExpression(objectFilter[FILTER_EXPRESSION_KEY]);
   const sort = migrateLegacyBrowseSort(filter).sort || BROWSE_URL_OPTIONS.defaultFilter.sort;
@@ -201,7 +204,8 @@ export function buildBrowseRequest(filter, objectFilter) {
     ...browseCriteria(objectFilter, { legacyStates: true }),
     ...(filterExpression ? { filterExpression } : {}),
     page: Math.max(1, Number(filter.page) || 1),
-    perPage: Math.max(1, Number(filter.perPage) || 24),
+    // The server returns at most this many; asking for more would misplace every later page.
+    perPage: Math.min(BROWSE_MAX_PER_PAGE, Math.max(1, Number(filter.perPage) || 24)),
     sort,
     direction: filter.direction || "desc",
     ...(sort === "random" && Number.isInteger(filter.seed) && filter.seed > 0 && filter.seed <= 2147483647 ? { seed: filter.seed } : {}),
@@ -221,20 +225,32 @@ export function browseCountKey(request) {
 }
 
 /**
- * The total to show once a browse page has loaded and what to remember for the next page. A page the server counted
- * sets the total. A page that skipped the count keeps the remembered total, but the list can change while it is paged:
- * a short page ends the list, so it gives the exact total, and an empty page, or a full one that reaches the
- * remembered end, cannot tell, so the list counts again (`recount`) rather than hide segments or offer empty pages.
+ * Whether a browse page can skip counting and keep the remembered total. Counting reads every match, so it is skipped
+ * while the filters are those last counted, except on the page that ends at the remembered total, which comes back full
+ * whether or not segments were added since, and on a page past it.
  */
-export function browsePageTotal(counted, countKey, request, loaded) {
+export function browseSkipsCount(counted, countKey, request) {
+  if (counted.key !== countKey) return false;
+  const start = (request.page - 1) * request.perPage;
+  return start < counted.total && start + request.perPage !== counted.total;
+}
+
+/**
+ * The total to show once a browse page has loaded and what to remember for the next page. A page the server counted
+ * sets the total. An uncounted page keeps the remembered total, but the list can change while it is paged: a short page
+ * ends the list, so it gives the exact total, and an empty later page, or a full one that ends past the remembered
+ * total, cannot tell where the list ends now, so the list counts it again (`recount`). The server's own page and page
+ * size are used, since it caps the page size.
+ */
+export function browsePageTotal(counted, countKey, loaded) {
   const total = loaded.totalCount ?? loaded.total ?? 0;
   if (total !== UNCOUNTED_BROWSE_TOTAL) return { total, counted: { key: countKey, total }, recount: false };
   const shown = loaded.items?.length ?? 0;
-  const end = (request.page - 1) * request.perPage + shown;
-  if (shown < request.perPage && (shown > 0 || request.page === 1))
-    return { total: end, counted: { key: countKey, total: end }, recount: false };
-  if (shown === 0 || end >= counted.total)
-    return { total: Math.max(counted.total, end), counted: { key: null, total: counted.total }, recount: true };
+  if (shown === 0 && loaded.page > 1) return { total: counted.total, counted: { key: null, total: counted.total }, recount: true };
+  const end = (loaded.page - 1) * loaded.perPage + shown;
+  if (shown < loaded.perPage) return { total: end, counted: { key: countKey, total: end }, recount: false };
+  // A full page past the remembered end means segments were added; how many more follow is unknown.
+  if (end > counted.total) return { total: end, counted: { key: null, total: counted.total }, recount: true };
   return { total: counted.total, counted, recount: false };
 }
 

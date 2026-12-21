@@ -2,7 +2,7 @@ import { ListPage, PERFORMER_CRITERIA, VideoPlayer, getDefaultFilter, h, useEffe
 
 import { completeOperation, confirmDependencyDeletion, dependencyDeletionAllowed, formatTime, operationDiscardsMissingImage, operationIdFor, rememberMissingImageDiscard, requestJson } from "../shared/api.js";
 
-import { BROWSE_FILTER_CRITERIA, BROWSE_SORT_OPTIONS, BROWSE_URL_OPTIONS, browseClipEnd, browseCountKey, browsePageTotal, browseEditorHref, buildBrowseRequest, migrateLegacyBrowseFilter, migrateLegacyBrowseSort, slottedPerformerCriterion, withoutSlottedPerformers } from "../discovery/model.js";
+import { BROWSE_FILTER_CRITERIA, BROWSE_SORT_OPTIONS, BROWSE_URL_OPTIONS, browseClipEnd, browseCountKey, browsePageTotal, browseSkipsCount, browseEditorHref, buildBrowseRequest, migrateLegacyBrowseFilter, migrateLegacyBrowseSort, slottedPerformerCriterion, withoutSlottedPerformers } from "../discovery/model.js";
 
 import { SegmentStateBadge, segmentRailItemStyle } from "../shared/presentation.js";
 
@@ -151,14 +151,19 @@ function SegmentStudioBrowsePage({ onNavigate, profile }) {
     setError("");
     // A refresh follows a change that can move segments in or out of the filter, so it counts again.
     const countKey = `${refreshToken}:${browseCountKey(request)}`;
-    const skipCount = countedRef.current.key === countKey;
+    const skipCount = browseSkipsCount(countedRef.current, countKey, request);
     requestJson("/browse/segments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(skipCount ? { ...request, skipCount } : request), signal: controller.signal })
       .then((loaded) => {
         if (requestId !== requestRef.current) return;
-        const next = browsePageTotal(countedRef.current, countKey, request, loaded);
+        const next = browsePageTotal(countedRef.current, countKey, loaded);
         countedRef.current = next.counted;
+        if (next.recount) {
+          // Shows nothing of this page: the counted request replaces it, and this one must not end the loading state.
+          requestRef.current++;
+          setRefreshToken((value) => value + 1);
+          return;
+        }
         setResult({ ...loaded, totalCount: next.total });
-        if (next.recount) setRefreshToken((value) => value + 1);
       })
       .catch((requestError) => {
         if (requestId !== requestRef.current || requestError.name === "AbortError") return;
