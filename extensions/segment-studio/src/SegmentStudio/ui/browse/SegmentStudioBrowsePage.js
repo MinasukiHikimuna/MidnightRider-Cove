@@ -2,7 +2,7 @@ import { ListPage, PERFORMER_CRITERIA, VideoPlayer, getDefaultFilter, h, useEffe
 
 import { completeOperation, confirmDependencyDeletion, dependencyDeletionAllowed, formatTime, operationDiscardsMissingImage, operationIdFor, rememberMissingImageDiscard, requestJson } from "../shared/api.js";
 
-import { BROWSE_FILTER_CRITERIA, BROWSE_SORT_OPTIONS, BROWSE_URL_OPTIONS, UNCOUNTED_BROWSE_TOTAL, browseClipEnd, browseCountKey, browseEditorHref, buildBrowseRequest, migrateLegacyBrowseFilter, migrateLegacyBrowseSort, slottedPerformerCriterion, withoutSlottedPerformers } from "../discovery/model.js";
+import { BROWSE_FILTER_CRITERIA, BROWSE_SORT_OPTIONS, BROWSE_URL_OPTIONS, browseClipEnd, browseCountKey, browsePageTotal, browseEditorHref, buildBrowseRequest, migrateLegacyBrowseFilter, migrateLegacyBrowseSort, slottedPerformerCriterion, withoutSlottedPerformers } from "../discovery/model.js";
 
 import { SegmentStateBadge, segmentRailItemStyle } from "../shared/presentation.js";
 
@@ -155,13 +155,10 @@ function SegmentStudioBrowsePage({ onNavigate, profile }) {
     requestJson("/browse/segments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(skipCount ? { ...request, skipCount } : request), signal: controller.signal })
       .then((loaded) => {
         if (requestId !== requestRef.current) return;
-        const total = loaded.totalCount ?? loaded.total ?? 0;
-        if (total === UNCOUNTED_BROWSE_TOTAL) {
-          setResult({ ...loaded, totalCount: countedRef.current.total });
-          return;
-        }
-        countedRef.current = { key: countKey, total };
-        setResult({ ...loaded, totalCount: total });
+        const next = browsePageTotal(countedRef.current, countKey, request, loaded);
+        countedRef.current = next.counted;
+        setResult({ ...loaded, totalCount: next.total });
+        if (next.recount) setRefreshToken((value) => value + 1);
       })
       .catch((requestError) => {
         if (requestId !== requestRef.current || requestError.name === "AbortError") return;

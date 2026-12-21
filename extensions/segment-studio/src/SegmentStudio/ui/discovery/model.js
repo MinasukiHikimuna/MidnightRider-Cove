@@ -220,6 +220,24 @@ export function browseCountKey(request) {
   return JSON.stringify(matching);
 }
 
+/**
+ * The total to show once a browse page has loaded and what to remember for the next page. A page the server counted
+ * sets the total. A page that skipped the count keeps the remembered total, but the list can change while it is paged:
+ * a short page ends the list, so it gives the exact total, and an empty page, or a full one that reaches the
+ * remembered end, cannot tell, so the list counts again (`recount`) rather than hide segments or offer empty pages.
+ */
+export function browsePageTotal(counted, countKey, request, loaded) {
+  const total = loaded.totalCount ?? loaded.total ?? 0;
+  if (total !== UNCOUNTED_BROWSE_TOTAL) return { total, counted: { key: countKey, total }, recount: false };
+  const shown = loaded.items?.length ?? 0;
+  const end = (request.page - 1) * request.perPage + shown;
+  if (shown < request.perPage && (shown > 0 || request.page === 1))
+    return { total: end, counted: { key: countKey, total: end }, recount: false };
+  if (shown === 0 || end >= counted.total)
+    return { total: Math.max(counted.total, end), counted: { key: null, total: counted.total }, recount: true };
+  return { total: counted.total, counted, recount: false };
+}
+
 /** Drops slotted performer conditions, including those inside the advanced filter, for users who cannot read performers. */
 export function withoutSlottedPerformers(objectFilter) {
   const { [SLOTTED_PERFORMER_KEY]: _slotted, [FILTER_EXPRESSION_KEY]: expression, ...rest } = objectFilter;

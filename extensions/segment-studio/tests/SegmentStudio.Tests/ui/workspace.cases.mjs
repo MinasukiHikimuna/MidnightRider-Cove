@@ -96,6 +96,30 @@ test("Browse counts again only when the filters change, not when paging or sorti
   assert.equal(ui.UNCOUNTED_BROWSE_TOTAL, -1);
 });
 
+test("Browse keeps a counted total while paging and corrects it when the list changes underneath", () => {
+  const request = (page) => ({ page, perPage: 10 });
+  const items = (count) => Array.from({ length: count }, (_, index) => ({ key: `item:${index}` }));
+  const uncounted = (count) => ({ items: items(count), total: ui.UNCOUNTED_BROWSE_TOTAL });
+  const counted = { key: "k", total: 95 };
+
+  // The first page of a filter is counted, and the count is remembered for that filter.
+  assert.deepEqual(ui.browsePageTotal({ key: null, total: 0 }, "k", request(1), { items: items(10), total: 95 }),
+    { total: 95, counted, recount: false });
+  // Paging inside the list keeps the remembered total.
+  assert.deepEqual(ui.browsePageTotal(counted, "k", request(3), uncounted(10)), { total: 95, counted, recount: false });
+  // A short page ends the list, so it is the exact total, whether segments were removed or added.
+  assert.deepEqual(ui.browsePageTotal(counted, "k", request(5), uncounted(3)),
+    { total: 43, counted: { key: "k", total: 43 }, recount: false });
+  assert.deepEqual(ui.browsePageTotal(counted, "k", request(10), uncounted(8)),
+    { total: 98, counted: { key: "k", total: 98 }, recount: false });
+  assert.deepEqual(ui.browsePageTotal(counted, "k", request(1), uncounted(0)),
+    { total: 0, counted: { key: "k", total: 0 }, recount: false });
+  // An empty later page, or a full page that reaches the remembered end, cannot tell where the list ends now.
+  assert.deepEqual(ui.browsePageTotal(counted, "k", request(10), uncounted(0)),
+    { total: 95, counted: { key: null, total: 95 }, recount: true });
+  assert.deepEqual(ui.browsePageTotal(counted, "k", request(10), uncounted(10)),
+    { total: 100, counted: { key: null, total: 95 }, recount: true });
+});
 
 test("Browse reads the former default sort as Video Updated and sends a seed only for random", () => {
   assert.equal(ui.migrateLegacyBrowseSort({ sort: "default", direction: "asc" }).sort, "video_updated_at");
