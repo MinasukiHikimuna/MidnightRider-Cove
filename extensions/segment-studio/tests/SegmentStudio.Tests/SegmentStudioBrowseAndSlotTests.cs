@@ -240,7 +240,11 @@ public sealed class SegmentStudioBrowseAndSlotTests
     // PostgreSQL types the ordered subqueries of the union itself, which SQLite does not check.
     [Theory]
     [MemberData(nameof(EverySortAndDirection))]
-    public async Task BrowsePagesInterleaveNativeAndOwnedSegmentsOnPostgreSql(string sort, string direction)
+    public Task BrowsePagesInterleaveNativeAndOwnedSegmentsOnPostgreSql(string sort, string direction) =>
+        WithPostgreSqlAsync(db => AssertPagesInterleaveLikeOneOrderingAsync(db, sort, direction));
+
+    // Runs a check in a schema of its own on the PostgreSQL server the tests are given, if any, and drops it afterwards.
+    private static async Task WithPostgreSqlAsync(Func<TestDb, Task> check)
     {
         var connectionString = Environment.GetEnvironmentVariable("COVE__Postgres__ConnectionString")
             ?? Environment.GetEnvironmentVariable("DATABASE_URL");
@@ -257,7 +261,7 @@ public sealed class SegmentStudioBrowseAndSlotTests
         {
             await using var db = new TestDb(new DbContextOptionsBuilder<TestDb>().UseNpgsql(builder.ConnectionString).Options, null, null);
             await db.Database.ExecuteSqlRawAsync(db.Database.GenerateCreateScript());
-            await AssertPagesInterleaveLikeOneOrderingAsync(db, sort, direction);
+            await check(db);
         }
         finally
         {
@@ -317,6 +321,105 @@ public sealed class SegmentStudioBrowseAndSlotTests
             paged.AddRange(result.Items.Select(item => item.Key));
         }
         Assert.Equal(whole.Items.Select(item => item.Key), paged);
+    }
+
+    // A search matches a segment through its video's title, file name or search text, its tag's name, or, when
+    // performers are readable, a performer in one of its slots, on native and owned segments alike.
+    [Fact]
+    public async Task BrowseSearchMatchesEveryVideoTagAndPerformerSource()
+    {
+        await using var db = await CreateSqliteContextAsync();
+        await AssertSearchMatchesEverySourceAsync(db);
+    }
+
+    [Fact]
+    public Task BrowseSearchMatchesEveryVideoTagAndPerformerSourceOnPostgreSql() => WithPostgreSqlAsync(AssertSearchMatchesEverySourceAsync);
+
+    private static async Task AssertSearchMatchesEverySourceAsync(TestDb db)
+    {
+        var now = DateTime.UtcNow;
+        var set = new SegmentStudioSlotDefinitionSet { Id = Guid.NewGuid(), TagId = 20, CreatedAt = now };
+        var definition = Definition(set.Id, 0);
+        db.AddRange(
+            new Tag { Id = 10, Name = "Harbor dance" }, new Tag { Id = 20, Name = "Walk" },
+            new Video { Id = 1, Title = "Harbor at dawn", UpdatedAt = now },
+            // No title, so the list shows the file name, which the search matches.
+            new Video { Id = 2, FileSearchText = "clips/harbor_cut.mp4", UpdatedAt = now },
+            new Video { Id = 3, Title = "Plain", SearchText = "plain old harbor town", UpdatedAt = now },
+            new Video { Id = 4, Title = "Quiet", FileSearchText = "quiet.mp4", UpdatedAt = now },
+            new Performer { Id = 1, Name = "Harbor Star" }, new Performer { Id = 2, Name = "Nobody" },
+            set, definition);
+        // Native segments start at their ID, owned ones at 100 and up, so the start names each segment.
+        db.AddRange(Segment(1, 1, 20, null, now), Segment(2, 2, 20, null, now), Segment(3, 3, 20, null, now),
+            Segment(4, 4, 10, null, now), Segment(5, 4, 20, null, now), Segment(6, 4, 20, null, now),
+            // Matches through both its video and its tag, and must still be listed and counted once.
+            Segment(7, 1, 10, null, now));
+        SegmentStudioItem Owned(int video, int tag, double start, int? nativeSegmentId = null) => new()
+        {
+            VideoId = video, TagId = tag, NativeSegmentId = nativeSegmentId, Kind = "tag", StartSec = start, EndSec = start + 1,
+            ReviewState = "unreviewed", Revision = 1, CreatedAt = now, UpdatedAt = now,
+        };
+        var anchor = Owned(4, 20, 5, nativeSegmentId: 5);
+        var slottedMatch = Owned(4, 20, 105);
+        var slottedOther = Owned(4, 20, 106);
+        // Matches through its video, its tag and its performer.
+        var matchedThrice = Owned(1, 10, 108);
+        db.AddRange(Owned(1, 20, 101), Owned(2, 20, 102), Owned(3, 20, 103), Owned(4, 10, 104),
+            anchor, slottedMatch, slottedOther, Owned(4, 20, 107), matchedThrice);
+        // Six more that only their video matches, so one part alone holds a whole page at the end of the list.
+        db.AddRange(Enumerable.Range(110, 6).Select(start => Owned(3, 20, start)));
+        await db.SaveChangesAsync();
+        db.AddRange(new SegmentStudioSegmentSlot { ItemId = anchor.Id, SlotDefinitionId = definition.Id, PerformerId = 1 },
+            new SegmentStudioSegmentSlot { ItemId = slottedMatch.Id, SlotDefinitionId = definition.Id, PerformerId = 1 },
+            new SegmentStudioSegmentSlot { ItemId = slottedOther.Id, SlotDefinitionId = definition.Id, PerformerId = 2 },
+            new SegmentStudioSegmentSlot { ItemId = matchedThrice.Id, SlotDefinitionId = definition.Id, PerformerId = 1 });
+        await db.SaveChangesAsync();
+
+        async Task<string> MatchesAsync(string query, bool includePerformers, IReadOnlyList<int>? activityTagIds = null,
+            IReadOnlyList<string>? reviewStates = null, DbContext? on = null)
+        {
+            BrowseRequest Request(int page, int perPage, string direction) => new(query, reviewStates ?? [], page, perPage,
+                Sort: "start_sec", Direction: direction, ActivityTagIds: activityTagIds, SkipCount: page > 1);
+            var (result, error) = await SegmentStudioBrowseService.SearchAsync(on ?? db, Request(1, 100, "asc"), includePerformers, CancellationToken.None);
+            Assert.Null(error);
+            Assert.Equal(result!.Items.Count, result.Total);
+            // Each part of a search is cut to the page window before the parts are merged, so pages must still be
+            // slices of the whole list. Descending, the list runs against the order the segments were added in.
+            foreach (var direction in new[] { "asc", "desc" })
+            {
+                var (whole, _) = await SegmentStudioBrowseService.SearchAsync(on ?? db, Request(1, 100, direction), includePerformers, CancellationToken.None);
+                var paged = new List<double>();
+                for (var page = 1; page <= (result.Total + 2) / 3; page++)
+                {
+                    var (slice, sliceError) = await SegmentStudioBrowseService.SearchAsync(on ?? db, Request(page, 3, direction), includePerformers, CancellationToken.None);
+                    Assert.Null(sliceError);
+                    paged.AddRange(slice!.Items.Select(item => item.StartSec));
+                }
+                Assert.Equal(whole!.Items.Select(item => item.StartSec), paged);
+            }
+            return string.Join(',', result.Items.Select(item => item.StartSec));
+        }
+
+        Assert.Equal("1,2,3,4,5,7,101,102,103,104,105,108,110,111,112,113,114,115", await MatchesAsync(" HARBOR ", includePerformers: true));
+        Assert.Equal("1,2,3,4,7,101,102,103,104,108,110,111,112,113,114,115", await MatchesAsync("harbor", includePerformers: false));
+        Assert.Equal("5,105,108", await MatchesAsync("star", includePerformers: true));
+        Assert.Equal("", await MatchesAsync("star", includePerformers: false));
+        Assert.Equal("", await MatchesAsync("zzqx", includePerformers: true));
+
+        // A search narrows the other filters; it never replaces them.
+        Assert.Equal("4,7,104,108", await MatchesAsync("harbor", includePerformers: true, activityTagIds: [10]));
+        Assert.Equal("1,2,3,4,5,7", await MatchesAsync("harbor", includePerformers: true, reviewStates: ["approved"]));
+
+        // Videos and tags the reader cannot see neither match nor bring their segments along.
+        var options = new DbContextOptionsBuilder<TestDb>();
+        var restricted = db.Database.IsNpgsql() ? options.UseNpgsql(db.Database.GetConnectionString()) : options.UseSqlite(db.Database.GetDbConnection());
+        await using (var onlyVideoFour = new TestDb(restricted.Options, allowedVideoId: 4, allowedTagId: 20))
+        {
+            Assert.Equal("5,105", await MatchesAsync("harbor", includePerformers: true, on: onlyVideoFour));
+            Assert.Equal("", await MatchesAsync("dance", includePerformers: true, on: onlyVideoFour));
+        }
+        await using (var onlyVideoOne = new TestDb(restricted.Options, allowedVideoId: 1, allowedTagId: 10))
+            Assert.Equal("7,108", await MatchesAsync("harbor", includePerformers: true, on: onlyVideoOne));
     }
 
     // PostgreSQL carries `tag.Id = 97` across the join to the segment's own tag column, but not `tag.Id IN (97, 98)`, so

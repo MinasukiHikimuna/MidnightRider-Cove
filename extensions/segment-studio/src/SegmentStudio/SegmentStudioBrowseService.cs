@@ -145,8 +145,6 @@ public static class SegmentStudioBrowseService
                 VideoUpdatedAt = video.UpdatedAt,
                 SegmentCreatedAt = segment.CreatedAt,
                 SegmentUpdatedAt = segment.UpdatedAt,
-                VideoSearchText = video.SearchText,
-                FileSearchText = video.FileSearchText,
             };
         var owned =
             from item in db.Set<SegmentStudioItem>().AsNoTracking()
@@ -173,38 +171,37 @@ public static class SegmentStudioBrowseService
                 VideoUpdatedAt = video.UpdatedAt,
                 SegmentCreatedAt = item.CreatedAt,
                 SegmentUpdatedAt = item.UpdatedAt,
-                VideoSearchText = video.SearchText,
-                FileSearchText = video.FileSearchText,
             };
         IQueryable<BrowseRow> Filter(IQueryable<BrowseRow> query)
         {
             if (criteriaPredicate is not null) query = query.Where(criteriaPredicate);
             if (expressionPredicate is not null) query = query.Where(expressionPredicate);
-            if (!string.IsNullOrWhiteSpace(request.Query))
-            {
-                var term = request.Query.Trim().ToLower();
-                query = query.Where(row => (row.VideoTitle != null && row.VideoTitle.ToLower().Contains(term))
-                    || (row.VideoSearchText != null && row.VideoSearchText.ToLower().Contains(term))
-                    || (row.FileSearchText != null && row.FileSearchText.ToLower().Contains(term))
-                    || row.TagName.ToLower().Contains(term)
-                    || (includePerformers && db.Set<SegmentStudioSegmentSlot>().Any(slot => row.ItemId != null && slot.ItemId == row.ItemId
-                        && db.Set<Performer>().Any(performer => performer.Id == slot.PerformerId && performer.Name.ToLower().Contains(term)))));
-            }
             return query;
         }
         var nativeRows = Filter(native);
         var ownedRows = Filter(owned);
+        // Without a search each side is one part; a search splits each side by what it matched, so that every part
+        // reads its segments through an index of its own (see SearchPartsAsync).
+        IReadOnlyList<IQueryable<BrowseRow>> nativeParts = [nativeRows], ownedParts = [ownedRows];
+        if (!string.IsNullOrWhiteSpace(request.Query))
+        {
+            var search = await SearchPartsAsync(db, request.Query.Trim().ToLower(), includePerformers, ct);
+            nativeParts = search(nativeRows);
+            ownedParts = search(ownedRows);
+        }
         // Each side is counted on its own, so neither count drags the other side's joins along.
-        var total = request.SkipCount ? UncountedTotal : await nativeRows.CountAsync(ct) + await ownedRows.CountAsync(ct);
+        var total = request.SkipCount ? UncountedTotal : await CountAsync(nativeParts, ct) + await CountAsync(ownedParts, ct);
         var descending = request.Direction?.Equals("asc", StringComparison.OrdinalIgnoreCase) != true;
         // PostgreSQL cannot read a UNION ALL whose branches join other tables in index order, so ordering the
-        // union sorted every segment for each page. Each side is ordered and cut on its own instead, where the
+        // union sorted every segment for each page. Each part is ordered and cut on its own instead, where the
         // sort indexes apply, and only those leading rows are merged: a page can only come from the first
-        // offset + perPage rows of each side.
+        // offset + perPage rows of each part. A side's parts are merged without duplicates, since a segment can
+        // match a search more than one way; the two sides never share a segment.
         var window = page * perPage;
-        var nativeTop = Order(WithoutSearchText(nativeRows), sort, descending, request.Seed).Take(window);
-        var ownedTop = Order(WithoutSearchText(ownedRows), sort, descending, request.Seed).Take(window);
-        var rows = await Order(nativeTop.Concat(ownedTop), sort, descending, request.Seed)
+        IQueryable<BrowseRow> Top(IReadOnlyList<IQueryable<BrowseRow>> parts) => parts
+            .Select(part => Order(part, sort, descending, request.Seed).Take(window))
+            .Aggregate((first, second) => first.Union(second));
+        var rows = await Order(Top(nativeParts).Concat(Top(ownedParts)), sort, descending, request.Seed)
             .Skip((page - 1) * perPage).Take(perPage)
             .ToListAsync(ct);
         var videoIds = rows.Select(row => row.VideoId).Distinct().ToArray();
@@ -245,6 +242,45 @@ public static class SegmentStudioBrowseService
         return Sorts.Contains(normalized) ? normalized : null;
     }
 
+    /// <summary>
+    /// Splits a side of the list into the parts a search matches: the segments of a video whose title, file name
+    /// or search text contains the term, those of a tag whose name does, and, when performers are readable, those
+    /// with a performer in a slot whose name does. Testing the term against every segment's joined text read
+    /// every segment for each search, all the more when nothing matched. The matching videos, tags and performers
+    /// are read first, as IDs, so each part reads its segments through the video, tag or slot indexes, a source
+    /// with no match adds no part, and PostgreSQL can estimate how many segments each ID has instead of guessing
+    /// that a page fills quickly while it walks every segment in sort order.
+    /// </summary>
+    private static async Task<Func<IQueryable<BrowseRow>, IReadOnlyList<IQueryable<BrowseRow>>>> SearchPartsAsync(
+        DbContext db, string term, bool includePerformers, CancellationToken ct)
+    {
+        var videoIds = await db.Set<Video>().AsNoTracking()
+            .Where(video => (video.Title != null && video.Title.ToLower().Contains(term))
+                || (video.SearchText != null && video.SearchText.ToLower().Contains(term))
+                || (video.FileSearchText != null && video.FileSearchText.ToLower().Contains(term)))
+            .Select(video => video.Id).ToArrayAsync(ct);
+        var tagIds = await db.Set<Tag>().AsNoTracking().Where(tag => tag.Name.ToLower().Contains(term)).Select(tag => tag.Id).ToArrayAsync(ct);
+        var performerIds = includePerformers
+            ? await db.Set<Performer>().AsNoTracking().Where(performer => performer.Name.ToLower().Contains(term)).Select(performer => performer.Id).ToArrayAsync(ct)
+            : [];
+        // A native segment's slots belong to the Segment Studio item anchored to it, which is the row's item.
+        var slotted = db.Set<SegmentStudioSegmentSlot>().AsNoTracking().Where(slot => performerIds.Contains(slot.PerformerId)).Select(slot => slot.ItemId);
+        return rows =>
+        {
+            var parts = new List<IQueryable<BrowseRow>>();
+            if (videoIds.Length != 0) parts.Add(rows.Where(row => videoIds.Contains(row.VideoId)));
+            if (tagIds.Length != 0) parts.Add(rows.Where(row => tagIds.Contains(row.TagId)));
+            if (performerIds.Length != 0) parts.Add(rows.Where(row => row.ItemId != null && slotted.Contains(row.ItemId.Value)));
+            if (parts.Count == 0) parts.Add(rows.Where(row => false));
+            return parts;
+        };
+    }
+
+    /// <summary>Counts a side of the list, once for each segment however many of its parts matched it.</summary>
+    private static Task<int> CountAsync(IReadOnlyList<IQueryable<BrowseRow>> parts, CancellationToken ct) => parts.Count == 1
+        ? parts[0].CountAsync(ct)
+        : parts.Select(part => part.Select(row => new { row.SegmentId, row.ItemId })).Aggregate((first, second) => first.Union(second)).CountAsync(ct);
+
     /// <summary>The sort with its tie-breaks: video, start, the published copy first, then identity.</summary>
     private static IQueryable<BrowseRow> Order(IQueryable<BrowseRow> query, string sort, bool descending, int? seed)
     {
@@ -253,27 +289,6 @@ public static class SegmentStudioBrowseService
         return ordered.ThenBy(row => row.StartSec).ThenByDescending(row => row.Published)
             .ThenBy(row => row.SegmentId).ThenBy(row => row.ItemId);
     }
-
-    /// <summary>Drops the search columns, which only filtering reads, so the page's sort does not carry them.</summary>
-    private static IQueryable<BrowseRow> WithoutSearchText(IQueryable<BrowseRow> query) => query.Select(row => new BrowseRow
-    {
-        SegmentId = row.SegmentId,
-        ItemId = row.ItemId,
-        VideoId = row.VideoId,
-        VideoTitle = row.VideoTitle,
-        StartSec = row.StartSec,
-        EndSec = row.EndSec,
-        TagId = row.TagId,
-        TagName = row.TagName,
-        Residence = row.Residence,
-        ReviewState = row.ReviewState,
-        Published = row.Published,
-        Revision = row.Revision,
-        VideoDate = row.VideoDate,
-        VideoUpdatedAt = row.VideoUpdatedAt,
-        SegmentCreatedAt = row.SegmentCreatedAt,
-        SegmentUpdatedAt = row.SegmentUpdatedAt,
-    });
 
     private static IOrderedQueryable<BrowseRow> ApplyOrdering(IQueryable<BrowseRow> query, string sort, bool descending, int? seed)
     {
@@ -767,8 +782,6 @@ public static class SegmentStudioBrowseService
         public DateTime VideoUpdatedAt { get; init; }
         public DateTime SegmentCreatedAt { get; init; }
         public DateTime SegmentUpdatedAt { get; init; }
-        public string? VideoSearchText { get; init; }
-        public string? FileSearchText { get; init; }
     }
 
     private sealed class BrowseActivityRow
