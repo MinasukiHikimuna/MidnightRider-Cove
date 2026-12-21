@@ -30,6 +30,7 @@
     <EmbeddedResource Include="SegmentStudioTagDeleteCascade.sql" />
     <EmbeddedResource Include="SegmentStudioDeleteCascadeIndexes.sql" />
     <EmbeddedResource Include="SegmentStudioAiRawResults.sql" />
+    <EmbeddedResource Include="SegmentStudioBrowseCreatedIndex.sql" />
   </ItemGroup>
 
   <ItemGroup>

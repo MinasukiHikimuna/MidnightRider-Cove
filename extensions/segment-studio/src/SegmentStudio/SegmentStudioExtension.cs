@@ -171,6 +171,13 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                 "The embedded Segment Studio AI raw results migration is missing.");
         using var aiRawResultsReader = new StreamReader(aiRawResultsStream);
         Migration("006_ai_raw_results", aiRawResultsReader.ReadToEnd());
+
+        using var browseCreatedIndexStream = typeof(SegmentStudioExtension).Assembly
+            .GetManifestResourceStream("SegmentStudio.SegmentStudioBrowseCreatedIndex.sql")
+            ?? throw new InvalidOperationException(
+                "The embedded Segment Studio browse creation-order index migration is missing.");
+        using var browseCreatedIndexReader = new StreamReader(browseCreatedIndexStream);
+        Migration("007_browse_created_index", browseCreatedIndexReader.ReadToEnd());
     }
 
     public override UIManifest GetUIManifest()

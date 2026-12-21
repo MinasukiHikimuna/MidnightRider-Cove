@@ -469,7 +469,7 @@ public sealed class ExtensionTests
     public void DefinesCleanSchemaMigrations()
     {
         var migrations = CreateExtension().GetMigrations().ToArray();
-        Assert.Equal(7, migrations.Length);
+        Assert.Equal(8, migrations.Length);
         Assert.Equal("000_adopt_legacy_migration_owner", migrations[0].Name);
         var migration = migrations[1];
 
@@ -514,6 +514,9 @@ public sealed class ExtensionTests
         Assert.Equal("006_ai_raw_results", migrations[6].Name);
         Assert.Contains("CREATE TABLE segment_studio_ai_raw_results", migrations[6].UpSql);
         Assert.Contains("REFERENCES segment_studio_analysis_runs(id) ON DELETE CASCADE", migrations[6].UpSql);
+        Assert.Equal("007_browse_created_index", migrations[7].Name);
+        Assert.Contains("\"IX_segment_studio_items_owned_created\"", migrations[7].UpSql);
+        Assert.Equal(1, migrations[7].UpSql.Split("CREATE INDEX").Length - 1);
     }
 
     [Fact]
