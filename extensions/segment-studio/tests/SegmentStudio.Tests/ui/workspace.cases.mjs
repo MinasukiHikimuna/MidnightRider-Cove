@@ -87,6 +87,16 @@ test("Browse sends no slotted performer without a condition and keeps legacy rev
   });
 });
 
+test("Browse counts again only when the filters change, not when paging or sorting", () => {
+  const key = (filter, objectFilter = {}) => ui.browseCountKey(ui.buildBrowseRequest(filter, objectFilter));
+  const first = key({ q: "example", page: 1, perPage: 24, sort: "created_at", direction: "desc" }, { states: "rejected" });
+  assert.equal(key({ q: "example", page: 7, perPage: 60, sort: "random", seed: 9, direction: "asc" }, { states: "rejected" }), first);
+  assert.notEqual(key({ q: "other", page: 1, perPage: 24, sort: "created_at", direction: "desc" }, { states: "rejected" }), first);
+  assert.notEqual(key({ q: "example", page: 1, perPage: 24, sort: "created_at", direction: "desc" }, { states: "approved" }), first);
+  assert.equal(ui.UNCOUNTED_BROWSE_TOTAL, -1);
+});
+
+
 test("Browse reads the former default sort as Video Updated and sends a seed only for random", () => {
   assert.equal(ui.migrateLegacyBrowseSort({ sort: "default", direction: "asc" }).sort, "video_updated_at");
   assert.equal(ui.buildBrowseRequest({ sort: "default", seed: 7 }, {}).sort, "video_updated_at");

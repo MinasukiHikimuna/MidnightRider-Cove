@@ -2,7 +2,7 @@ import { ListPage, PERFORMER_CRITERIA, VideoPlayer, getDefaultFilter, h, useEffe
 
 import { completeOperation, confirmDependencyDeletion, dependencyDeletionAllowed, formatTime, operationDiscardsMissingImage, operationIdFor, rememberMissingImageDiscard, requestJson } from "../shared/api.js";
 
-import { BROWSE_FILTER_CRITERIA, BROWSE_SORT_OPTIONS, BROWSE_URL_OPTIONS, browseClipEnd, browseEditorHref, buildBrowseRequest, migrateLegacyBrowseFilter, migrateLegacyBrowseSort, slottedPerformerCriterion, withoutSlottedPerformers } from "../discovery/model.js";
+import { BROWSE_FILTER_CRITERIA, BROWSE_SORT_OPTIONS, BROWSE_URL_OPTIONS, UNCOUNTED_BROWSE_TOTAL, browseClipEnd, browseCountKey, browseEditorHref, buildBrowseRequest, migrateLegacyBrowseFilter, migrateLegacyBrowseSort, slottedPerformerCriterion, withoutSlottedPerformers } from "../discovery/model.js";
 
 import { SegmentStateBadge, segmentRailItemStyle } from "../shared/presentation.js";
 
@@ -112,6 +112,8 @@ function SegmentStudioBrowsePage({ onNavigate, profile }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const requestRef = useRef(0);
+  // The last total the server counted and the filters it counted, so paging and sorting skip the count.
+  const countedRef = useRef({ key: null, total: 0 });
   const migratedFilter = migrateLegacyBrowseFilter(objectFilter, roles);
   const migrationPending = migratedFilter.slots !== undefined;
   const request = buildBrowseRequest(filter, migratedFilter);
@@ -147,8 +149,20 @@ function SegmentStudioBrowsePage({ onNavigate, profile }) {
     const controller = new AbortController();
     setLoading(true);
     setError("");
-    requestJson("/browse/segments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(request), signal: controller.signal })
-      .then((loaded) => { if (requestId === requestRef.current) setResult({ ...loaded, totalCount: loaded.totalCount ?? loaded.total ?? 0 }); })
+    // A refresh follows a change that can move segments in or out of the filter, so it counts again.
+    const countKey = `${refreshToken}:${browseCountKey(request)}`;
+    const skipCount = countedRef.current.key === countKey;
+    requestJson("/browse/segments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(skipCount ? { ...request, skipCount } : request), signal: controller.signal })
+      .then((loaded) => {
+        if (requestId !== requestRef.current) return;
+        const total = loaded.totalCount ?? loaded.total ?? 0;
+        if (total === UNCOUNTED_BROWSE_TOTAL) {
+          setResult({ ...loaded, totalCount: countedRef.current.total });
+          return;
+        }
+        countedRef.current = { key: countKey, total };
+        setResult({ ...loaded, totalCount: total });
+      })
       .catch((requestError) => {
         if (requestId !== requestRef.current || requestError.name === "AbortError") return;
         if (requestError.status === 400 && requestError.message.includes("unrestricted performer read access")) {

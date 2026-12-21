@@ -208,6 +208,18 @@ export function buildBrowseRequest(filter, objectFilter) {
   };
 }
 
+/** The total a browse page reports when its request skipped counting. */
+export const UNCOUNTED_BROWSE_TOTAL = -1;
+
+/**
+ * What decides the number of matching segments: the request without its paging and order. Counting reads every
+ * match, so a page whose key equals the last counted one asks the server to skip it and keeps that total.
+ */
+export function browseCountKey(request) {
+  const { page: _page, perPage: _perPage, sort: _sort, direction: _direction, seed: _seed, ...matching } = request;
+  return JSON.stringify(matching);
+}
+
 /** Drops slotted performer conditions, including those inside the advanced filter, for users who cannot read performers. */
 export function withoutSlottedPerformers(objectFilter) {
   const { [SLOTTED_PERFORMER_KEY]: _slotted, [FILTER_EXPRESSION_KEY]: expression, ...rest } = objectFilter;
