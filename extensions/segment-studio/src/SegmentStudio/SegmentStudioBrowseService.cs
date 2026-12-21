@@ -20,7 +20,7 @@ public sealed record BrowseCriteria(IReadOnlyList<int>? ActivityTagIds = null, b
 public sealed record BrowseRequest(string? Query, IReadOnlyList<string>? ReviewStates = null,
     int Page = 1, int PerPage = 24, string? Sort = null, IReadOnlyList<int>? ActivityTagIds = null,
     bool IncludeActivitySubtags = false, string? Direction = null, BrowseRoleFilter? SlottedPerformer = null,
-    FilterExpression<BrowseCriteria>? FilterExpression = null, int? Seed = null);
+    FilterExpression<BrowseCriteria>? FilterExpression = null, int? Seed = null, bool SkipCount = false);
 public sealed record BrowseActivityRef(int TagId, string Name);
 public sealed record BrowseSlotValue(Guid SlotDefinitionId, string? Label, int SortOrder, int PerformerId, string PerformerName);
 public sealed record BrowseVideoFile(int Id, string Format, double Duration, string AudioCodec);
@@ -32,6 +32,9 @@ public sealed record BrowseResult(IReadOnlyList<BrowseSegment> Items, int Total,
 
 public static class SegmentStudioBrowseService
 {
+    /// <summary>The total a page reports when its request skipped counting because the caller already holds it.</summary>
+    public const int UncountedTotal = -1;
+
     public static async Task<IReadOnlyList<BrowseActivity>> ActivitiesAsync(DbContext db, string? query, CancellationToken ct)
     {
         var native = from segment in db.Set<Segment>().AsNoTracking()
@@ -151,7 +154,8 @@ public static class SegmentStudioBrowseService
                 && item.StartSec != null && item.Kind == "tag" && item.ReviewState != null
             select new BrowseRow
             {
-                SegmentId = null,
+                // Always null here, but typed: a bare NULL becomes text inside the ordered subquery, which PostgreSQL cannot union with the native ids.
+                SegmentId = item.NativeSegmentId,
                 ItemId = item.Id,
                 VideoId = video.Id,
                 VideoTitle = video.Title ?? video.FileSearchText,
@@ -170,25 +174,35 @@ public static class SegmentStudioBrowseService
                 VideoSearchText = video.SearchText,
                 FileSearchText = video.FileSearchText,
             };
-        IQueryable<BrowseRow> query = native.Concat(owned);
-        if (criteriaPredicate is not null) query = query.Where(criteriaPredicate);
-        if (expressionPredicate is not null) query = query.Where(expressionPredicate);
-        if (!string.IsNullOrWhiteSpace(request.Query))
+        IQueryable<BrowseRow> Filter(IQueryable<BrowseRow> query)
         {
-            var term = request.Query.Trim().ToLower();
-            query = query.Where(row => (row.VideoTitle != null && row.VideoTitle.ToLower().Contains(term))
-                || (row.VideoSearchText != null && row.VideoSearchText.ToLower().Contains(term))
-                || (row.FileSearchText != null && row.FileSearchText.ToLower().Contains(term))
-                || row.TagName.ToLower().Contains(term)
-                || (includePerformers && db.Set<SegmentStudioSegmentSlot>().Any(slot => row.ItemId != null && slot.ItemId == row.ItemId
-                    && db.Set<Performer>().Any(performer => performer.Id == slot.PerformerId && performer.Name.ToLower().Contains(term)))));
+            if (criteriaPredicate is not null) query = query.Where(criteriaPredicate);
+            if (expressionPredicate is not null) query = query.Where(expressionPredicate);
+            if (!string.IsNullOrWhiteSpace(request.Query))
+            {
+                var term = request.Query.Trim().ToLower();
+                query = query.Where(row => (row.VideoTitle != null && row.VideoTitle.ToLower().Contains(term))
+                    || (row.VideoSearchText != null && row.VideoSearchText.ToLower().Contains(term))
+                    || (row.FileSearchText != null && row.FileSearchText.ToLower().Contains(term))
+                    || row.TagName.ToLower().Contains(term)
+                    || (includePerformers && db.Set<SegmentStudioSegmentSlot>().Any(slot => row.ItemId != null && slot.ItemId == row.ItemId
+                        && db.Set<Performer>().Any(performer => performer.Id == slot.PerformerId && performer.Name.ToLower().Contains(term)))));
+            }
+            return query;
         }
-        var total = await query.CountAsync(ct);
+        var nativeRows = Filter(native);
+        var ownedRows = Filter(owned);
+        // Each side is counted on its own, so neither count drags the other side's joins along.
+        var total = request.SkipCount ? UncountedTotal : await nativeRows.CountAsync(ct) + await ownedRows.CountAsync(ct);
         var descending = request.Direction?.Equals("asc", StringComparison.OrdinalIgnoreCase) != true;
-        var ordered = ApplyOrdering(query, sort, descending, request.Seed);
-        ordered = descending ? ordered.ThenByDescending(row => row.VideoId) : ordered.ThenBy(row => row.VideoId);
-        var rows = await ordered.ThenBy(row => row.StartSec).ThenByDescending(row => row.Published)
-            .ThenBy(row => row.SegmentId).ThenBy(row => row.ItemId)
+        // PostgreSQL cannot read a UNION ALL whose branches join other tables in index order, so ordering the
+        // union sorted every segment for each page. Each side is ordered and cut on its own instead, where the
+        // sort indexes apply, and only those leading rows are merged: a page can only come from the first
+        // offset + perPage rows of each side.
+        var window = page * perPage;
+        var nativeTop = Order(WithoutSearchText(nativeRows), sort, descending, request.Seed).Take(window);
+        var ownedTop = Order(WithoutSearchText(ownedRows), sort, descending, request.Seed).Take(window);
+        var rows = await Order(nativeTop.Concat(ownedTop), sort, descending, request.Seed)
             .Skip((page - 1) * perPage).Take(perPage)
             .ToListAsync(ct);
         var videoIds = rows.Select(row => row.VideoId).Distinct().ToArray();
@@ -228,6 +242,36 @@ public static class SegmentStudioBrowseService
         if (normalized == "default") normalized = "video_updated_at";
         return Sorts.Contains(normalized) ? normalized : null;
     }
+
+    /// <summary>The sort with its tie-breaks: video, start, the published copy first, then identity.</summary>
+    private static IQueryable<BrowseRow> Order(IQueryable<BrowseRow> query, string sort, bool descending, int? seed)
+    {
+        var ordered = ApplyOrdering(query, sort, descending, seed);
+        ordered = descending ? ordered.ThenByDescending(row => row.VideoId) : ordered.ThenBy(row => row.VideoId);
+        return ordered.ThenBy(row => row.StartSec).ThenByDescending(row => row.Published)
+            .ThenBy(row => row.SegmentId).ThenBy(row => row.ItemId);
+    }
+
+    /// <summary>Drops the search columns, which only filtering reads, so the page's sort does not carry them.</summary>
+    private static IQueryable<BrowseRow> WithoutSearchText(IQueryable<BrowseRow> query) => query.Select(row => new BrowseRow
+    {
+        SegmentId = row.SegmentId,
+        ItemId = row.ItemId,
+        VideoId = row.VideoId,
+        VideoTitle = row.VideoTitle,
+        StartSec = row.StartSec,
+        EndSec = row.EndSec,
+        TagId = row.TagId,
+        TagName = row.TagName,
+        Residence = row.Residence,
+        ReviewState = row.ReviewState,
+        Published = row.Published,
+        Revision = row.Revision,
+        VideoDate = row.VideoDate,
+        VideoUpdatedAt = row.VideoUpdatedAt,
+        SegmentCreatedAt = row.SegmentCreatedAt,
+        SegmentUpdatedAt = row.SegmentUpdatedAt,
+    });
 
     private static IOrderedQueryable<BrowseRow> ApplyOrdering(IQueryable<BrowseRow> query, string sort, bool descending, int? seed)
     {

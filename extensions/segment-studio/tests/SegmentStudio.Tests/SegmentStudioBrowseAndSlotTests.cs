@@ -227,6 +227,98 @@ public sealed class SegmentStudioBrowseAndSlotTests
         Assert.True(reshuffled);
     }
 
+    // Each side of the union is ordered and cut before the two are merged, so every page has to match the
+    // same slice of one ordering of everything, with native and owned segments interleaved and tied.
+    [Theory]
+    [InlineData("created_at", "desc")]
+    [InlineData("created_at", "asc")]
+    [InlineData("updated_at", "desc")]
+    [InlineData("video_updated_at", "asc")]
+    [InlineData("video_title", "desc")]
+    [InlineData("tag_name", "asc")]
+    [InlineData("start_sec", "desc")]
+    [InlineData("duration", "asc")]
+    [InlineData("review_state", "desc")]
+    [InlineData("random", "desc")]
+    public async Task BrowsePagesInterleaveNativeAndOwnedSegmentsLikeOneOrdering(string sort, string direction)
+    {
+        await using var db = await CreateSqliteContextAsync();
+        await AssertPagesInterleaveLikeOneOrderingAsync(db, sort, direction);
+    }
+
+    // PostgreSQL types the ordered subqueries of the union itself, which SQLite does not check.
+    [Theory]
+    [InlineData("created_at", "desc")]
+    [InlineData("video_updated_at", "asc")]
+    [InlineData("random", "desc")]
+    public async Task BrowsePagesInterleaveNativeAndOwnedSegmentsOnPostgreSql(string sort, string direction)
+    {
+        var connectionString = Environment.GetEnvironmentVariable("COVE__Postgres__ConnectionString")
+            ?? Environment.GetEnvironmentVariable("DATABASE_URL");
+        if (string.IsNullOrWhiteSpace(connectionString))
+            return;
+
+        var schema = $"segment_studio_browse_test_{Guid.NewGuid():N}";
+        var builder = new Npgsql.NpgsqlConnectionStringBuilder(connectionString) { SearchPath = schema };
+        await using var admin = new Npgsql.NpgsqlConnection(connectionString);
+        await admin.OpenAsync();
+        await using (var createSchema = new Npgsql.NpgsqlCommand($"CREATE SCHEMA \"{schema}\"", admin))
+            await createSchema.ExecuteNonQueryAsync();
+        try
+        {
+            await using var db = new TestDb(new DbContextOptionsBuilder<TestDb>().UseNpgsql(builder.ConnectionString).Options, null, null);
+            await db.Database.ExecuteSqlRawAsync(db.Database.GenerateCreateScript());
+            await AssertPagesInterleaveLikeOneOrderingAsync(db, sort, direction);
+        }
+        finally
+        {
+            await using var dropSchema = new Npgsql.NpgsqlCommand($"DROP SCHEMA \"{schema}\" CASCADE", admin);
+            await dropSchema.ExecuteNonQueryAsync();
+        }
+    }
+
+    private static async Task AssertPagesInterleaveLikeOneOrderingAsync(TestDb db, string sort, string direction)
+    {
+        var now = DateTime.UtcNow;
+        db.AddRange(new Tag { Id = 10, Name = "Activity" }, new Tag { Id = 20, Name = "Other" },
+            new Video { Id = 1, Title = "Beta", UpdatedAt = now }, new Video { Id = 2, Title = "Alpha", UpdatedAt = now.AddMinutes(-1) });
+        // Shared creation and update times, video and start positions make the tie-breaks decide most of the order.
+        for (var index = 0; index < 18; index++)
+        {
+            var segment = Segment(200 + index, 1 + index % 2, index % 3 == 0 ? 20 : 10, null, now.AddMinutes(-(index % 4)));
+            segment.StartSec = index % 5; segment.EndSec = index % 5 + 1 + index % 3; segment.CreatedAt = now.AddHours(-(index % 3));
+            db.Add(segment);
+            db.Add(new SegmentStudioItem
+            {
+                VideoId = 2 - index % 2, TagId = index % 2 == 0 ? 10 : 20, Kind = "tag", StartSec = index % 5, EndSec = index % 5 + 2,
+                ReviewState = index % 3 == 0 ? "rejected" : "unreviewed", Revision = 1,
+                CreatedAt = now.AddHours(-(index % 3)), UpdatedAt = now.AddMinutes(-(index % 4)),
+            });
+        }
+        await db.SaveChangesAsync();
+        const int total = 36;
+
+        async Task<BrowseResult> PageAsync(int page, int perPage, bool skipCount = false)
+        {
+            var (result, error) = await SegmentStudioBrowseService.SearchAsync(db,
+                new(null, [], page, perPage, Sort: sort, Direction: direction, Seed: 7, SkipCount: skipCount), true, CancellationToken.None);
+            Assert.Null(error);
+            return result!;
+        }
+
+        var whole = await PageAsync(1, total);
+        Assert.Equal(total, whole.Total);
+        Assert.Equal(total, whole.Items.Select(item => item.Key).Distinct().Count());
+        var paged = new List<string>();
+        for (var page = 1; page <= 8; page++)
+        {
+            var result = await PageAsync(page, 5, skipCount: page > 1);
+            Assert.Equal(page > 1 ? SegmentStudioBrowseService.UncountedTotal : total, result.Total);
+            paged.AddRange(result.Items.Select(item => item.Key));
+        }
+        Assert.Equal(whole.Items.Select(item => item.Key), paged);
+    }
+
     private static async Task SeedSortableBrowseAsync(TestDb db)
     {
         var now = DateTime.UtcNow;
