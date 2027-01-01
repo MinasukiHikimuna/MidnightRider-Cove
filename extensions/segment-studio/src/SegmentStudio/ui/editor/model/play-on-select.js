@@ -9,13 +9,24 @@
 const PLAY_ON_SELECT_KEYBOARD_DELAY_MS = 300;
 
 // Timeupdate events arrive a few times a second, so playback that runs past the end is noticed
-// within this margin. A time further past the end, or before the start, means the user moved the
-// playhead, and the segment no longer owns playback.
+// within this margin. A time further past the end, or before the start, means the playhead is
+// somewhere else.
 const PLAY_ON_SELECT_TIME_TOLERANCE_SEC = 1;
 
-// A seek lands within a few time updates. When the playhead never arrives, the user took it
-// elsewhere first, and the segment gives up playback.
-const PLAY_ON_SELECT_ARRIVAL_UPDATES = 8;
+// How many time updates in a row must place the playhead outside the segment before the segment
+// gives up playback. A single stray update, such as the old position that a transcoded stream
+// reports while it restarts at the new one, does not count as the user moving the playhead.
+const PLAY_ON_SELECT_MOVED_UPDATES = 3;
+
+// Closer than this, the playhead already sits at the segment's start and playback starts without a
+// seek. Cove seeks a transcoded stream by restarting it at the new time, and a seek to the time it
+// already starts at changes nothing, so it would never start playing.
+const PLAY_ON_SELECT_AT_START_SEC = 0.05;
+
+// Cove restarts a transcoded stream only when a seek asks for a different start time, so a second
+// seek to the time the last one asked for, such as replaying a segment after it ended, would do
+// nothing. That seek asks for a time this much later instead, which nobody can see or hear.
+const PLAY_ON_SELECT_RESEEK_NUDGE_SEC = 0.001;
 
 const PLAY_ON_SELECT_TRIGGERS = Object.freeze({ pointer: "pointer", keyboard: "keyboard" });
 
@@ -30,7 +41,7 @@ function playOnSelectStart({ enabled, trigger, additive = false, rangeSegmentIds
 
 /**
  * What the playhead means for a segment that a selection is playing: "end" when playback reached
- * its end, "moved" when the user put the playhead somewhere else, or null while it plays inside it.
+ * its end, "moved" when the playhead is somewhere else, or null while it plays inside it.
  */
 function playOnSelectProgress(target, currentTime) {
   const time = Number(currentTime);
@@ -43,10 +54,13 @@ function playOnSelectProgress(target, currentTime) {
 
 /**
  * Keeps the state of one editor's play-on-select: the play that waits for the keys to settle and
- * the segment whose end pauses playback. `seek(time, play)` and `pause()` drive the player.
+ * the segment whose end pauses playback. `seek(time, play)`, `play()` and `pause()` drive the
+ * player, and `timeUpdate` must receive every time the player reports, including its report of a
+ * seek.
  */
 function createPlayOnSelectController({
   seek,
+  play,
   pause,
   delayMs = PLAY_ON_SELECT_KEYBOARD_DELAY_MS,
   setTimer = (callback, delay) => setTimeout(callback, delay),
@@ -54,74 +68,99 @@ function createPlayOnSelectController({
 }) {
   let pendingTimer = null;
   let target = null;
-  // The first time updates after a seek can still report the old position. The segment takes
-  // charge of playback only once the playhead has arrived inside it.
-  let arrived = false;
-  let updatesBeforeArrival = 0;
+  let movedUpdates = 0;
+  let playheadSec = null;
+  let lastSeekSec = null;
 
   function cancelPending() {
     if (pendingTimer != null) clearTimer(pendingTimer);
     pendingTimer = null;
   }
 
-  function playFromStart(segment) {
-    target = { startSec: Number(segment.startSec), endSec: segment.endSec == null ? null : Number(segment.endSec) };
-    arrived = false;
-    updatesBeforeArrival = 0;
-    seek(target.startSec, true);
+  function seekTo(startSec, play) {
+    const time = lastSeekSec != null && Math.abs(lastSeekSec - startSec) < PLAY_ON_SELECT_RESEEK_NUDGE_SEC / 2
+      ? startSec + PLAY_ON_SELECT_RESEEK_NUDGE_SEC
+      : startSec;
+    lastSeekSec = time;
+    seek(time, play);
+  }
+
+  function atSegmentStart(startSec) {
+    return playheadSec != null && Math.abs(playheadSec - startSec) < PLAY_ON_SELECT_AT_START_SEC;
+  }
+
+  function playFrom(segment) {
+    target = {
+      startSec: Number(segment.startSec),
+      endSec: segment.endSec == null ? null : Number(segment.endSec),
+    };
+    movedUpdates = 0;
+    if (atSegmentStart(target.startSec)) play();
+    else seekTo(target.startSec, true);
   }
 
   return {
-    /** Applies one selection. `start` comes from `playOnSelectStart`. */
+    /**
+     * Applies one selection. `start` comes from `playOnSelectStart`. A selection that does not
+     * play only cancels a play that is still waiting; a segment that is playing keeps its stop.
+     */
     select(segment, start) {
       cancelPending();
-      target = null;
       if (!segment || !start) return;
       if (start === "now") {
-        playFromStart(segment);
+        playFrom(segment);
         return;
       }
+      target = null;
+      const startSec = Number(segment.startSec);
       pause();
-      seek(Number(segment.startSec), false);
+      seekTo(startSec, false);
       pendingTimer = setTimer(() => {
         pendingTimer = null;
-        playFromStart(segment);
+        // The user took the playhead elsewhere in the meantime, through the player itself.
+        if (!atSegmentStart(startSec)) return;
+        playFrom(segment);
       }, delayMs);
     },
-    /** Stops a waiting play and releases playback, for transport input, deselection or leaving. */
-    cancel() {
+    /** Cancels a play that is still waiting, and keeps the stop of a segment that is playing. */
+    cancelPending,
+    /** Cancels a waiting play and lets playback run on, for transport input, seeks and leaving. */
+    release() {
       cancelPending();
       target = null;
     },
     /** Follows the player's time and pauses at the end of the segment that a selection played. */
     timeUpdate(currentTime) {
+      const time = Number(currentTime);
+      if (Number.isFinite(time)) playheadSec = time;
       if (!target) return;
-      const progress = playOnSelectProgress(target, currentTime);
-      if (!arrived) {
-        if (progress === "moved") {
-          updatesBeforeArrival += 1;
-          if (updatesBeforeArrival >= PLAY_ON_SELECT_ARRIVAL_UPDATES) target = null;
-          return;
-        }
-        arrived = true;
-      }
+      const progress = playOnSelectProgress(target, time);
       if (progress === "end") {
         target = null;
         pause();
       } else if (progress === "moved") {
-        target = null;
+        movedUpdates += 1;
+        if (movedUpdates >= PLAY_ON_SELECT_MOVED_UPDATES) target = null;
+      } else {
+        movedUpdates = 0;
       }
     },
     /** Whether a play is still waiting for the keys to settle. */
     get pending() {
       return pendingTimer != null;
     },
+    /** Whether a segment that a selection played will pause playback at its end. */
+    get stopping() {
+      return target != null;
+    },
   };
 }
 
 export {
-  PLAY_ON_SELECT_ARRIVAL_UPDATES,
+  PLAY_ON_SELECT_AT_START_SEC,
   PLAY_ON_SELECT_KEYBOARD_DELAY_MS,
+  PLAY_ON_SELECT_MOVED_UPDATES,
+  PLAY_ON_SELECT_RESEEK_NUDGE_SEC,
   PLAY_ON_SELECT_TIME_TOLERANCE_SEC,
   PLAY_ON_SELECT_TRIGGERS,
   createPlayOnSelectController,

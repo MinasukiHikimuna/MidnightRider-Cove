@@ -400,7 +400,7 @@ test("segment selection moves the playhead only through play on select, which is
   assert.equal(keyboardSelections.length, 4);
   assert.match(source, /selectSegment\(target, \{ focusEditor: true, seekToSegment: false, playTrigger: keyboardPlayTrigger\(target\) \}\)/);
   assert.match(source, /selectSegment\(target, \{ focusEditor: !invocation\.preserveFocus, seekToSegment: false, playTrigger: keyboardPlayTrigger\(target\) \}\)/);
-  assert.match(source, /onClick: \(event\) => selectSegment\(segment, \{ additive: event\.metaKey \|\| event\.ctrlKey, playTrigger: "pointer" \}\)/);
+  assert.match(source, /onClick: \(event\) => selectSegment\(segment, \{ additive: event\.metaKey \|\| event\.ctrlKey, playTrigger: event\.shiftKey \? null : "pointer" \}\)/);
   assert.match(source, /onSelect: \(segment, options\) => selectSegment\(segment, \{ \.\.\.options, playTrigger: "pointer" \}\)/);
   assert.deepEqual(ui.DEFAULT_PLAYBACK_PREFERENCES, { playOnSelect: false });
   assert.match(source, /seekRef\.current\?\.\(selectedSegment\.startSec, true\)/);

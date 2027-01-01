@@ -1,13 +1,35 @@
 import test from "node:test";
 import { assert, sourceByModule, ui } from "../SegmentStudioUiHarness.mjs";
 
-function fakePlayer() {
+// A player that behaves like Cove's: a seek reports the new time at once, and on a transcoded
+// stream a seek restarts the stream at that time, so a seek to the time it starts at does nothing.
+function fakePlayer({ transcoded = false, time = 0 } = {}) {
   const calls = [];
   const timers = new Map();
   let nextTimer = 1;
-  const controller = ui.createPlayOnSelectController({
-    seek: (time, play) => calls.push(["seek", time, play]),
-    pause: () => calls.push(["pause"]),
+  const player = { time, playing: false, streamStart: time };
+  let controller = null;
+  const report = (value) => {
+    player.time = value;
+    controller.timeUpdate(value);
+  };
+  controller = ui.createPlayOnSelectController({
+    seek: (value, play) => {
+      calls.push(["seek", value, play]);
+      const shouldPlay = play || player.playing;
+      report(value);
+      if (transcoded && value === player.streamStart) return;
+      player.streamStart = value;
+      player.playing = shouldPlay;
+    },
+    play: () => {
+      calls.push(["play"]);
+      player.playing = true;
+    },
+    pause: () => {
+      calls.push(["pause"]);
+      player.playing = false;
+    },
     setTimer: (callback, delay) => {
       const id = nextTimer++;
       timers.set(id, { callback, delay });
@@ -15,12 +37,15 @@ function fakePlayer() {
     },
     clearTimer: (id) => timers.delete(id),
   });
+  controller.timeUpdate(time); // the player reports where it starts
   const fireTimers = () => {
     const due = [...timers.values()];
     timers.clear();
     due.forEach(({ callback }) => callback());
   };
-  return { calls, controller, fireTimers, timers };
+  // Playback moving on, as the player's own time updates report it.
+  const playTo = (value) => report(value);
+  return { calls, controller, fireTimers, player, playTo, timers };
 }
 
 const segment = { id: 7, startSec: 10, endSec: 20 };
@@ -37,89 +62,144 @@ test("play on select applies only to one plain pointer or keyboard selection whe
 });
 
 test("a pointer selection plays from the start and pauses once at the segment's end", () => {
-  const { calls, controller } = fakePlayer();
+  const { calls, controller, player, playTo } = fakePlayer({ time: 3 });
   controller.select(segment, "now");
   assert.deepEqual(calls, [["seek", 10, true]]);
+  assert.equal(player.playing, true);
 
-  controller.timeUpdate(3); // the old position, before the seek lands
-  controller.timeUpdate(10.2);
-  controller.timeUpdate(19.8);
-  assert.deepEqual(calls, [["seek", 10, true]]);
-  controller.timeUpdate(20.1);
+  playTo(10.2);
+  playTo(19.8);
+  assert.equal(calls.length, 1);
+  playTo(20.1);
   assert.deepEqual(calls, [["seek", 10, true], ["pause"]]);
-  controller.timeUpdate(20.3);
+  assert.equal(player.playing, false);
+  playTo(20.3);
   assert.equal(calls.length, 2);
 });
 
+test("a segment plays on a transcoded stream even when the playhead already sits at its start", () => {
+  // Pointer: the playhead waits at the start, as after stepping onto the segment with the keys.
+  const pointer = fakePlayer({ transcoded: true, time: 10 });
+  pointer.controller.select(segment, "now");
+  assert.deepEqual(pointer.calls, [["play"]]);
+  assert.equal(pointer.player.playing, true);
+
+  // Keyboard: the seek lands at once, and the settled keys start playback without another seek.
+  const keyboard = fakePlayer({ transcoded: true, time: 3 });
+  keyboard.controller.select(segment, "delayed");
+  keyboard.fireTimers();
+  assert.deepEqual(keyboard.calls, [["pause"], ["seek", 10, false], ["play"]]);
+  assert.equal(keyboard.player.playing, true);
+  keyboard.playTo(20.1);
+  assert.deepEqual(keyboard.calls.at(-1), ["pause"]);
+
+  // Replaying a segment that just stopped at its end seeks back to its start, a millisecond later
+  // than last time so that the transcoded stream restarts.
+  const replay = fakePlayer({ transcoded: true, time: 3 });
+  replay.controller.select(segment, "now");
+  replay.playTo(20.1);
+  replay.controller.select(segment, "now");
+  assert.deepEqual(replay.calls.at(-1), ["seek", 10 + ui.PLAY_ON_SELECT_RESEEK_NUDGE_SEC, true]);
+  assert.equal(replay.player.playing, true);
+});
+
 test("playback that the user moves elsewhere is no longer paused at the segment's end", () => {
-  const { calls, controller } = fakePlayer();
+  const { calls, controller, playTo } = fakePlayer();
   controller.select(segment, "now");
-  controller.timeUpdate(12);
-  controller.timeUpdate(45); // the user seeked past the end
-  controller.timeUpdate(12);
-  controller.timeUpdate(20.2);
+  playTo(12);
+  for (let index = 0; index < ui.PLAY_ON_SELECT_MOVED_UPDATES; index += 1) playTo(45 + index / 4);
+  playTo(12);
+  playTo(20.2);
   assert.deepEqual(calls, [["seek", 10, true]]);
 
   const other = fakePlayer();
   other.controller.select(segment, "now");
-  other.controller.timeUpdate(14);
-  other.controller.timeUpdate(2); // the user seeked before the start
-  other.controller.timeUpdate(20.2);
+  other.playTo(14);
+  for (let index = 0; index < ui.PLAY_ON_SELECT_MOVED_UPDATES; index += 1) other.playTo(2 + index / 4);
+  other.playTo(20.2);
   assert.deepEqual(other.calls, [["seek", 10, true]]);
 });
 
-test("a segment whose playhead never arrives gives up playback", () => {
-  const { calls, controller } = fakePlayer();
+test("a stray time update outside the segment does not release its stop", () => {
+  // A transcoded stream can report its old position once while it restarts at the new one.
+  const { calls, controller, playTo } = fakePlayer({ time: 3 });
   controller.select(segment, "now");
-  for (let index = 0; index < ui.PLAY_ON_SELECT_ARRIVAL_UPDATES; index += 1) controller.timeUpdate(50);
-  controller.timeUpdate(15);
-  controller.timeUpdate(20.2);
-  assert.deepEqual(calls, [["seek", 10, true]]);
+  playTo(3);
+  playTo(10.3);
+  playTo(20.1);
+  assert.deepEqual(calls, [["seek", 10, true], ["pause"]]);
 });
 
 test("an open-ended segment plays on without a pause", () => {
-  const { calls, controller } = fakePlayer();
+  const { calls, controller, playTo } = fakePlayer();
   controller.select({ id: 8, startSec: 30, endSec: null }, "now");
-  controller.timeUpdate(30.1);
-  controller.timeUpdate(400);
+  playTo(30.1);
+  playTo(400);
   assert.deepEqual(calls, [["seek", 30, true]]);
 });
 
 test("a keyboard selection seeks at once and plays only after the keys settle", () => {
-  const { calls, controller, fireTimers, timers } = fakePlayer();
+  const { calls, controller, fireTimers, player, playTo, timers } = fakePlayer();
   controller.select(segment, "delayed");
   assert.deepEqual(calls, [["pause"], ["seek", 10, false]]);
+  assert.equal(player.playing, false);
   assert.equal(controller.pending, true);
   assert.equal([...timers.values()][0].delay, ui.PLAY_ON_SELECT_KEYBOARD_DELAY_MS);
 
   controller.select({ id: 9, startSec: 40, endSec: 44 }, "delayed");
   assert.equal(timers.size, 1);
   fireTimers();
-  assert.deepEqual(calls.slice(2), [["pause"], ["seek", 40, false], ["seek", 40, true]]);
+  assert.deepEqual(calls.slice(2), [["pause"], ["seek", 40, false], ["play"]]);
   assert.equal(controller.pending, false);
-  controller.timeUpdate(44.1);
+  assert.equal(player.playing, true);
+  playTo(44.1);
   assert.deepEqual(calls.at(-1), ["pause"]);
+
+  // The user moved the playhead through the player before the keys settled: nothing plays.
+  const moved = fakePlayer();
+  moved.controller.select(segment, "delayed");
+  moved.playTo(55);
+  moved.fireTimers();
+  assert.deepEqual(moved.calls, [["pause"], ["seek", 10, false]]);
+  assert.equal(moved.controller.stopping, false);
 });
 
-test("any other selection or playback input cancels a play that is still waiting", () => {
-  const exempt = fakePlayer();
-  exempt.controller.select(segment, "delayed");
-  exempt.controller.select({ id: 3, startSec: 5, endSec: 6 }, null);
-  assert.equal(exempt.timers.size, 0);
-  exempt.fireTimers();
-  assert.deepEqual(exempt.calls, [["pause"], ["seek", 10, false]]);
+test("a selection that leaves playback alone cancels a waiting play and keeps a playing segment's stop", () => {
+  const waiting = fakePlayer();
+  waiting.controller.select(segment, "delayed");
+  waiting.controller.select({ id: 3, startSec: 5, endSec: 6 }, null);
+  assert.equal(waiting.timers.size, 0);
+  waiting.fireTimers();
+  assert.deepEqual(waiting.calls, [["pause"], ["seek", 10, false]]);
 
-  const cancelled = fakePlayer();
-  cancelled.controller.select(segment, "delayed");
-  cancelled.controller.cancel();
-  assert.equal(cancelled.timers.size, 0);
-  assert.equal(cancelled.controller.pending, false);
+  const pending = fakePlayer();
+  pending.controller.select(segment, "delayed");
+  pending.controller.cancelPending();
+  assert.equal(pending.timers.size, 0);
+  assert.equal(pending.controller.pending, false);
+
+  // A key that finds no other segment, or a Ctrl-click, while the segment plays.
+  const playing = fakePlayer();
+  playing.controller.select(segment, "now");
+  playing.playTo(15);
+  playing.controller.select(segment, null);
+  playing.controller.cancelPending();
+  assert.equal(playing.controller.stopping, true);
+  playing.playTo(20.1);
+  assert.deepEqual(playing.calls, [["seek", 10, true], ["pause"]]);
+});
+
+test("playback input and seeks release playback from the selection", () => {
+  const waiting = fakePlayer();
+  waiting.controller.select(segment, "delayed");
+  waiting.controller.release();
+  assert.equal(waiting.timers.size, 0);
 
   const playing = fakePlayer();
   playing.controller.select(segment, "now");
-  playing.controller.cancel();
-  playing.controller.timeUpdate(10.5);
-  playing.controller.timeUpdate(20.5);
+  playing.controller.release();
+  playing.playTo(10.5);
+  playing.playTo(20.5);
   assert.deepEqual(playing.calls, [["seek", 10, true]]);
 });
 
@@ -127,7 +207,7 @@ test("the editor decides play on select for the selections agreed with the maint
   const selection = sourceByModule["editor/actions/selection.js"];
   assert.match(selection, /playOnSelectRef\?\.current\?\.select\(segment, playOnSelectStart\(\{\s*enabled: playOnSelectEnabled,\s*trigger: playTrigger,\s*additive,\s*rangeSegmentIds,/);
   for (const name of ["replaceSegmentSelection", "selectSegmentCollection", "selectAllVideoSegments"])
-    assert.match(selection, new RegExp(`function ${name}\\([^)]*\\) \\{\\n\\s*playOnSelectRef\\?\\.current\\?\\.cancel\\(\\);`));
+    assert.match(selection, new RegExp(`function ${name}\\([^)]*\\) \\{\\n\\s*playOnSelectRef\\?\\.current\\?\\.cancelPending\\(\\);`));
 
   const shortcuts = sourceByModule["editor/actions/shortcuts.js"];
   assert.match(shortcuts, /findSwimlaneSelection\(swimlanes, selectedSegment\?\.id, direction, currentTime\);\s*if \(target\) selectSegment\(target, \{ focusEditor: true, seekToSegment: false, playTrigger: keyboardPlayTrigger\(target\) \}\)/);
@@ -137,10 +217,12 @@ test("the editor decides play on select for the selections agreed with the maint
   // Selections relative to the playhead, and range extension, leave playback alone.
   for (const finder of ["findSegmentFromPlayhead", "findNearestSegmentInCurrentSwimlane", "findSegmentNearPlayhead", "findSwimlaneRangeSelection"])
     assert.doesNotMatch(shortcuts, new RegExp(`${finder}\\([\\s\\S]{0,260}playTrigger`));
-  assert.match(shortcuts, /if \(shortcut\.id\.startsWith\("video\."\)\) playOnSelectRef\?\.current\?\.cancel\(\);\s*action\(\);/);
+  assert.match(shortcuts, /if \(shortcut\.id\.startsWith\("video\."\)\) playOnSelectRef\?\.current\?\.release\(\);\s*action\(\);/);
+  // Frame steps seek too, and take playback over from the selection.
+  assert.match(shortcuts, /function stepVideoFrames\(frameCount\) \{\s*playOnSelectRef\?\.current\?\.release\(\);/);
 
   const view = sourceByModule["editor/SegmentEditorView.js"];
-  assert.match(view, /selectSegment\(segment, \{ additive: event\.metaKey \|\| event\.ctrlKey, playTrigger: "pointer" \}\)/);
+  assert.match(view, /selectSegment\(segment, \{ additive: event\.metaKey \|\| event\.ctrlKey, playTrigger: event\.shiftKey \? null : "pointer" \}\)/);
   assert.match(view, /onSelect: \(segment, options\) => selectSegment\(segment, \{ \.\.\.options, playTrigger: "pointer" \}\)/);
   assert.match(view, /setQuickSearchOpen\(false\);\s*selectSegment\(segment, \{ focusEditor: true, seekToSegment: false, playTrigger: "pointer" \}\)/);
   assert.match(view, /onReduceSelection: \(segment\) => \{\s*selectSegment\(segment\);/);
@@ -149,6 +231,12 @@ test("the editor decides play on select for the selections agreed with the maint
   assert.match(editor, /loadPlaybackPreferences\(controller\.signal\)\.then\(setPlaybackPreferences\)/);
   assert.match(editor, /playOnSelectEnabled: playbackPreferences\.playOnSelect/);
   assert.match(editor, /setCurrentTime: trackPlayerTime/);
+  assert.match(editor, /play: \(\) => playbackControlsRef\.current\?\.play\(\),/);
+  // Seeks on the timeline, the ruler and shot boundaries included, take playback over; leaving the video does too.
+  assert.match(editor, /function seekFromTimeline\(time\) \{\s*playOnSelectRef\.current\?\.release\(\);\s*seekRef\.current\?\.\(time, false\);/);
+  assert.match(view, /onSeekTime: seekFromTimeline,/);
+  assert.match(editor, /useEffect\(\(\) => \(\) => playOnSelectRef\.current\?\.release\(\), \[video\.id\]\);/);
+  assert.match(editor, /if \(selectedSegmentId == null\) playOnSelectRef\.current\?\.cancelPending\(\);/);
 });
 
 test("the play on select setting is stored for the user and off until it loads", () => {

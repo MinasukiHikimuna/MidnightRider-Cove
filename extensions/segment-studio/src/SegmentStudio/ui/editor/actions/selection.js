@@ -12,7 +12,7 @@ function createSelectionActions(context) {
     }
 
     function replaceSegmentSelection(segmentId) {
-      playOnSelectRef?.current?.cancel();
+      playOnSelectRef?.current?.cancelPending();
       setSelectedSegmentId(segmentId);
       setSelectedSegmentIds(segmentId == null ? [] : [segmentId]);
       selectionAnchorIdRef.current = segmentId;
@@ -51,7 +51,7 @@ function createSelectionActions(context) {
     }
 
     function selectSegmentCollection(segmentIds) {
-      playOnSelectRef?.current?.cancel();
+      playOnSelectRef?.current?.cancelPending();
       const next = updateSegmentCollectionSelection(
         selectedSegmentIds,
         selectedSegmentId,
@@ -68,7 +68,7 @@ function createSelectionActions(context) {
     }
 
     function selectAllVideoSegments() {
-      playOnSelectRef?.current?.cancel();
+      playOnSelectRef?.current?.cancelPending();
       const segmentIds = selectAllVideoSegmentIds(segments);
       const activeSegmentId = segmentIds.includes(selectedSegmentId)
         ? selectedSegmentId

@@ -14,6 +14,7 @@ function createShortcutHandler(context) {
   }
 
   function stepVideoFrames(frameCount) {
+    playOnSelectRef?.current?.release();
     playbackControlsRef.current?.pause();
     playbackControlsRef.current?.seekBy(frameStepSeconds(frameCount, videoFrameRate));
   }
@@ -169,7 +170,7 @@ function createShortcutHandler(context) {
       if (shortcut.id === "system.deleteRejected") action = () => deleteRejectedSegments();
       if (!action) return;
       // Playback commands take over from a selection that is about to play or is playing.
-      if (shortcut.id.startsWith("video.")) playOnSelectRef?.current?.cancel();
+      if (shortcut.id.startsWith("video.")) playOnSelectRef?.current?.release();
       action();
     }
 

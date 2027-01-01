@@ -171,11 +171,17 @@ function SegmentEditor({ detail, onDetailChange, onConflict: onConflictProjectio
   if (playOnSelectRef.current == null)
     playOnSelectRef.current = createPlayOnSelectController({
       seek: (time, play) => seekRef.current?.(time, play),
+      play: () => playbackControlsRef.current?.play(),
       pause: () => playbackControlsRef.current?.pause(),
     });
   function trackPlayerTime(time) {
     setCurrentTime(time);
     playOnSelectRef.current?.timeUpdate(time);
+  }
+  // A seek the user makes on the timeline takes playback over from a selection.
+  function seekFromTimeline(time) {
+    playOnSelectRef.current?.release();
+    seekRef.current?.(time, false);
   }
   const shortcutHandlerRef = useRef(null);
   const pendingInitialSeekRef = useRef(initialSegmentId);
@@ -376,9 +382,9 @@ function SegmentEditor({ detail, onDetailChange, onConflict: onConflictProjectio
     loadPlaybackPreferences(controller.signal).then(setPlaybackPreferences).catch(() => {});
     return () => controller.abort();
   }, []);
-  useEffect(() => () => playOnSelectRef.current?.cancel(), [video.id]);
+  useEffect(() => () => playOnSelectRef.current?.release(), [video.id]);
   useEffect(() => {
-    if (selectedSegmentId == null) playOnSelectRef.current?.cancel();
+    if (selectedSegmentId == null) playOnSelectRef.current?.cancelPending();
   }, [selectedSegmentId]);
 
   useEffect(() => {
@@ -1141,6 +1147,7 @@ function SegmentEditor({ detail, onDetailChange, onConflict: onConflictProjectio
     editorHeldByOtherWork,
     segmentCreationPending,
     acquireSaveLock,
+    seekFromTimeline,
     seekRef,
     segmentGroups,
     segmentRailLayout,
