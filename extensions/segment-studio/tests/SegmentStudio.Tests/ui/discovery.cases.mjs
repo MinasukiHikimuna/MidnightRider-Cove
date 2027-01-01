@@ -168,7 +168,7 @@ test("video discovery uses Cove's video search, criteria, and sorts", () => {
   assert.match(discovery, /requestJson\("\/videos\/segment-counts", \{\n      method: "POST"/);
   assert.match(discovery, /savedFilterScope:\s*DISCOVERY_SAVED_FILTER_SCOPE/);
   assert.match(discovery, /getDefaultFilter\(DISCOVERY_SAVED_FILTER_SCOPE\)/);
-  assert.match(discovery, /defaultObjectFilter:\s*forMode\(migrateLegacyDiscoveryFilter\(saved\.objectFilter \|\| \{\}, \{ fullMode: showReviewStates \}\)/);
+  assert.match(discovery, /defaultObjectFilter:\s*migrateLegacyDiscoveryFilter\(saved\.objectFilter \|\| \{\}, \{ fullMode: showReviewStates \}\)/);
   assert.match(discovery, /setObjectFilter\(next\); setFilter\(\{ \.\.\.filter, page: 1 \}\)/);
   assert.doesNotMatch(discovery, /setDisplayMode\("grid"\)|q: ""/);
   assert.doesNotMatch(discovery, /initialState:/);
@@ -767,7 +767,40 @@ test("Basic mode drops the Full-only video filters instead of showing an empty l
 
   const page = sourceByModule["discovery/SegmentStudioDiscoveryPage.js"];
   assert.match(page, /const forMode = \(objectFilter\) => showReviewStates \? objectFilter : withoutFullOnlyDiscoveryFilters\(objectFilter\);/);
-  assert.match(page, /defaultObjectFilter: forMode\(migrateLegacyDiscoveryFilter\(/);
+  // A saved default reaches the page unchanged, so the filter effect removes its Full-only filters and says so.
+  assert.doesNotMatch(page, /defaultObjectFilter: forMode/);
   assert.match(page, /const migratedObjectFilter = forMode\(legacyMigrated\);\s*if \(migratedObjectFilter !== legacyMigrated\) setFullOnlyFiltersRemoved\(true\);/);
   assert.match(page, /"Review state and shot boundary filters need Full mode, so they were removed\./);
+});
+
+test("Basic mode drops the Full-only video filters inside advanced filter groups too", () => {
+  const criterion = (filterId, value = true) => ({ extensionId: "com.midnightrider.segment-studio", filterId, modifier: "equals", value });
+  const tags = { tagsCriterion: { modifier: "INCLUDES", value: [3] } };
+  const filter = {
+    _filterExpression: {
+      operator: "AND",
+      children: [
+        { filter: { extensionCriteria: [criterion("review-state", "approved")] } },
+        { filter: { ...tags, extensionCriteria: [criterion("has-shot-boundaries"), criterion("has-segments")] } },
+        { group: { operator: "OR", _savedFilter: { id: 4, name: "Saved" }, children: [{ filter: { extensionCriteria: [criterion("has-shot-boundaries")] } }] } },
+        { group: { operator: "NOT", children: [{ filter: tags }] } },
+      ],
+    },
+  };
+  assert.deepEqual(ui.withoutFullOnlyDiscoveryFilters(filter), {
+    _filterExpression: {
+      operator: "AND",
+      children: [
+        { filter: { ...tags, extensionCriteria: [criterion("has-segments")] } },
+        { group: { operator: "NOT", children: [{ filter: tags }] } },
+      ],
+    },
+  });
+  // An advanced filter of nothing but Full-only filters goes away entirely.
+  assert.deepEqual(ui.withoutFullOnlyDiscoveryFilters({
+    extensionCriteria: [criterion("has-segments")],
+    _filterExpression: { operator: "AND", children: [{ filter: { extensionCriteria: [criterion("review-state", "rejected")] } }] },
+  }), { extensionCriteria: [criterion("has-segments")] });
+  const untouched = { _filterExpression: { operator: "AND", children: [{ filter: tags }] } };
+  assert.equal(ui.withoutFullOnlyDiscoveryFilters(untouched), untouched);
 });

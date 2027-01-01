@@ -41,7 +41,8 @@ function SegmentStudioDiscoveryPage({
     return saved ? {
       ...DISCOVERY_URL_OPTIONS,
       defaultFilter: migrateLegacyDiscoverySort({ ...DISCOVERY_URL_OPTIONS.defaultFilter, ...(saved.findFilter || {}) }),
-      defaultObjectFilter: forMode(migrateLegacyDiscoveryFilter(saved.objectFilter || {}, { fullMode: showReviewStates })),
+      // The filter effect below removes Full-only filters from a saved default too, and says so.
+      defaultObjectFilter: migrateLegacyDiscoveryFilter(saved.objectFilter || {}, { fullMode: showReviewStates }),
       defaultDisplayMode: DISCOVERY_URL_OPTIONS.allowedDisplayModes.includes(savedDisplayMode) ? savedDisplayMode : DISCOVERY_URL_OPTIONS.defaultDisplayMode,
     } : DISCOVERY_URL_OPTIONS;
   }, []);

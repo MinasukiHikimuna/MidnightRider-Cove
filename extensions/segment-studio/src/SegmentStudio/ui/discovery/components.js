@@ -108,19 +108,55 @@ export function migrateLegacyDiscoveryFilter(objectFilter = {}, { fullMode = tru
 // video, so a link or saved view that carries one would show an empty list without a reason.
 export const FULL_ONLY_DISCOVERY_FILTERS = Object.freeze(["review-state", "has-shot-boundaries"]);
 
+// Where Cove keeps an advanced filter's groups in a list's object filter.
+const FILTER_EXPRESSION_KEY = "_filterExpression";
+
+const isFullOnlyCriterion = (criterion) => criterion?.extensionId === SEGMENT_STUDIO_EXTENSION_ID
+  && FULL_ONLY_DISCOVERY_FILTERS.includes(criterion.filterId);
+
+// One group of an advanced filter without the Full-only filters, or null when nothing is left of it.
+function withoutFullOnlyInExpression(expression) {
+  if (!expression || typeof expression !== "object" || !Array.isArray(expression.children)) return expression;
+  let changed = false;
+  const children = [];
+  for (const child of expression.children) {
+    if (child?.filter && typeof child.filter === "object") {
+      const filter = withoutFullOnlyDiscoveryFilters(child.filter);
+      if (filter === child.filter) children.push(child);
+      else {
+        changed = true;
+        // A condition that held only Full-only filters goes with them.
+        if (Object.keys(filter).length > 0) children.push({ ...child, filter });
+      }
+    } else if (child?.group) {
+      const group = withoutFullOnlyInExpression(child.group);
+      if (group === child.group) children.push(child);
+      else {
+        changed = true;
+        if (group) children.push({ ...child, group });
+      }
+    } else children.push(child);
+  }
+  if (!changed) return expression;
+  return children.length > 0 ? { ...expression, children } : null;
+}
+
 /**
- * The object filter without Segment Studio's Full-only filters, for Basic mode. Returns the same
- * object when it has none, so callers can tell whether anything was removed.
+ * The object filter without Segment Studio's Full-only filters, for Basic mode, in the advanced
+ * filter's groups too. Returns the same object when it has none, so callers can tell whether
+ * anything was removed.
  */
 export function withoutFullOnlyDiscoveryFilters(objectFilter = {}) {
   const criteria = Array.isArray(objectFilter.extensionCriteria) ? objectFilter.extensionCriteria : [];
-  const fullOnly = (criterion) => criterion?.extensionId === SEGMENT_STUDIO_EXTENSION_ID
-    && FULL_ONLY_DISCOVERY_FILTERS.includes(criterion.filterId);
-  if (!criteria.some(fullOnly)) return objectFilter;
+  const expression = objectFilter[FILTER_EXPRESSION_KEY];
+  const nextExpression = withoutFullOnlyInExpression(expression);
+  if (!criteria.some(isFullOnlyCriterion) && nextExpression === expression) return objectFilter;
   const next = { ...objectFilter };
-  const kept = criteria.filter((criterion) => !fullOnly(criterion));
+  const kept = criteria.filter((criterion) => !isFullOnlyCriterion(criterion));
   if (kept.length > 0) next.extensionCriteria = kept;
   else delete next.extensionCriteria;
+  if (nextExpression) next[FILTER_EXPRESSION_KEY] = nextExpression;
+  else delete next[FILTER_EXPRESSION_KEY];
   return next;
 }
 
