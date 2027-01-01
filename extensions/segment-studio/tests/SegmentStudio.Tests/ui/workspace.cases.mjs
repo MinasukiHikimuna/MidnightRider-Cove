@@ -187,7 +187,7 @@ test("Browse sends a slotted performer with its slot and Cove's camelCase modifi
   assert.equal(ui.performInitialSegmentSeek(8, [{ id: 9, startSec: 12.75 }], (seconds) => seeks.push(seconds)), false);
   assert.deepEqual(seeks, [[12.75, false]]);
   assert.match(source, /pendingInitialSeekRef = useRef\(initialSegmentId\)/);
-  assert.match(source, /performInitialSegmentSeek\(pendingInitialSeekRef\.current, segments, seek\)/);
+  assert.match(source, /performInitialSegmentSeek\(pendingInitialSeekRef\.current, segments, seekRef\.current\)/);
   assert.match(source, /seekRef\.current\?\.\(segment\.startSec, false\)/);
   assert.match(source, /pendingInitialSeekRef\.current = null/);
   assert.match(source, /clip: \{ start: item\.startSec, end: browseClipEnd\(item\)/);

@@ -171,12 +171,21 @@ function SegmentEditor({ detail, onDetailChange, onConflict: onConflictProjectio
   if (playOnSelectRef.current == null)
     playOnSelectRef.current = createPlayOnSelectController({
       seek: (time, play) => seekRef.current?.(time, play),
-      play: () => playbackControlsRef.current?.play(),
+      // A play that a pause or a stream restart interrupts rejects; that is expected while keys step on.
+      play: () => { Promise.resolve(playbackControlsRef.current?.play()).catch(() => {}); },
       pause: () => playbackControlsRef.current?.pause(),
     });
   function trackPlayerTime(time) {
     setCurrentTime(time);
     playOnSelectRef.current?.timeUpdate(time);
+  }
+  // Every seek in the editor goes through here, so play on select knows the time the stream last
+  // restarted at, also after the seek to a linked segment and the jump to a segment's start.
+  function registerSeek(seek) {
+    seekRef.current = (time, play) => {
+      playOnSelectRef.current?.noteSeek(time);
+      return seek(time, play);
+    };
   }
   // A seek the user makes on the timeline takes playback over from a selection.
   function seekFromTimeline(time) {
@@ -1148,6 +1157,7 @@ function SegmentEditor({ detail, onDetailChange, onConflict: onConflictProjectio
     segmentCreationPending,
     acquireSaveLock,
     seekFromTimeline,
+    registerSeek,
     seekRef,
     segmentGroups,
     segmentRailLayout,

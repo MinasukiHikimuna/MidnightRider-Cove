@@ -70,7 +70,8 @@ function createPlayOnSelectController({
   let target = null;
   let movedUpdates = 0;
   let playheadSec = null;
-  let lastSeekSec = null;
+  // The time the last seek asked for, whoever made it. A stream starts at 0 before any seek.
+  let lastSeekSec = 0;
 
   function cancelPending() {
     if (pendingTimer != null) clearTimer(pendingTimer);
@@ -78,7 +79,7 @@ function createPlayOnSelectController({
   }
 
   function seekTo(startSec, play) {
-    const time = lastSeekSec != null && Math.abs(lastSeekSec - startSec) < PLAY_ON_SELECT_RESEEK_NUDGE_SEC / 2
+    const time = Math.abs(lastSeekSec - startSec) < PLAY_ON_SELECT_RESEEK_NUDGE_SEC / 2
       ? startSec + PLAY_ON_SELECT_RESEEK_NUDGE_SEC
       : startSec;
     lastSeekSec = time;
@@ -124,6 +125,11 @@ function createPlayOnSelectController({
     },
     /** Cancels a play that is still waiting, and keeps the stop of a segment that is playing. */
     cancelPending,
+    /** Records a seek made anywhere in the editor, so a later seek to the same time still restarts the stream. */
+    noteSeek(time) {
+      const value = Number(time);
+      if (Number.isFinite(value)) lastSeekSec = value;
+    },
     /** Cancels a waiting play and lets playback run on, for transport input, seeks and leaving. */
     release() {
       cancelPending();

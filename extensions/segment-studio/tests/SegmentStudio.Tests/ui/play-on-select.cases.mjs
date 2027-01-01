@@ -45,7 +45,14 @@ function fakePlayer({ transcoded = false, time = 0 } = {}) {
   };
   // Playback moving on, as the player's own time updates report it.
   const playTo = (value) => report(value);
-  return { calls, controller, fireTimers, player, playTo, timers };
+  // A seek made elsewhere in the editor, which the editor reports to the controller.
+  const seekElsewhere = (value) => {
+    controller.noteSeek(value);
+    report(value);
+    if (transcoded && value === player.streamStart) return;
+    player.streamStart = value;
+  };
+  return { calls, controller, fireTimers, player, playTo, seekElsewhere, timers };
 }
 
 const segment = { id: 7, startSec: 10, endSec: 20 };
@@ -101,6 +108,27 @@ test("a segment plays on a transcoded stream even when the playhead already sits
   replay.controller.select(segment, "now");
   assert.deepEqual(replay.calls.at(-1), ["seek", 10 + ui.PLAY_ON_SELECT_RESEEK_NUDGE_SEC, true]);
   assert.equal(replay.player.playing, true);
+});
+
+test("a replay restarts a transcoded stream that another seek or play started at the segment's start", () => {
+  // The editor opened at the segment from a link, then the user clicks it twice.
+  const linked = fakePlayer({ transcoded: true });
+  linked.seekElsewhere(10);
+  linked.controller.select(segment, "now");
+  assert.deepEqual(linked.calls, [["play"]]);
+  linked.playTo(20.1);
+  linked.controller.select(segment, "now");
+  assert.deepEqual(linked.calls.slice(1), [["pause"], ["seek", 10 + ui.PLAY_ON_SELECT_RESEEK_NUDGE_SEC, true]]);
+  assert.equal(linked.player.playing, true);
+
+  // A segment at 0:00, where every stream starts before the first seek.
+  const opening = fakePlayer({ transcoded: true, time: 0 });
+  const first = { id: 1, startSec: 0, endSec: 4 };
+  opening.controller.select(first, "now");
+  opening.playTo(4.1);
+  opening.controller.select(first, "now");
+  assert.deepEqual(opening.calls, [["play"], ["pause"], ["seek", ui.PLAY_ON_SELECT_RESEEK_NUDGE_SEC, true]]);
+  assert.equal(opening.player.playing, true);
 });
 
 test("playback that the user moves elsewhere is no longer paused at the segment's end", () => {
@@ -231,10 +259,14 @@ test("the editor decides play on select for the selections agreed with the maint
   assert.match(editor, /loadPlaybackPreferences\(controller\.signal\)\.then\(setPlaybackPreferences\)/);
   assert.match(editor, /playOnSelectEnabled: playbackPreferences\.playOnSelect/);
   assert.match(editor, /setCurrentTime: trackPlayerTime/);
-  assert.match(editor, /play: \(\) => playbackControlsRef\.current\?\.play\(\),/);
+  assert.match(editor, /play: \(\) => \{ Promise\.resolve\(playbackControlsRef\.current\?\.play\(\)\)\.catch\(\(\) => \{\}\); \},/);
   // Seeks on the timeline, the ruler and shot boundaries included, take playback over; leaving the video does too.
   assert.match(editor, /function seekFromTimeline\(time\) \{\s*playOnSelectRef\.current\?\.release\(\);\s*seekRef\.current\?\.\(time, false\);/);
   assert.match(view, /onSeekTime: seekFromTimeline,/);
+  // Every editor seek reaches the controller, so a replay after the linked segment's seek restarts the stream.
+  assert.match(editor, /function registerSeek\(seek\) \{\s*seekRef\.current = \(time, play\) => \{\s*playOnSelectRef\.current\?\.noteSeek\(time\);/);
+  assert.match(view, /onSeekRegister: \(seek\) => \{\s*registerSeek\(seek\);/);
+  assert.doesNotMatch(view, /seekRef\.current = /);
   assert.match(editor, /useEffect\(\(\) => \(\) => playOnSelectRef\.current\?\.release\(\), \[video\.id\]\);/);
   assert.match(editor, /if \(selectedSegmentId == null\) playOnSelectRef\.current\?\.cancelPending\(\);/);
 });
