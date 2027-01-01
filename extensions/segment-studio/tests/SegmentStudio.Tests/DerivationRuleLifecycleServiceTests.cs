@@ -697,6 +697,7 @@ public sealed class DerivationRuleLifecycleServiceTests
     {
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.IgnoreCoveJsonColumns();
             modelBuilder.Ignore<Group>();
             modelBuilder.Entity<Tag>(builder =>
             {
@@ -758,6 +759,7 @@ public sealed class DerivationRuleLifecycleServiceTests
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.IgnoreCoveJsonColumns();
             modelBuilder.Ignore<Group>();
             modelBuilder.Entity<Video>(builder =>
             {

@@ -666,6 +666,7 @@ public sealed class AiTaggingProjectionServiceTests
     {
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.IgnoreCoveJsonColumns();
             modelBuilder.Entity<BaseFileEntity>().HasKey(file => file.Id);
             modelBuilder.Entity<BaseFileEntity>().HasDiscriminator<string>("FileType")
                 .HasValue<BaseFileEntity>("Base")

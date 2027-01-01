@@ -355,6 +355,7 @@ public sealed class SegmentGroupServiceTests
     {
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.IgnoreCoveJsonColumns();
             modelBuilder.Entity<Tag>(builder =>
             {
                 builder.HasKey(tag => tag.Id);

@@ -1193,6 +1193,7 @@ Occurrence(video: 2, performer: 1, tag: 41));
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
+            builder.IgnoreCoveJsonColumns();
             builder.Ignore<Group>();
             builder.Entity<Tag>().HasKey(item => item.Id);
             builder.Entity<Tag>().HasQueryFilter(item => allowedTagId == null || item.Id == allowedTagId);

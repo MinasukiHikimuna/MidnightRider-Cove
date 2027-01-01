@@ -227,6 +227,7 @@ public sealed class SegmentStudioVideoFiltersTests
     {
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.IgnoreCoveJsonColumns();
             modelBuilder.Entity<Video>(builder =>
             {
                 builder.HasKey(video => video.Id);

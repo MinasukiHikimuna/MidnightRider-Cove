@@ -3977,6 +3977,7 @@ public sealed class SegmentOwnershipTransitionServiceTests
     {
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.IgnoreCoveJsonColumns();
             modelBuilder.Ignore<Group>();
             modelBuilder.Entity<Video>(builder => { builder.ToTable("videos"); builder.HasKey(video => video.Id); builder.Ignore(video => video.PrimaryFile); builder.Ignore(video => video.Studio); builder.Ignore(video => video.ParentVideo); builder.Ignore(video => video.ChildVideos); builder.Ignore(video => video.Urls); builder.Ignore(video => video.Files); builder.Ignore(video => video.VideoTags); builder.Ignore(video => video.VideoPerformers); builder.Ignore(video => video.VideoGalleries); builder.Ignore(video => video.GroupItems); builder.Ignore(video => video.RemoteIds); builder.Ignore(video => video.PlayHistory); });
             modelBuilder.Entity<Tag>(builder => { builder.ToTable("tags"); builder.HasKey(tag => tag.Id); builder.Ignore(tag => tag.TagGroup); builder.Ignore(tag => tag.Aliases); builder.Ignore(tag => tag.ParentRelations); builder.Ignore(tag => tag.ChildRelations); builder.Ignore(tag => tag.RemoteIds); builder.Ignore(tag => tag.VideoTags); builder.Ignore(tag => tag.PerformerTags); builder.Ignore(tag => tag.ImageTags); builder.Ignore(tag => tag.GalleryTags); builder.Ignore(tag => tag.StudioTags); builder.Ignore(tag => tag.GroupTags); });
