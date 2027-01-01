@@ -178,6 +178,13 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                 "The embedded Segment Studio browse creation-order index migration is missing.");
         using var browseCreatedIndexReader = new StreamReader(browseCreatedIndexStream);
         Migration("007_browse_created_index", browseCreatedIndexReader.ReadToEnd());
+
+        using var playOnSelectStream = typeof(SegmentStudioExtension).Assembly
+            .GetManifestResourceStream("SegmentStudio.SegmentStudioPlayOnSelect.sql")
+            ?? throw new InvalidOperationException(
+                "The embedded Segment Studio play-on-select preference migration is missing.");
+        using var playOnSelectReader = new StreamReader(playOnSelectStream);
+        Migration("008_play_on_select", playOnSelectReader.ReadToEnd());
     }
 
     public override UIManifest GetUIManifest()
@@ -866,6 +873,23 @@ public sealed class SegmentStudioExtension : FullExtensionBase, IPermissionContr
                         return Results.BadRequest(new { error = exception.Message });
                     }
                 })
+            .RequireCovePermission(Permissions.SegmentsRead);
+
+        endpoints.MapGet(
+                "/api/plugins/segment-studio/preferences/playback",
+                async (DbContext db, ICurrentPrincipalAccessor principalAccessor, CancellationToken ct) =>
+                    principalAccessor.Current?.UserId is int userId
+                        ? Results.Ok(await SegmentStudioUserPreferenceService.GetPlaybackAsync(db, userId, ct))
+                        : Results.Unauthorized())
+            .RequireCovePermission(Permissions.SegmentsRead);
+
+        endpoints.MapPut(
+                "/api/plugins/segment-studio/preferences/playback",
+                async (SegmentStudioPlaybackPreferences request, DbContext db,
+                    ICurrentPrincipalAccessor principalAccessor, CancellationToken ct) =>
+                    principalAccessor.Current?.UserId is int userId
+                        ? Results.Ok(await SegmentStudioUserPreferenceService.SetPlaybackAsync(db, userId, request, ct))
+                        : Results.Unauthorized())
             .RequireCovePermission(Permissions.SegmentsRead);
 
         endpoints.MapGet(

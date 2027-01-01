@@ -392,14 +392,17 @@ test("disabled endpoint navigation moves focus to the opposite toolbar action", 
   assert.equal(focused, true);
 });
 
-test("segment selection does not move or autoplay the playhead", () => {
+test("segment selection moves the playhead only through play on select, which is off by default", () => {
   assert.match(source, /function selectSegment\(segment, \{[\s\S]*focusEditor = false,[\s\S]*seekToSegment = false,[\s\S]*additive = false,[\s\S]*rangeSegmentIds = null,[\s\S]*\} = \{\}\)/);
   assert.match(source, /if \(seekToSegment\) seekRef\.current\?\.\(segment\.startSec, false\)/);
+  // Play previous or next segment, and the three selections relative to the playhead, never hand playback to play on select.
   const keyboardSelections = source.match(/selectSegment\(target, \{ focusEditor: true, seekToSegment: false \}\)/g) || [];
-  assert.equal(keyboardSelections.length, 5);
-  assert.match(source, /selectSegment\(target, \{ focusEditor: !invocation\.preserveFocus, seekToSegment: false \}\)/);
-  assert.match(source, /onClick: \(event\) => selectSegment\(segment, \{ additive: event\.metaKey \|\| event\.ctrlKey \}\)/);
-  assert.match(source, /onSelect: \(segment, options\) => selectSegment\(segment, options\)/);
+  assert.equal(keyboardSelections.length, 4);
+  assert.match(source, /selectSegment\(target, \{ focusEditor: true, seekToSegment: false, playTrigger: keyboardPlayTrigger\(target\) \}\)/);
+  assert.match(source, /selectSegment\(target, \{ focusEditor: !invocation\.preserveFocus, seekToSegment: false, playTrigger: keyboardPlayTrigger\(target\) \}\)/);
+  assert.match(source, /onClick: \(event\) => selectSegment\(segment, \{ additive: event\.metaKey \|\| event\.ctrlKey, playTrigger: "pointer" \}\)/);
+  assert.match(source, /onSelect: \(segment, options\) => selectSegment\(segment, \{ \.\.\.options, playTrigger: "pointer" \}\)/);
+  assert.deepEqual(ui.DEFAULT_PLAYBACK_PREFERENCES, { playOnSelect: false });
   assert.match(source, /seekRef\.current\?\.\(selectedSegment\.startSec, true\)/);
 });
 

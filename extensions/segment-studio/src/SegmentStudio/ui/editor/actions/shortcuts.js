@@ -5,7 +5,13 @@ import { clampTimelineZoom, findNearestSegmentInCurrentSwimlane, findSegmentFrom
 import { readTimingClipboard, writeTimingClipboard } from "../model/layout.js";
 
 function createShortcutHandler(context) {
-  const { allSwimlanes, applyShortcutTiming, centerTimelineRef, compatibilityMode, createSegment, currentTime, deleteRejectedSegments, displayedSelectedSegment, duplicateSegment, editorLayout, editorRef, emptyRecyclingBin, lineage, mediaDuration, mergeSelectedSwimlane, moveToBin, mutateShotBoundary, openPublishApprovedDialog, playbackControlsRef, playbackShortcutConfig, saveSelectedReviewState, seekRef, segmentGroupKeys, selectSegment, selectedSegment, selectedSegmentGroupForSegment, selectedSegmentGroupKey, selectedSegments, setCollapsedSegmentGroups, setIncorrectExamplesOpen, setQuickSearchOpen, setSaveMessage, setSelectedSegmentGroupKey, setTagEditing, setTimelineZoom, shotBoundaries, slotButtonRef, splitSegment, swimlanes, timelineDuration, toggleIncorrectExample, toggleSegmentGroup, updateTimelineRatio, videoFrameRate, visibleSegments } = context;
+  const { allSwimlanes, applyShortcutTiming, centerTimelineRef, compatibilityMode, createSegment, currentTime, deleteRejectedSegments, displayedSelectedSegment, duplicateSegment, editorLayout, editorRef, emptyRecyclingBin, lineage, mediaDuration, mergeSelectedSwimlane, moveToBin, mutateShotBoundary, openPublishApprovedDialog, playOnSelectRef, playbackControlsRef, playbackShortcutConfig, saveSelectedReviewState, seekRef, segmentGroupKeys, selectSegment, selectedSegment, selectedSegmentGroupForSegment, selectedSegmentGroupKey, selectedSegments, setCollapsedSegmentGroups, setIncorrectExamplesOpen, setQuickSearchOpen, setSaveMessage, setSelectedSegmentGroupKey, setTagEditing, setTimelineZoom, shotBoundaries, slotButtonRef, splitSegment, swimlanes, timelineDuration, toggleIncorrectExample, toggleSegmentGroup, updateTimelineRatio, videoFrameRate, visibleSegments } = context;
+
+  // A key that finds no other segment, at the end of a swimlane for example, keeps the selection
+  // and leaves playback alone instead of replaying the segment.
+  function keyboardPlayTrigger(target) {
+    return target.id === selectedSegment?.id ? null : "keyboard";
+  }
 
   function stepVideoFrames(frameCount) {
     playbackControlsRef.current?.pause();
@@ -56,7 +62,7 @@ function createShortcutHandler(context) {
       if (shortcut.id.startsWith("navigation.swimlane")) action = () => {
         const direction = shortcut.id.slice("navigation.swimlane".length).toLowerCase();
         const target = findSwimlaneSelection(swimlanes, selectedSegment?.id, direction, currentTime);
-        if (target) selectSegment(target, { focusEditor: true, seekToSegment: false });
+        if (target) selectSegment(target, { focusEditor: true, seekToSegment: false, playTrigger: keyboardPlayTrigger(target) });
       };
       if (shortcut.id === "navigation.extendSwimlaneLeft" || shortcut.id === "navigation.extendSwimlaneRight") action = () => {
         const range = findSwimlaneRangeSelection(
@@ -94,7 +100,7 @@ function createShortcutHandler(context) {
           shortcut.id.startsWith("navigation.previous") ? -1 : 1,
           shortcut.id.endsWith("Global"),
         );
-        if (target) selectSegment(target, { focusEditor: !invocation.preserveFocus, seekToSegment: false });
+        if (target) selectSegment(target, { focusEditor: !invocation.preserveFocus, seekToSegment: false, playTrigger: keyboardPlayTrigger(target) });
       };
       if (shortcut.id === "navigation.nextTouchingPlayhead" || shortcut.id === "navigation.previousTouchingPlayhead") action = () => {
         const target = findSegmentNearPlayhead(swimlanes, currentTime, shortcut.id === "navigation.previousTouchingPlayhead" ? -1 : 1, selectedSegment?.id);
@@ -162,6 +168,8 @@ function createShortcutHandler(context) {
       if (shortcut.id === "system.emptyBin") action = () => emptyRecyclingBin();
       if (shortcut.id === "system.deleteRejected") action = () => deleteRejectedSegments();
       if (!action) return;
+      // Playback commands take over from a selection that is about to play or is playing.
+      if (shortcut.id.startsWith("video.")) playOnSelectRef?.current?.cancel();
       action();
     }
 

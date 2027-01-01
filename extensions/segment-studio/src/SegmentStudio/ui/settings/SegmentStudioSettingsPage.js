@@ -25,12 +25,17 @@ import { PerformerSlotOverviewSettings } from "./PerformerSlotOverviewSettings.j
 
 import { SegmentStudioModeSelector } from "../shared/navigation.js";
 
+import { loadPlaybackPreferences, savePlaybackPreferences } from "../shared/playback.js";
+
 function SegmentStudioSettingsPage({ onNavigate, profile, onProfileChange }) {
   const [activeSettingsTab, setActiveSettingsTab] = useState("general");
   const [groups, setGroups] = useState([]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [confirmMerges, setConfirmMerges] = useState(readMergeConfirmationPreference);
+  // Null until the server answers, so the checkbox never shows a guess.
+  const [playOnSelect, setPlayOnSelect] = useState(null);
+  const [playbackSaving, setPlaybackSaving] = useState(false);
   const settingsTabs = visibleSegmentStudioSettingsTabs(profile);
   const visibleSettingsTabKeys = settingsTabs.map(([key]) => key);
 
@@ -50,6 +55,29 @@ function SegmentStudioSettingsPage({ onNavigate, profile, onProfileChange }) {
       .catch((error) => { if (error.name !== "AbortError") setMessage(error.message || "Unable to load tag groups."); });
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadPlaybackPreferences(controller.signal)
+      .then((loaded) => setPlayOnSelect(loaded.playOnSelect))
+      .catch((error) => { if (error.name !== "AbortError") setMessage(error.message || "Unable to load playback settings."); });
+    return () => controller.abort();
+  }, []);
+
+  async function savePlayOnSelect(next) {
+    const previous = playOnSelect;
+    setPlayOnSelect(next);
+    setPlaybackSaving(true);
+    setMessage("");
+    try {
+      setPlayOnSelect((await savePlaybackPreferences({ playOnSelect: next })).playOnSelect);
+    } catch (error) {
+      setPlayOnSelect(previous);
+      setMessage(error.message || "Unable to save playback settings.");
+    } finally {
+      setPlaybackSaving(false);
+    }
+  }
 
   async function saveMode(nextMode) {
     if (nextMode === profile.requestedMode) return;
@@ -183,6 +211,24 @@ function SegmentStudioSettingsPage({ onNavigate, profile, onProfileChange }) {
           h("span", { key: "label", className: "block text-sm font-medium text-foreground" }, "Confirm segment merges"),
           h("span", { key: "description", className: "block text-xs text-secondary" },
             "Show the merge summary before permanently replacing selected segments."),
+        ]),
+      ]),
+    ]),
+    h("section", { key: "playback", hidden: activeSettingsTab !== "general", className: "space-y-3 rounded-lg border border-border bg-surface p-4" }, [
+      h("h2", { key: "title", className: "text-lg font-semibold text-foreground" }, "Playback"),
+      h("label", { key: "play-on-select", className: "flex items-start gap-3" }, [
+        h("input", {
+          key: "input",
+          type: "checkbox",
+          checked: playOnSelect === true,
+          disabled: playOnSelect == null || playbackSaving,
+          onChange: (event) => savePlayOnSelect(event.target.checked),
+          className: "mt-0.5 h-4 w-4 accent-[var(--color-accent)]",
+        }),
+        h("span", { key: "copy", className: "space-y-0.5" }, [
+          h("span", { key: "label", className: "block text-sm font-medium text-foreground" }, "Play a segment when I select it"),
+          h("span", { key: "description", className: "block text-xs text-secondary" },
+            "In the editor, clicking a segment, or moving to it with the selection keys (the arrow keys by default), plays it from its start and stops at its end. Selecting several segments, or a segment relative to the playhead, leaves playback alone. This setting follows your user account."),
         ]),
       ]),
     ]),

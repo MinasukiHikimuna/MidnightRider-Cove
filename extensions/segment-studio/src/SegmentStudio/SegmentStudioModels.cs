@@ -415,8 +415,13 @@ public sealed class SegmentStudioUserPreference
 {
     public int UserId { get; set; }
     public string Mode { get; set; } = "editor";
+    public bool PlayOnSelect { get; set; }
     public DateTime UpdatedAt { get; set; }
 }
+
+/// <summary>A user's playback choices for the editor.</summary>
+/// <param name="PlayOnSelect">Selecting one segment seeks to its start and plays it to its end.</param>
+public sealed record SegmentStudioPlaybackPreferences(bool PlayOnSelect);
 
 public sealed record SegmentStudioPreferenceUpdateRequest(
     string Mode,
@@ -1120,6 +1125,7 @@ public static class SegmentStudioModelConfiguration
             builder.HasKey(preference => preference.UserId);
             builder.Property(preference => preference.UserId).HasColumnName("user_id");
             builder.Property(preference => preference.Mode).HasColumnName("mode").HasMaxLength(32);
+            builder.Property(preference => preference.PlayOnSelect).HasColumnName("play_on_select");
             builder.Property(preference => preference.UpdatedAt).HasColumnName("updated_at");
         });
 

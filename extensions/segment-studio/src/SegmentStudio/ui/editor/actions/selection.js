@@ -1,8 +1,9 @@
 import { groupSegmentsIntoSwimlanes, revealCollapsedSegmentGroup, segmentGroupKeyForSegment } from "../model/swimlanes.js";
 import { normalizeEditorSegmentFilters, selectAllVideoSegmentIds, updateAnchoredSegmentSelection, updateSegmentCollectionSelection } from "../model/selection.js";
+import { playOnSelectStart } from "../model/play-on-select.js";
 
 function createSelectionActions(context) {
-  const { allSwimlanes, editorRef, performerSlots, seekRef, segmentGroups, segments, selectedSegmentId, selectedSegmentIds, selectionAnchorIdRef, selectionRangeBaseIdsRef, setCollapsedSegmentGroups, setEditorFilters, setHideDerivedSegments, setSaveMessage, setSelectedSegmentGroupKey, setSelectedSegmentId, setSelectedSegmentIds } = context;
+  const { allSwimlanes, editorRef, performerSlots, playOnSelectEnabled = false, playOnSelectRef, seekRef, segmentGroups, segments, selectedSegmentId, selectedSegmentIds, selectionAnchorIdRef, selectionRangeBaseIdsRef, setCollapsedSegmentGroups, setEditorFilters, setHideDerivedSegments, setSaveMessage, setSelectedSegmentGroupKey, setSelectedSegmentId, setSelectedSegmentIds } = context;
 
   function revealSegmentGroupForSelection(segmentId) {
       const groupKey = segmentGroupKeyForSegment(allSwimlanes, segmentId);
@@ -11,6 +12,7 @@ function createSelectionActions(context) {
     }
 
     function replaceSegmentSelection(segmentId) {
+      playOnSelectRef?.current?.cancel();
       setSelectedSegmentId(segmentId);
       setSelectedSegmentIds(segmentId == null ? [] : [segmentId]);
       selectionAnchorIdRef.current = segmentId;
@@ -22,6 +24,8 @@ function createSelectionActions(context) {
       seekToSegment = false,
       additive = false,
       rangeSegmentIds = null,
+      // "pointer" or "keyboard" when the user picked this one segment, so that play-on-select applies.
+      playTrigger = null,
     } = {}) {
       const next = updateAnchoredSegmentSelection({
         selectedSegmentIds,
@@ -38,9 +42,16 @@ function createSelectionActions(context) {
       revealSegmentGroupForSelection(segment.id);
       if (focusEditor) editorRef.current?.focus({ preventScroll: true });
       if (seekToSegment) seekRef.current?.(segment.startSec, false);
+      playOnSelectRef?.current?.select(segment, playOnSelectStart({
+        enabled: playOnSelectEnabled,
+        trigger: playTrigger,
+        additive,
+        rangeSegmentIds,
+      }));
     }
 
     function selectSegmentCollection(segmentIds) {
+      playOnSelectRef?.current?.cancel();
       const next = updateSegmentCollectionSelection(
         selectedSegmentIds,
         selectedSegmentId,
@@ -57,6 +68,7 @@ function createSelectionActions(context) {
     }
 
     function selectAllVideoSegments() {
+      playOnSelectRef?.current?.cancel();
       const segmentIds = selectAllVideoSegmentIds(segments);
       const activeSegmentId = segmentIds.includes(selectedSegmentId)
         ? selectedSegmentId

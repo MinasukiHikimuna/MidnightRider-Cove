@@ -1313,7 +1313,7 @@ test("common action height is excluded from the resizable media ratio", () => {
 });
 
 test("clicking a marker preserves button focus while keyboard navigation can return focus to the editor", () => {
-  assert.match(source, /onClick: \(event\) => selectSegment\(segment, \{ additive: event\.metaKey \|\| event\.ctrlKey \}\)/);
+  assert.match(source, /onClick: \(event\) => selectSegment\(segment, \{ additive: event\.metaKey \|\| event\.ctrlKey, playTrigger: "pointer" \}\)/);
   assert.match(source, /selectSegment\(target, \{ focusEditor: true, seekToSegment: false \}\)/);
   assert.doesNotMatch(source, /onClick: \(\) => selectSegment\(segment, \{ focusEditor: true \}\)/);
 });

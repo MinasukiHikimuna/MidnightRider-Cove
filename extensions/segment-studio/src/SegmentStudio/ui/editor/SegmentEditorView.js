@@ -73,7 +73,7 @@ function SegmentEditorView(props) {
       return h("button", {
         key: segment.id,
         type: "button",
-        onClick: (event) => selectSegment(segment, { additive: event.metaKey || event.ctrlKey }),
+        onClick: (event) => selectSegment(segment, { additive: event.metaKey || event.ctrlKey, playTrigger: "pointer" }),
         "aria-pressed": selected,
         "aria-current": active ? "true" : undefined,
         "data-selected-segment-shortcut-target": active ? "true" : undefined,
@@ -319,7 +319,7 @@ function SegmentEditorView(props) {
         segments: buildSegmentQuickSearchEntries(allSwimlanes),
         onSelect: (segment) => {
           setQuickSearchOpen(false);
-          selectSegment(segment, { focusEditor: true, seekToSegment: false });
+          selectSegment(segment, { focusEditor: true, seekToSegment: false, playTrigger: "pointer" });
         },
         onClose: () => {
           setQuickSearchOpen(false);
@@ -609,7 +609,7 @@ function SegmentEditorView(props) {
               onZoomChange: setTimelineZoom,
               onSelectGroup: setSelectedSegmentGroupKey,
               onToggleGroup: toggleSegmentGroup,
-              onSelect: (segment, options) => selectSegment(segment, options),
+              onSelect: (segment, options) => selectSegment(segment, { ...options, playTrigger: "pointer" }),
               onSelectSegments: selectSegmentCollection,
               onSelectAll: selectAllVideoSegments,
               onConfigureTag: (tag) => setConfiguringTag(tag),

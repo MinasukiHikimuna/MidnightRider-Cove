@@ -581,7 +581,7 @@ test("F opens fuzzy segment quick search inside the editor", () => {
   assert.match(source, /showGroups && result\.groupKey !== previousGroupKey/);
   assert.match(source, /showGroups \? h\("span", \{ key: "group", className: "sr-only" \}, `\$\{result\.groupName\} group`\)/);
   assert.match(source, /result\.performers\?\.length \? h\(PerformerSublaneAvatars/);
-  assert.match(source, /selectSegment\(segment, \{ focusEditor: true, seekToSegment: false \}\)/);
+  assert.match(source, /selectSegment\(segment, \{ focusEditor: true, seekToSegment: false, playTrigger: "pointer" \}\)/);
 });
 
 test("timeline geometry clamps zoom, builds ticks, and centers the playhead", () => {

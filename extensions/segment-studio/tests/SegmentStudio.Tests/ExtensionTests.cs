@@ -100,7 +100,7 @@ public sealed class ExtensionTests
                     "/api/plugins/segment-studio/", StringComparison.Ordinal) == true)
             .ToArray();
 
-        Assert.Equal(93, endpoints.Length);
+        Assert.Equal(95, endpoints.Length);
         var capabilityRequirements = endpoints.ToDictionary(
             EndpointKey,
             endpoint => endpoint.Metadata
@@ -145,6 +145,8 @@ public sealed class ExtensionTests
                 "GET /api/plugins/segment-studio/videos/{videoId:int}/editor"]);
         Assert.Empty(capabilityRequirements[
             "PUT /api/plugins/segment-studio/preferences"]);
+        Assert.Empty(capabilityRequirements[
+            "PUT /api/plugins/segment-studio/preferences/playback"]);
         Assert.Equal(
             [SegmentStudioCapabilities.NativeSegmentsMerge],
             capabilityRequirements[
@@ -208,6 +210,10 @@ public sealed class ExtensionTests
             ["GET /api/plugins/segment-studio/preferences/transition"] =
                 new([Permissions.SegmentsRead]),
             ["PUT /api/plugins/segment-studio/preferences"] =
+                new([Permissions.SegmentsRead]),
+            ["GET /api/plugins/segment-studio/preferences/playback"] =
+                new([Permissions.SegmentsRead]),
+            ["PUT /api/plugins/segment-studio/preferences/playback"] =
                 new([Permissions.SegmentsRead]),
             ["GET /api/plugins/segment-studio/sources"] =
                 new([Permissions.SegmentsRead, SegmentStudioExtension.ProvenanceReadPermission]),
@@ -469,7 +475,7 @@ public sealed class ExtensionTests
     public void DefinesCleanSchemaMigrations()
     {
         var migrations = CreateExtension().GetMigrations().ToArray();
-        Assert.Equal(8, migrations.Length);
+        Assert.Equal(9, migrations.Length);
         Assert.Equal("000_adopt_legacy_migration_owner", migrations[0].Name);
         var migration = migrations[1];
 
@@ -517,6 +523,8 @@ public sealed class ExtensionTests
         Assert.Equal("007_browse_created_index", migrations[7].Name);
         Assert.Contains("\"IX_segment_studio_items_owned_created\"", migrations[7].UpSql);
         Assert.Equal(1, migrations[7].UpSql.Split("CREATE INDEX").Length - 1);
+        Assert.Equal("008_play_on_select", migrations[8].Name);
+        Assert.Contains("ADD COLUMN IF NOT EXISTS play_on_select boolean NOT NULL DEFAULT false", migrations[8].UpSql);
     }
 
     [Fact]

@@ -27,6 +27,8 @@ import { createReviewActions } from "./actions/review.js";
 import { createWorkflowActions } from "./actions/workflow.js";
 import { createHistoryAndLayoutActions } from "./actions/history-and-layout.js";
 import { createShortcutHandler } from "./actions/shortcuts.js";
+import { createPlayOnSelectController } from "./model/play-on-select.js";
+import { DEFAULT_PLAYBACK_PREFERENCES, loadPlaybackPreferences } from "../shared/playback.js";
 import { useSegmentAnalysis } from "./hooks/useSegmentAnalysis.js";
 import { hideCollectedFeedbackSegments } from "./model/feedback.js";
 import { areSegmentsBusy, createSaveQueue, isEditorHeldByOtherWork, isKindRunning, isSegmentCreationPending, savingSegmentIdFrom, segmentIdentity, targetsOverlap } from "./model/save-queue.js";
@@ -164,6 +166,17 @@ function SegmentEditor({ detail, onDetailChange, onConflict: onConflictProjectio
   const wideLayout = useWideEditorLayout();
   const seekRef = useRef(null);
   const playbackControlsRef = useRef(null);
+  const [playbackPreferences, setPlaybackPreferences] = useState(DEFAULT_PLAYBACK_PREFERENCES);
+  const playOnSelectRef = useRef(null);
+  if (playOnSelectRef.current == null)
+    playOnSelectRef.current = createPlayOnSelectController({
+      seek: (time, play) => seekRef.current?.(time, play),
+      pause: () => playbackControlsRef.current?.pause(),
+    });
+  function trackPlayerTime(time) {
+    setCurrentTime(time);
+    playOnSelectRef.current?.timeUpdate(time);
+  }
   const shortcutHandlerRef = useRef(null);
   const pendingInitialSeekRef = useRef(initialSegmentId);
   const centerTimelineRef = useRef(null);
@@ -357,6 +370,16 @@ function SegmentEditor({ detail, onDetailChange, onConflict: onConflictProjectio
     setHistoryOpen(false);
     editorRef.current?.focus({ preventScroll: true });
   }, [video.id, initialSegmentId]);
+  useEffect(() => {
+    // Without the user's choice the editor keeps playback alone, as if the setting were off.
+    const controller = new AbortController();
+    loadPlaybackPreferences(controller.signal).then(setPlaybackPreferences).catch(() => {});
+    return () => controller.abort();
+  }, []);
+  useEffect(() => () => playOnSelectRef.current?.cancel(), [video.id]);
+  useEffect(() => {
+    if (selectedSegmentId == null) playOnSelectRef.current?.cancel();
+  }, [selectedSegmentId]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -704,6 +727,8 @@ function SegmentEditor({ detail, onDetailChange, onConflict: onConflictProjectio
     allSwimlanes,
     editorRef,
     performerSlots,
+    playOnSelectEnabled: playbackPreferences.playOnSelect,
+    playOnSelectRef,
     seekRef,
     segmentGroups,
     segments,
@@ -954,6 +979,7 @@ function SegmentEditor({ detail, onDetailChange, onConflict: onConflictProjectio
   });
   const { executeShortcutById, stepVideoFrame } = createShortcutHandler({
     allSwimlanes,
+    playOnSelectRef,
     displayedSelectedSegment,
     applyShortcutTiming,
     centerTimelineRef,
@@ -1132,7 +1158,7 @@ function SegmentEditor({ detail, onDetailChange, onConflict: onConflictProjectio
     setAutoAssignError,
     setAutoAssignOpen,
     setConfiguringTag,
-    setCurrentTime,
+    setCurrentTime: trackPlayerTime,
     setEditorFilters,
     setEditorLayout,
     setFiltersOpen,
