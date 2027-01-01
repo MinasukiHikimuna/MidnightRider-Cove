@@ -42,7 +42,7 @@ function DerivedSegmentIcon() {
   }, "↳");
 }
 
-function EditorToolbarIcon({ name }) {
+function EditorToolbarIcon({ name, className = "h-3.5 w-3.5" }) {
   const paths = {
     filter: [
       h("path", { key: "shape", d: "M3 5h18l-7 8v5l-4 2v-7L3 5Z" }),
@@ -58,6 +58,10 @@ function EditorToolbarIcon({ name }) {
     list: [
       h("path", { key: "rows", d: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" }),
     ],
+    pencil: [
+      h("path", { key: "line", d: "M12 20h9" }),
+      h("path", { key: "pencil", d: "M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" }),
+    ],
   };
   return h("svg", {
     viewBox: "0 0 24 24",
@@ -67,7 +71,7 @@ function EditorToolbarIcon({ name }) {
     strokeLinecap: "round",
     strokeLinejoin: "round",
     "aria-hidden": "true",
-    className: "h-3.5 w-3.5 shrink-0",
+    className: `${className} shrink-0`,
   }, paths[name] || null);
 }
 

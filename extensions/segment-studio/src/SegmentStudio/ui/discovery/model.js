@@ -288,6 +288,14 @@ export function browseEditorHref(item) {
     : `/segment-studio/${item.videoId}?segment=${encodeURIComponent(item.segmentId ?? item.id)}`;
 }
 
+// Cove's own video page, opened where the segment starts.
+export function browseVideoHref(item) {
+  const start = Number(item.startSec);
+  return Number.isFinite(start) && start > 0
+    ? `/video/${item.videoId}?t=${encodeURIComponent(start)}`
+    : `/video/${item.videoId}`;
+}
+
 export function browseClipEnd(item) {
   const start = Number(item.startSec) || 0;
   const explicitEnd = Number(item.endSec);

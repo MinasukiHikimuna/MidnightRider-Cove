@@ -57,24 +57,36 @@ test("video results use compact Cove-style cards", () => {
   assert.match(source, /const showReviewStates = compatibilityMode \|\| mode === "review"/);
 });
 
-test("segment results use compact video-like cards", () => {
+test("segment results use cards laid out like Cove's segment cards", () => {
   const cards = source.slice(source.indexOf("function BrowseSegmentCard"), source.indexOf("function BrowsePlayer"));
   const player = source.slice(source.indexOf("function BrowsePlayer"), source.indexOf("function SegmentStudioBrowsePage"));
   const browsePage = sourceByModule["browse/SegmentStudioBrowsePage.js"];
-  assert.match(cards, /relative aspect-video/);
-  assert.doesNotMatch(cards, /absolute right-1 top-1/);
-  assert.match(cards, /gap-1\.5 p-2\.5/);
+  // Cove's card frame, media and body spacing, with Cove's own hover preview and range format.
+  assert.match(cards, /className: `entity-card video-card group relative flex h-full flex-col overflow-hidden rounded border bg-card transition-all \$\{selected \? "border-accent ring-2 ring-accent" : "border-border hover:border-accent\/60"\}`/);
+  assert.match(cards, /card-media relative aspect-video/);
+  assert.match(cards, /card-body flex min-h-0 flex-1 flex-col gap-1\.5 border-t border-border\/50 px-2\.5 pt-2 pb-2/);
+  assert.match(cards, /h\(SegmentPreviewMedia, \{\s*key: "preview",\s*hostId: item\.videoId,/);
+  // Without a segmentId Cove shows the video at the start, for Segment Studio's own segments too.
+  assert.doesNotMatch(cards.slice(cards.indexOf("h(SegmentPreviewMedia"), cards.indexOf('key: "time"')), /segmentId/);
+  assert.match(cards, /formatSegmentRange\(item\.startSec, item\.endSec\)/);
+  assert.doesNotMatch(cards, /font-mono/);
   assert.match(cards, /SegmentStateBadge, \{ key: "state", state: item\.reviewState, includeLabel: false \}/);
   assert.match(cards, /h\(PerformerSublaneAvatars/);
   assert.match(cards, /performerAssignments/);
   assert.match(cards, /interactive: false/);
   assert.doesNotMatch(cards, /key: "range"/);
   assert.doesNotMatch(cards, /key: "slots"/);
-  assert.match(cards, /style: segmentRailItemStyle\(selected\)/);
+  // The whole card previews the segment; Edit and the video title are real links above that button.
+  assert.match(cards, /type: "button",\s*onClick: onSelect,\s*"data-segment-key": item\.key,[\s\S]{0,200}className: "absolute inset-0 z-\[1\]/);
+  assert.match(cards, /key: "edit",\s*href: browseEditorHref\(item\),[\s\S]{0,120}"aria-label": `Edit \$\{activity\}, \$\{spokenRange\}, in Segment Studio`,\s*className: "relative z-10 [^"]*h-9 w-9 /);
+  assert.match(cards, /name: "pencil"/);
+  assert.match(cards, /key: "video",\s*href: browseVideoHref\(item\),[\s\S]{0,200}className: "relative z-10 block w-fit max-w-full truncate/);
+  assert.doesNotMatch(cards, /"Edit segment"/);
   assert.match(player, /max-w-2xl/);
   assert.match(player, /aria-label": "Close segment preview"/);
-  assert.match(cards, /"data-segment-key": item\.key/);
-  assert.match(cards, /item\.reviewState === "rejected" && !item\.published/);
+  // Only rejected drafts keep a footer, for their actions.
+  assert.match(cards, /const rejectedDraft = item\.reviewState === "rejected" && !item\.published;/);
+  assert.match(cards, /rejectedDraft \? h\("div", \{ key: "footer"/);
   assert.match(cards, /"Restore"/);
   assert.match(cards, /"Delete permanently"/);
   assert.match(browsePage, /document\.querySelector\(`\[data-segment-key="\$\{selectedKey\}"\]`\)/);

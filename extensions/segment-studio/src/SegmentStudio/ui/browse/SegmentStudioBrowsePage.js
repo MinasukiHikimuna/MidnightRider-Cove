@@ -1,10 +1,12 @@
-import { ListPage, PERFORMER_CRITERIA, VideoPlayer, getDefaultFilter, h, useEffect, useListUrlState, useMemo, useRef, useState } from "../shared/runtime.js";
+import { ListPage, PERFORMER_CRITERIA, SegmentPreviewMedia, VideoPlayer, formatSegmentRange, getDefaultFilter, h, useEffect, useListUrlState, useMemo, useRef, useState } from "../shared/runtime.js";
 
 import { completeOperation, confirmDependencyDeletion, dependencyDeletionAllowed, formatTime, operationDiscardsMissingImage, operationIdFor, rememberMissingImageDiscard, requestJson } from "../shared/api.js";
 
-import { BROWSE_FILTER_CRITERIA, BROWSE_SORT_OPTIONS, BROWSE_URL_OPTIONS, browseClipEnd, browseCountKey, browsePageTotal, browseSkipsCount, browseEditorHref, buildBrowseRequest, migrateLegacyBrowseFilter, migrateLegacyBrowseSort, slottedPerformerCriterion, withoutSlottedPerformers } from "../discovery/model.js";
+import { BROWSE_FILTER_CRITERIA, BROWSE_SORT_OPTIONS, BROWSE_URL_OPTIONS, browseClipEnd, browseCountKey, browsePageTotal, browseSkipsCount, browseEditorHref, browseVideoHref, buildBrowseRequest, migrateLegacyBrowseFilter, migrateLegacyBrowseSort, slottedPerformerCriterion, withoutSlottedPerformers } from "../discovery/model.js";
 
-import { SegmentStateBadge, segmentRailItemStyle } from "../shared/presentation.js";
+import { SegmentStateBadge } from "../shared/presentation.js";
+
+import { EditorToolbarIcon } from "../editor/SegmentDetails.js";
 
 import { PerformerSublaneAvatars } from "../editor/model/swimlanes.js";
 
@@ -23,44 +25,67 @@ function BrowseSegmentCard({ item, selected, busy, onSelect, onRestore, onPurge 
     label: performerSlotLabel(slot),
     performer: { id: slot.performerId, name: slot.performerName },
   }));
-  const href = browseEditorHref(item);
+  const activity = item.activity?.name || "Tag segment";
+  const range = item.endSec == null ? `${formatSegmentRange(item.startSec)} → end` : formatSegmentRange(item.startSec, item.endSec);
+  const spokenRange = `${formatTime(item.startSec)} to ${item.endSec == null ? "end of video" : formatTime(item.endSec)}`;
+  const rejectedDraft = item.reviewState === "rejected" && !item.published;
+  // Laid out like Cove's segment cards. The whole card previews the segment; the edit and video
+  // links sit above that button as real links, so they also open in a new tab.
   return h("article", {
-    className: "overflow-hidden rounded-md border border-border bg-card shadow-sm",
-    style: segmentRailItemStyle(selected),
+    "data-result-item": "true",
+    className: `entity-card video-card group relative flex h-full flex-col overflow-hidden rounded border bg-card transition-all ${selected ? "border-accent ring-2 ring-accent" : "border-border hover:border-accent/60"}`,
   }, [
-    h("button", { key: "select", type: "button", onClick: onSelect, "data-segment-key": item.key, className: "block w-full text-left focus:outline-none focus:ring-2 focus:ring-accent", "aria-label": `Play ${item.activity?.name || "segment"}, ${item.reviewState}, ${formatTime(item.startSec)} to ${item.endSec == null ? "end of video" : formatTime(item.endSec)}` }, [
-      h("div", { key: "image", className: "relative aspect-video bg-black" }, [
-        h("img", {
-          key: "image",
-          src: `/api/stream/video/${item.videoId}/screenshot?seconds=${encodeURIComponent(item.startSec)}&v=${encodeURIComponent(item.videoUpdatedAt || "")}`,
-          alt: "",
-          loading: "lazy",
-          className: "h-full w-full object-cover",
-        }),
-        h("span", { key: "time", className: "absolute bottom-1 right-1 rounded bg-black/80 px-1.5 py-0.5 font-mono text-[11px] text-white" }, item.endSec == null ? `${formatTime(item.startSec)} → end` : `${formatTime(item.startSec)} – ${formatTime(item.endSec)}`),
-      ]),
-      h("div", { key: "body", className: "flex flex-col gap-1.5 p-2.5" }, [
-        h("div", { key: "segment", className: "flex min-w-0 items-center gap-1.5" }, [
-          h(SegmentStateBadge, { key: "state", state: item.reviewState, includeLabel: false }),
-          h("span", { key: "activity", className: "line-clamp-1 min-w-0 flex-1 text-sm font-semibold text-foreground" }, item.activity?.name || "Tag segment"),
-          performers.length ? h(PerformerSublaneAvatars, {
-            key: "performers",
-            performers,
-            performerAssignments,
-            interactive: false,
-          }) : null,
-        ]),
-        h("div", { key: "video", className: "line-clamp-1 text-xs text-secondary", title: item.videoTitle }, item.videoTitle),
-      ]),
+    h("button", {
+      key: "select",
+      type: "button",
+      onClick: onSelect,
+      "data-segment-key": item.key,
+      "aria-pressed": selected,
+      "aria-label": `Play ${activity}, ${item.reviewState}, ${spokenRange}`,
+      className: "absolute inset-0 z-[1] rounded focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent",
+    }),
+    h("div", { key: "media", className: "card-media relative aspect-video w-full overflow-hidden bg-surface/70" }, [
+      h(SegmentPreviewMedia, {
+        key: "preview",
+        hostId: item.videoId,
+        updatedAt: item.videoUpdatedAt || undefined,
+        startSec: item.startSec,
+        endSec: item.endSec ?? undefined,
+        title: activity,
+        className: "h-full w-full object-cover transition-transform duration-300 group-hover:scale-105",
+      }),
+      h("div", { key: "time", className: "absolute bottom-2 right-2 rounded bg-black/70 px-1.5 py-0.5 text-xs font-medium text-white/85" }, range),
     ]),
-    h("div", { key: "footer", className: "flex items-center justify-end gap-2 border-t border-border px-2.5 py-1.5 text-right" },
-      item.reviewState === "rejected" && !item.published ? [
-        h("button", { key: "restore", type: "button", disabled: busy, onClick: () => onRestore(item), className: "text-xs font-semibold text-accent hover:underline disabled:opacity-50" }, "Restore"),
-        h("button", { key: "purge", type: "button", disabled: busy, onClick: () => onPurge(item), className: "text-xs font-semibold text-red-400 hover:underline disabled:opacity-50" }, "Delete permanently"),
-      ] : h("a", {
-        href,
-        className: "text-xs font-semibold text-accent hover:underline",
-      }, "Edit segment")),
+    h("div", { key: "body", className: "card-body flex min-h-0 flex-1 flex-col gap-1.5 border-t border-border/50 px-2.5 pt-2 pb-2" }, [
+      h("div", { key: "segment", className: "flex min-w-0 items-center gap-1.5" }, [
+        h(SegmentStateBadge, { key: "state", state: item.reviewState, includeLabel: false }),
+        h("span", { key: "activity", className: "line-clamp-1 min-w-0 flex-1 text-[13px] font-semibold leading-[18px] text-foreground", title: activity }, activity),
+        h("a", {
+          key: "edit",
+          href: browseEditorHref(item),
+          title: "Edit in Segment Studio",
+          "aria-label": `Edit ${activity}, ${spokenRange}, in Segment Studio`,
+          className: "relative z-10 -my-1.5 -mr-1.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded text-secondary hover:bg-muted/40 hover:text-accent focus:outline-none focus:ring-2 focus:ring-accent",
+        }, h(EditorToolbarIcon, { name: "pencil", className: "h-4 w-4" })),
+      ]),
+      h("a", {
+        key: "video",
+        href: browseVideoHref(item),
+        title: item.videoTitle,
+        "aria-label": `Open video ${item.videoTitle} at ${formatTime(item.startSec)}`,
+        className: "relative z-10 block w-fit max-w-full truncate text-xs text-secondary hover:text-accent hover:underline",
+      }, item.videoTitle),
+      performers.length ? h("div", { key: "performers", className: "flex min-w-0" }, h(PerformerSublaneAvatars, {
+        performers,
+        performerAssignments,
+        interactive: false,
+      })) : null,
+    ]),
+    // Only rejected drafts need actions of their own, and those name what they do.
+    rejectedDraft ? h("div", { key: "footer", className: "relative z-10 flex items-center justify-end gap-3 border-t border-border px-2.5 py-1.5" }, [
+      h("button", { key: "restore", type: "button", disabled: busy, onClick: () => onRestore(item), className: "text-xs font-semibold text-accent hover:underline disabled:opacity-50" }, "Restore"),
+      h("button", { key: "purge", type: "button", disabled: busy, onClick: () => onPurge(item), className: "text-xs font-semibold text-red-400 hover:underline disabled:opacity-50" }, "Delete permanently"),
+    ]) : null,
   ]);
 }
 

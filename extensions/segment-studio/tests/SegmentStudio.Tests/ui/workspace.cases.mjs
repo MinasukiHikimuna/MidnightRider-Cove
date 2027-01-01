@@ -1280,7 +1280,7 @@ test("open-ended Browse segments play through the video duration and have a clea
   assert.equal(ui.browseClipEnd({ startSec: 12, endSec: null, videoFile: { duration: 90 } }), 90);
   assert.equal(ui.browseClipEnd({ startSec: 12, endSec: 20, videoFile: { duration: 90 } }), 20);
   assert.equal(ui.browseClipEnd({ startSec: 12, endSec: null, videoFile: null }), 12.001);
-  assert.match(source, /item\.endSec == null \? `\$\{formatTime\(item\.startSec\)\} → end`/);
+  assert.match(source, /item\.endSec == null \? `\$\{formatSegmentRange\(item\.startSec\)\} → end`/);
   assert.match(source, /item\.endSec == null \? "end of video"/);
   assert.doesNotMatch(source, /end: item\.endSec \?\? item\.startSec/);
 });
@@ -1316,4 +1316,10 @@ test("clicking a marker preserves button focus while keyboard navigation can ret
   assert.match(source, /onClick: \(event\) => selectSegment\(segment, \{ additive: event\.metaKey \|\| event\.ctrlKey, playTrigger: event\.shiftKey \? null : "pointer" \}\)/);
   assert.match(source, /selectSegment\(target, \{ focusEditor: true, seekToSegment: false \}\)/);
   assert.doesNotMatch(source, /onClick: \(\) => selectSegment\(segment, \{ focusEditor: true \}\)/);
+});
+
+test("a Browse card opens Cove's video page where the segment starts", () => {
+  assert.equal(ui.browseVideoHref({ videoId: 22, startSec: 2428.5 }), "/video/22?t=2428.5");
+  assert.equal(ui.browseVideoHref({ videoId: 22, startSec: 0 }), "/video/22");
+  assert.equal(ui.browseVideoHref({ videoId: 22, startSec: null }), "/video/22");
 });
