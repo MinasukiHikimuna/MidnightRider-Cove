@@ -1320,6 +1320,9 @@ test("clicking a marker preserves button focus while keyboard navigation can ret
 
 test("a Browse card opens Cove's video page where the segment starts", () => {
   assert.equal(ui.browseVideoHref({ videoId: 22, startSec: 2428.5 }), "/video/22?t=2428.5");
-  assert.equal(ui.browseVideoHref({ videoId: 22, startSec: 0 }), "/video/22");
+  // A start of 0 is sent too, or Cove would open the video where the user last stopped watching.
+  assert.equal(ui.browseVideoHref({ videoId: 22, startSec: 0 }), "/video/22?t=0");
+  assert.deepEqual(ui.browseVideoRoute({ videoId: 22, startSec: 2428.5 }), { page: "video", id: 22, seekTo: 2428.5 });
+  assert.deepEqual(ui.browseVideoRoute({ videoId: 22, startSec: null }), { page: "video", id: 22 });
   assert.equal(ui.browseVideoHref({ videoId: 22, startSec: null }), "/video/22");
 });

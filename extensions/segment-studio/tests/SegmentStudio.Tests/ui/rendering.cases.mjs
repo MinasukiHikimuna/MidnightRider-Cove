@@ -80,7 +80,9 @@ test("segment results use cards laid out like Cove's segment cards", () => {
   assert.match(cards, /type: "button",\s*onClick: onSelect,\s*"data-segment-key": item\.key,[\s\S]{0,200}className: "absolute inset-0 z-\[1\]/);
   assert.match(cards, /key: "edit",\s*href: browseEditorHref\(item\),[\s\S]{0,120}"aria-label": `Edit \$\{activity\}, \$\{spokenRange\}, in Segment Studio`,\s*className: "relative z-10 [^"]*h-9 w-9 /);
   assert.match(cards, /name: "pencil"/);
-  assert.match(cards, /key: "video",\s*href: browseVideoHref\(item\),[\s\S]{0,200}className: "relative z-10 block w-fit max-w-full truncate/);
+  assert.match(cards, /key: "video",\s*href: browseVideoHref\(item\),\s*onClick: onNavigate \? \(event\) => setPlainLinkNavigation\(event, onNavigate, browseVideoRoute\(item\)\) : undefined,[\s\S]{0,200}className: "relative z-10 block w-fit max-w-full truncate/);
+  // Cove main opens a result from the keyboard through this hook.
+  assert.match(cards, /"data-segment-key": item\.key,\s*"data-result-open": "true",/);
   assert.doesNotMatch(cards, /"Edit segment"/);
   assert.match(player, /max-w-2xl/);
   assert.match(player, /aria-label": "Close segment preview"/);

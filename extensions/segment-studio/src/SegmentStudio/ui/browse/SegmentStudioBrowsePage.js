@@ -2,7 +2,7 @@ import { ListPage, PERFORMER_CRITERIA, SegmentPreviewMedia, VideoPlayer, formatS
 
 import { completeOperation, confirmDependencyDeletion, dependencyDeletionAllowed, formatTime, operationDiscardsMissingImage, operationIdFor, rememberMissingImageDiscard, requestJson } from "../shared/api.js";
 
-import { BROWSE_FILTER_CRITERIA, BROWSE_SORT_OPTIONS, BROWSE_URL_OPTIONS, browseClipEnd, browseCountKey, browsePageTotal, browseSkipsCount, browseEditorHref, browseVideoHref, buildBrowseRequest, migrateLegacyBrowseFilter, migrateLegacyBrowseSort, slottedPerformerCriterion, withoutSlottedPerformers } from "../discovery/model.js";
+import { BROWSE_FILTER_CRITERIA, BROWSE_SORT_OPTIONS, BROWSE_URL_OPTIONS, browseClipEnd, browseCountKey, browsePageTotal, browseSkipsCount, browseEditorHref, browseVideoHref, browseVideoRoute, buildBrowseRequest, migrateLegacyBrowseFilter, migrateLegacyBrowseSort, slottedPerformerCriterion, withoutSlottedPerformers } from "../discovery/model.js";
 
 import { SegmentStateBadge } from "../shared/presentation.js";
 
@@ -14,7 +14,9 @@ import { performerSlotLabel } from "../editor/model/history.js";
 
 import { SegmentStudioTabs } from "../shared/navigation.js";
 
-function BrowseSegmentCard({ item, selected, busy, onSelect, onRestore, onPurge }) {
+import { setPlainLinkNavigation } from "../discovery/components.js";
+
+function BrowseSegmentCard({ item, selected, busy, onSelect, onRestore, onPurge, onNavigate }) {
   const slots = [...(item.slots || [])].sort((left, right) => left.sortOrder - right.sortOrder || String(left.slotDefinitionId).localeCompare(String(right.slotDefinitionId)));
   const performers = [...new Map(slots.map((slot) => [
     slot.performerId,
@@ -40,6 +42,7 @@ function BrowseSegmentCard({ item, selected, busy, onSelect, onRestore, onPurge 
       type: "button",
       onClick: onSelect,
       "data-segment-key": item.key,
+      "data-result-open": "true",
       "aria-pressed": selected,
       "aria-label": `Play ${activity}, ${item.reviewState}, ${spokenRange}`,
       className: "absolute inset-0 z-[1] rounded focus:outline-none focus:ring-2 focus:ring-inset focus:ring-accent",
@@ -59,7 +62,7 @@ function BrowseSegmentCard({ item, selected, busy, onSelect, onRestore, onPurge 
     h("div", { key: "body", className: "card-body flex min-h-0 flex-1 flex-col gap-1.5 border-t border-border/50 px-2.5 pt-2 pb-2" }, [
       h("div", { key: "segment", className: "flex min-w-0 items-center gap-1.5" }, [
         h(SegmentStateBadge, { key: "state", state: item.reviewState, includeLabel: false }),
-        h("span", { key: "activity", className: "line-clamp-1 min-w-0 flex-1 text-[13px] font-semibold leading-[18px] text-foreground", title: activity }, activity),
+        h("span", { key: "activity", className: "line-clamp-1 min-w-0 flex-1 text-[13px] font-semibold leading-[18px] text-foreground" }, activity),
         h("a", {
           key: "edit",
           href: browseEditorHref(item),
@@ -71,6 +74,7 @@ function BrowseSegmentCard({ item, selected, busy, onSelect, onRestore, onPurge 
       h("a", {
         key: "video",
         href: browseVideoHref(item),
+        onClick: onNavigate ? (event) => setPlainLinkNavigation(event, onNavigate, browseVideoRoute(item)) : undefined,
         title: item.videoTitle,
         "aria-label": `Open video ${item.videoTitle} at ${formatTime(item.startSec)}`,
         className: "relative z-10 block w-fit max-w-full truncate text-xs text-secondary hover:text-accent hover:underline",
@@ -310,6 +314,7 @@ function SegmentStudioBrowsePage({ onNavigate, profile }) {
       onSelect: () => setSelectedKey(item.key),
       onRestore: restoreRejected,
       onPurge: purgeRejected,
+      onNavigate,
     }))) : null,
     ]),
   ]);

@@ -288,12 +288,18 @@ export function browseEditorHref(item) {
     : `/segment-studio/${item.videoId}?segment=${encodeURIComponent(item.segmentId ?? item.id)}`;
 }
 
-// Cove's own video page, opened where the segment starts.
+// Cove's own video page, opened where the segment starts. A start of 0 is sent too, or Cove would
+// open the video where the user last stopped watching it.
+export function browseVideoRoute(item) {
+  const start = item.startSec == null ? Number.NaN : Number(item.startSec);
+  return Number.isFinite(start) && start >= 0
+    ? { page: "video", id: item.videoId, seekTo: start }
+    : { page: "video", id: item.videoId };
+}
+
 export function browseVideoHref(item) {
-  const start = Number(item.startSec);
-  return Number.isFinite(start) && start > 0
-    ? `/video/${item.videoId}?t=${encodeURIComponent(start)}`
-    : `/video/${item.videoId}`;
+  const route = browseVideoRoute(item);
+  return route.seekTo == null ? `/video/${route.id}` : `/video/${route.id}?t=${encodeURIComponent(route.seekTo)}`;
 }
 
 export function browseClipEnd(item) {
