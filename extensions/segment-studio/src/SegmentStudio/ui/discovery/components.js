@@ -104,6 +104,26 @@ export function migrateLegacyDiscoveryFilter(objectFilter = {}, { fullMode = tru
   return next;
 }
 
+// Segment Studio's video filters that read Full mode's review work. In Basic mode they match no
+// video, so a link or saved view that carries one would show an empty list without a reason.
+export const FULL_ONLY_DISCOVERY_FILTERS = Object.freeze(["review-state", "has-shot-boundaries"]);
+
+/**
+ * The object filter without Segment Studio's Full-only filters, for Basic mode. Returns the same
+ * object when it has none, so callers can tell whether anything was removed.
+ */
+export function withoutFullOnlyDiscoveryFilters(objectFilter = {}) {
+  const criteria = Array.isArray(objectFilter.extensionCriteria) ? objectFilter.extensionCriteria : [];
+  const fullOnly = (criterion) => criterion?.extensionId === SEGMENT_STUDIO_EXTENSION_ID
+    && FULL_ONLY_DISCOVERY_FILTERS.includes(criterion.filterId);
+  if (!criteria.some(fullOnly)) return objectFilter;
+  const next = { ...objectFilter };
+  const kept = criteria.filter((criterion) => !fullOnly(criterion));
+  if (kept.length > 0) next.extensionCriteria = kept;
+  else delete next.extensionCriteria;
+  return next;
+}
+
 /** Falls back to the default order for the sorts Cove's video search does not offer. */
 export function migrateLegacyDiscoverySort(filter) {
   if (!RETIRED_DISCOVERY_SORTS.has(filter?.sort)) return filter;

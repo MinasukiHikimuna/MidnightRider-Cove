@@ -19,7 +19,7 @@ export { restoreDisabledToolbarActionFocus } from "./editor/SegmentEditorView.js
 export { provenanceSourceLabel, compactProvenanceSummary } from "./editor/SegmentDetails.js";
 export { groupMaterializationOutputs } from "./editor/dialogs/MaterializationDialog.js";
 export { groupApprovedDraftsForPublishing } from "./editor/dialogs/EditorDialogs.js";
-export { buildDiscoveryFindRequest, discoveryCriteria, migrateLegacyDiscoveryFilter, migrateLegacyDiscoverySort, normalizeDiscoveryIds, setBackLinkNavigation, toDiscoveryItem, updateDiscoverySelection } from "./discovery/components.js";
+export { buildDiscoveryFindRequest, discoveryCriteria, migrateLegacyDiscoveryFilter, migrateLegacyDiscoverySort, withoutFullOnlyDiscoveryFilters, FULL_ONLY_DISCOVERY_FILTERS, normalizeDiscoveryIds, setBackLinkNavigation, toDiscoveryItem, updateDiscoverySelection } from "./discovery/components.js";
 export { ANALYSIS_RUN_CHECK_INTERVAL_MS, createSegmentAnalysisRequestScope, shouldLoadSegmentAnalysis, startCompletedRunWatch } from "./editor/hooks/useSegmentAnalysis.js";
 export { buildPerformerSlotOverview, filterPerformerSlotOverview } from "./settings/organization.js";
 export { buildDerivationRuleGraph, layoutDerivationRuleComponent, layoutDerivationRuleComponents, validateDerivationRuleDraft, resolveSelectedDerivationRule, isSavedDerivationRulePair, retagDerivationRuleDraft, isMissingSlotMapping, derivationRulesWithMissingSlots } from "./settings/derivation/model.js";

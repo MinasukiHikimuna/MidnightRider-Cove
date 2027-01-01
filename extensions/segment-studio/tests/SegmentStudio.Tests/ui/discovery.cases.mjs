@@ -168,7 +168,7 @@ test("video discovery uses Cove's video search, criteria, and sorts", () => {
   assert.match(discovery, /requestJson\("\/videos\/segment-counts", \{\n      method: "POST"/);
   assert.match(discovery, /savedFilterScope:\s*DISCOVERY_SAVED_FILTER_SCOPE/);
   assert.match(discovery, /getDefaultFilter\(DISCOVERY_SAVED_FILTER_SCOPE\)/);
-  assert.match(discovery, /defaultObjectFilter:\s*migrateLegacyDiscoveryFilter\(saved\.objectFilter \|\| \{\}, \{ fullMode: showReviewStates \}\)/);
+  assert.match(discovery, /defaultObjectFilter:\s*forMode\(migrateLegacyDiscoveryFilter\(saved\.objectFilter \|\| \{\}, \{ fullMode: showReviewStates \}\)/);
   assert.match(discovery, /setObjectFilter\(next\); setFilter\(\{ \.\.\.filter, page: 1 \}\)/);
   assert.doesNotMatch(discovery, /setDisplayMode\("grid"\)|q: ""/);
   assert.doesNotMatch(discovery, /initialState:/);
@@ -744,4 +744,30 @@ test("video discovery sends the advanced filter beside the object filter, as Cov
   });
   assert.equal(ui.buildDiscoveryFindRequest({ page: 1 }, { _filterExpression: { operator: "AND", children: [] } }).filterExpression, undefined);
   assert.match(sourceByModule["discovery/SegmentStudioDiscoveryPage.js"], /supportsFilterExpressions: true/);
+});
+
+test("Basic mode drops the Full-only video filters instead of showing an empty list", () => {
+  const criterion = (filterId, value = true) => ({ extensionId: "com.midnightrider.segment-studio", filterId, modifier: "equals", value });
+  const other = { extensionId: "com.example.other", filterId: "review-state", modifier: "equals", value: "approved" };
+  const filter = {
+    tagsCriterion: { modifier: "INCLUDES", value: [3] },
+    extensionCriteria: [criterion("has-segments"), criterion("review-state", "unreviewed"), criterion("has-shot-boundaries"), other],
+  };
+  assert.deepEqual(ui.withoutFullOnlyDiscoveryFilters(filter), {
+    tagsCriterion: { modifier: "INCLUDES", value: [3] },
+    extensionCriteria: [criterion("has-segments"), other],
+  });
+  assert.deepEqual(ui.withoutFullOnlyDiscoveryFilters({ extensionCriteria: [criterion("has-shot-boundaries")] }), {});
+  // Nothing to remove keeps the same object, so the page does not rewrite its URL.
+  const basic = { extensionCriteria: [criterion("has-segments")] };
+  assert.equal(ui.withoutFullOnlyDiscoveryFilters(basic), basic);
+  const empty = {};
+  assert.equal(ui.withoutFullOnlyDiscoveryFilters(empty), empty);
+  assert.deepEqual([...ui.FULL_ONLY_DISCOVERY_FILTERS], ["review-state", "has-shot-boundaries"]);
+
+  const page = sourceByModule["discovery/SegmentStudioDiscoveryPage.js"];
+  assert.match(page, /const forMode = \(objectFilter\) => showReviewStates \? objectFilter : withoutFullOnlyDiscoveryFilters\(objectFilter\);/);
+  assert.match(page, /defaultObjectFilter: forMode\(migrateLegacyDiscoveryFilter\(/);
+  assert.match(page, /const migratedObjectFilter = forMode\(legacyMigrated\);\s*if \(migratedObjectFilter !== legacyMigrated\) setFullOnlyFiltersRemoved\(true\);/);
+  assert.match(page, /"Review state and shot boundary filters need Full mode, so they were removed\./);
 });

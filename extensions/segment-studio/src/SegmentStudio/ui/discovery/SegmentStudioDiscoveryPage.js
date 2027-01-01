@@ -2,7 +2,7 @@ import { ExtensionSelectionActions, ListPage, hasExtensionSelectionActions, VIDE
 
 import { requestCoveJson, requestJson } from "../shared/api.js";
 
-import { DISCOVERY_URL_OPTIONS, DiscoveryCard, DiscoveryRow, buildDiscoveryFindRequest, discoveryCriteria, migrateLegacyDiscoveryFilter, migrateLegacyDiscoverySort, toDiscoveryItem, updateDiscoverySelection } from "./components.js";
+import { DISCOVERY_URL_OPTIONS, DiscoveryCard, DiscoveryRow, buildDiscoveryFindRequest, discoveryCriteria, migrateLegacyDiscoveryFilter, migrateLegacyDiscoverySort, toDiscoveryItem, updateDiscoverySelection, withoutFullOnlyDiscoveryFilters } from "./components.js";
 
 import { SegmentStudioTabs } from "../shared/navigation.js";
 
@@ -33,13 +33,15 @@ function SegmentStudioDiscoveryPage({
   onNavigate, compatibilityMode = false, mode = "editor", profile,
 }) {
   const showReviewStates = compatibilityMode || mode === "review";
+  // Basic mode cannot read review work, so filters on it would only empty the list.
+  const forMode = (objectFilter) => showReviewStates ? objectFilter : withoutFullOnlyDiscoveryFilters(objectFilter);
   const urlOptions = useMemo(() => {
     const saved = getDefaultFilter(DISCOVERY_SAVED_FILTER_SCOPE);
     const savedDisplayMode = saved?.uiOptions?.displayMode;
     return saved ? {
       ...DISCOVERY_URL_OPTIONS,
       defaultFilter: migrateLegacyDiscoverySort({ ...DISCOVERY_URL_OPTIONS.defaultFilter, ...(saved.findFilter || {}) }),
-      defaultObjectFilter: migrateLegacyDiscoveryFilter(saved.objectFilter || {}, { fullMode: showReviewStates }),
+      defaultObjectFilter: forMode(migrateLegacyDiscoveryFilter(saved.objectFilter || {}, { fullMode: showReviewStates })),
       defaultDisplayMode: DISCOVERY_URL_OPTIONS.allowedDisplayModes.includes(savedDisplayMode) ? savedDisplayMode : DISCOVERY_URL_OPTIONS.defaultDisplayMode,
     } : DISCOVERY_URL_OPTIONS;
   }, []);
@@ -48,6 +50,7 @@ function SegmentStudioDiscoveryPage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [retryNonce, setRetryNonce] = useState(0);
+  const [fullOnlyFiltersRemoved, setFullOnlyFiltersRemoved] = useState(false);
   const [selectedIds, setSelectedIds] = useState(new Set());
   const requestRef = useRef(0);
   const selectionAnchorRef = useRef(null);
@@ -56,7 +59,9 @@ function SegmentStudioDiscoveryPage({
 
   useEffect(() => {
     // Links and saved views from before Segment Studio used Cove's video search.
-    const migratedObjectFilter = migrateLegacyDiscoveryFilter(objectFilter, { fullMode: showReviewStates });
+    const legacyMigrated = migrateLegacyDiscoveryFilter(objectFilter, { fullMode: showReviewStates });
+    const migratedObjectFilter = forMode(legacyMigrated);
+    if (migratedObjectFilter !== legacyMigrated) setFullOnlyFiltersRemoved(true);
     if (migratedObjectFilter !== objectFilter) setObjectFilter(migratedObjectFilter);
     const migratedFilter = migrateLegacyDiscoverySort(filter);
     if (migratedFilter !== filter) setFilter(migratedFilter);
@@ -80,7 +85,7 @@ function SegmentStudioDiscoveryPage({
   }, [serializedFilter, serializedObjectFilter, showReviewStates, retryNonce]);
 
   function updateFilter(next) { setFilter({ ...next, page: next.page || 1 }); }
-  function updateObjectFilter(next) { setObjectFilter(next); setFilter({ ...filter, page: 1 }); }
+  function updateObjectFilter(next) { setFullOnlyFiltersRemoved(false); setObjectFilter(next); setFilter({ ...filter, page: 1 }); }
   function toggleSelection(videoId, selectRange = false) {
     setSelectedIds((current) => updateDiscoverySelection(
       current,
@@ -153,6 +158,7 @@ function SegmentStudioDiscoveryPage({
         ? h(ExtensionSelectionActions, { entityType: "video", selectedIds })
         : null,
     }, [
+      fullOnlyFiltersRemoved ? h("p", { key: "full-only", role: "status", className: "rounded-md border border-border bg-card px-3 py-2 text-sm text-secondary" }, "Review state and shot boundary filters need Full mode, so they were removed. Switch to Full mode in Segment Studio settings to use them.") : null,
       !loading && result.items.length === 0 ? h("p", { key: "empty", className: "rounded-lg border border-dashed border-border p-8 text-center text-sm text-secondary" }, "No videos match these filters.") : null,
       !loading && displayMode === "grid" ? h("section", { key: "grid", className: "grid gap-3", style: { gridTemplateColumns: "repeat(auto-fill, minmax(var(--card-min-width, 275px), 1fr))" } }, result.items.map((item) => h(DiscoveryCard, { key: item.videoId, item, onNavigate, showReviewStates, selected: selectedIds.has(item.videoId), selectionActive: selectedIds.size > 0, onSelect: hasExtensionSelectionActions ? toggleSelection : null }))) : null,
       !loading && displayMode === "list" ? h("section", { key: "rows", className: "space-y-3" }, result.items.map((item) => h(DiscoveryRow, { key: item.videoId, item, onNavigate, showReviewStates, selected: selectedIds.has(item.videoId), selectionActive: selectedIds.size > 0, onSelect: hasExtensionSelectionActions ? toggleSelection : null }))) : null,
